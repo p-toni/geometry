@@ -1,5 +1,5 @@
 protocol_meta_evaluation:
-  status: active
+  status: round-001-complete-selective-routing-adopted
   definition: fieldwork/protocol-evaluation.md
 
 suppression_audits:
@@ -16,9 +16,32 @@ baseline_comparisons:
     main_gain: mechanism separation, scope calibration, probe generation
     main_cost: higher search and artifact overhead
     next_requirement: equalize search budget in a future comparison
+  - id: fixed-budget-tuning-002
+    question: Why must fixed-pitch tuning systems compromise among pure intervals, and what does 12-tone equal temperament optimize?
+    baseline: fieldwork/meta/002-fixed-budget-tuning-comparison.md
+    protocol: fieldwork/meta/002-fixed-budget-tuning-comparison.md
+    comparison: fieldwork/meta/002-fixed-budget-tuning-comparison.md
+    result: narrow-protocol-advantage-non-independent
+    main_gain: separates arithmetic incompatibility, objective choices, and criteria for "best" under equal evidence
+    main_cost: higher reasoning and structural verbosity
+    evidence_limits: same model family across arms; non-independent evaluator; un-equalized reasoning tokens; single mathematically clean case
+  - id: fixed-budget-soap-bubble-003
+    question: Why is a free soap bubble approximately spherical?
+    baseline: fieldwork/meta/003-fixed-budget-soap-bubble-comparison.md
+    protocol: fieldwork/meta/003-fixed-budget-soap-bubble-comparison.md
+    comparison: fieldwork/meta/003-fixed-budget-soap-bubble-comparison.md
+    result: narrow-baseline-advantage-non-independent
+    main_gain: ordinary synthesis is more direct and economical without protocol overhead
+    main_cost: protocol adds machinery without changing the core explanation
+    evidence_limits: same model family across arms; non-independent evaluator; un-equalized reasoning tokens; single deliberately compact mechanism
+
+operating_decision: selective-routing-adopted (fieldwork/acceleration.md)
 
 current_protocol_hypothesis: >
-  When a question contains several potentially conflated mechanisms and the output
-  is meant to support durable generalization, the anti-collapse protocol may produce
-  more discriminating and better-calibrated conclusions than ordinary synthesis,
-  at higher search cost.
+  Provisional working hypothesis, not a validated general law: two small,
+  non-independent, single-model fixed-budget comparisons suggest ordinary native
+  synthesis is more economical on low-conflation explanatory tasks (003), while
+  anti-collapse separation added objective and discriminator clarity at higher
+  reasoning cost on a multi-objective tuning question (002). Selective routing
+  is adopted as a pragmatic operating decision to curb overhead without treating
+  these comparisons as proof of general protocol superiority or failure.

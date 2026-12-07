@@ -1,6 +1,8 @@
 # Astra research handoff
 
-Status: **ready**  
+Status: **historical / completed (2026-09-13)**  
+> **Note:** Draft PR #13 merged and closed Fieldwork Round 001. For current re-entry and operating instructions, start at [`AGENTS.md`](../AGENTS.md) and [`fieldwork/index.yml`](../fieldwork/index.yml).
+
 Purpose: decide the next highest-value research move for Geometry without assuming the current continuation is correct.
 
 ## Important repository state

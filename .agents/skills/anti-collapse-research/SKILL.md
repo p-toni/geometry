@@ -1,6 +1,6 @@
 ---
 name: anti-collapse-research
-description: Explore a question broadly without making the current Geometry thesis the search ontology. Use for autonomous fieldwork, literature exploration, source ingestion, competing explanations, and research synthesis.
+description: Lane 3 deep anti-collapse research cycle for Fieldwork. Invoke selectively only after research-router (fieldwork/acceleration.md) confirms a substantive falsifiable claim, missing coordinate, consequential rival decision, or cross-domain promotion candidate has an explicit discriminator contract.
 ---
 
 # Anti-collapse research
@@ -12,19 +12,21 @@ description: Explore a question broadly without making the current Geometry thes
 > Difference decides what deserves attention.  
 > Contact decides what survives.
 
-The current thesis is an experimental object, not the organizing ontology of search.
+Any active target claim or hypothesis is an experimental object, not the organizing ontology of search.
 
 A bounded learner can use the research system to explore vastly more possibilities than the learner has to carry. Search width may grow faster than human-facing complexity.
 
 ## Start
 
+This skill is **Lane 3 (deep anti-collapse cycle)**. Enter it only after `.agents/skills/research-router/SKILL.md` (`fieldwork/acceleration.md`) confirms a deep cycle is earned.
+
 Read, in order:
 
-1. `fieldwork/seed.md`
-2. `fieldwork/index.yml`
+1. `fieldwork/index.yml`
+2. `fieldwork/synthesis/003-round-001-close.md` (and `fieldwork/seed.md` as historical Round-001 record)
 3. `fieldwork/state-space-exploration.md`
 4. `fieldwork/verification.md`
-5. relevant files in `fieldwork/scouts/`, `branches/`, `sources/`, and `collisions/`
+5. relevant files in `fieldwork/escalations/`, `scouts/`, `branches/`, `sources/`, and `collisions/`
 
 Do not begin by searching Geometry vocabulary unless the branch itself is explicitly about that vocabulary.
 
@@ -32,13 +34,13 @@ Do not begin by searching Geometry vocabulary unless the branch itself is explic
 
 ### 0. Freeze
 
-Treat `seed.md` as immutable for the round. New formulations go in a synthesis file or candidate note, never silently into the seed.
+Freeze the cycle's stated native target claim or question (from the Lane 3 discriminator contract) before divergence. Record revisions in a synthesis file or candidate note, never silently mutating the target. Keep `fieldwork/seed.md` untouched as the immutable Round-001 historical record.
 
 ### 1. Blind scout
 
 Before deep branching, open a broad frontier of native questions.
 
-A blind scout does **not** receive the seed, essays, collision map, or prior scout summaries unless the experiment explicitly tests inheritance. Give it only the native question and enough domain context to search responsibly.
+A blind scout does **not** receive the target hypothesis, historical seed, essays, collision map, or prior scout summaries unless the experiment explicitly tests inheritance. Give it only the native question and enough domain context to search responsibly.
 
 A scout returns:
 
@@ -57,7 +59,7 @@ Periodically open a **fresh-start wave** whose scouts inherit no summaries from 
 
 Promote only scouts that earned depth through a native distinction, competing mechanism, anomaly, intervention, falsification opportunity, or useful alienness.
 
-Maintain multiple relationships to the current seed once branches are promoted:
+Maintain multiple relationships to the cycle's target claim or question once branches are promoted:
 
 - **adjacent** — studies the same phenomena from nearby work;
 - **rival** — explains the same phenomena differently;
@@ -82,7 +84,7 @@ Record:
 - assumptions;
 - explicit uncertainties and limits;
 - strongest rival reading you can identify;
-- only then: possible displacement of the seed.
+- only then: possible displacement of the cycle target (or relevant existing map).
 
 If you cannot explain the source without our vocabulary, the native pass failed.
 
@@ -134,7 +136,7 @@ Periodically stop retrieval. With sources closed, write:
 
 - questions that now exist but did not before;
 - distinctions that survived;
-- what the seed can no longer say honestly;
+- what the target claim or framing can no longer say honestly;
 - what remains load-bearing;
 - unresolved alternatives;
 - next discriminating probes.
@@ -147,9 +149,9 @@ A reset may mean source-closed reconstruction, active-branch rotation, or a fres
 
 ### 8. Revision
 
-A seed can be preserved, weakened, split, expanded, or broken. Do not optimize for continuity.
+A target claim or working commitment can be preserved, weakened, split, expanded, withdrawn, or left without a general theory. Do not optimize for continuity, and never overwrite `fieldwork/seed.md` (immutable Round-001 historical record).
 
-Probe results may revise the seed only when:
+Probe results may revise an active commitment only when:
 
 1. the discriminator was stated before the result;
 2. the verifier was sufficiently independent;
@@ -167,8 +169,8 @@ Published essays change only after this stage.
 scout → branch       fertility
 branch → collision   displacement
 collision → probe    discriminability
-probe → seed         independent survival + reconstruction
-seed → canon         heterogeneous survival
+probe → commitment   independent survival + reconstruction
+commitment → canon   heterogeneous survival
 ```
 
 Admission gets cheaper upstream. Proof obligations get stricter downstream.

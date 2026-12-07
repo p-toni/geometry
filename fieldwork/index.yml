@@ -1,6 +1,6 @@
 round: 1
 status: complete
-mode: accelerated-intake
+mode: accelerated-routing
 closed: 2026-09-13
 
 seed: fieldwork/seed.md
@@ -46,6 +46,32 @@ routing:
 
 promotion_rule: velocity-before-promotion-not-instead-of-verification
 
+operating_model:
+  foreground: intellectual-conversation
+  background: fieldwork-accelerated-routing
+  reentry_entry_point: AGENTS.md
+  human_burden: consequences-not-machinery
+  publication_status: separate-surface-not-exploration-objective
+
+post_round_001_escalations:
+  - id: 001-buehler-recursive-worlds
+    date: 2026-09-15
+    file: fieldwork/escalations/001-buehler-recursive-worlds.md
+    status: escalation
+    displacement: separates passive representation, executable instrument, persistent artifact environment, and representational regime transition
+  - id: 002-dream-rsi-replay-worlds
+    date: 2026-09-18
+    file: fieldwork/escalations/002-dream-rsi-replay-worlds.md
+    status: escalation
+    displacement: separates semantic guidance, support-limited historical replay worlds, and generative world models; shows controller policy can improve with fixed base model
+  - id: 003-qft-theory-space-geometry
+    date: 2026-09-29
+    file: fieldwork/escalations/003-qft-theory-space-geometry.md
+    status: escalation
+    displacement: separates isolated representation geometry, theory-space geometry, and move-invariant global objects (primitive + gluing + equivalence moves + preserved observables)
+
 inventory_note: >
   Round-001 artifacts remain in their existing directories as historical evidence.
-  Open branches are not research debts; reopen them only when a new native question or decision makes them consequential.
+  Round 001 is closed and no unified Geometry theory is active; neither open branches
+  nor escalations constitute an active research backlog. Reopen them only when a
+  new native question or decision makes them consequential.
