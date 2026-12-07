@@ -12,9 +12,14 @@ import { Link, Navigate, useLocation, useMatch, useNavigate } from 'react-router
 import {
   ACCENT,
   ACCENT_DARK,
+  CURRENT_THESIS,
+  CURRENT_THESIS_DATE,
+  CURRENT_THESIS_STATUS,
+  HISTORICAL_THESIS,
   HOME_INTRO,
   HOME_NOW,
   HOME_NOW_UPDATED,
+  HOME_PURPOSE,
   SOCIAL,
   homePlay,
   homeWork,
@@ -22,7 +27,8 @@ import {
   homeWorkSupport,
   homeWriting,
   proofLabel,
-  type HomeListItem
+  type HomeListItem,
+  type ThesisProposition,
 } from '../data';
 import { playPath, roomFromPathname, roomPath, workPath, type RoomDoor } from '../../lib/legacyRoutes';
 import { SignalMark } from '../SignalMark';
@@ -32,50 +38,35 @@ import { useSweepNav } from '../sweepNav';
 import './next.css';
 
 /**
- * NEXT v2 — proposal: "six doors"
+ * Production home — intellectual center + six rooms.
  *
- * The thesis IS the home. Six lines, each a door into the site:
- * the line is the navigation, the panel below is the destination.
- * One surface, one spatial event (the panel swap). No scrolling
- * archive, no sidebar — the argument does the wayfinding.
+ * Holds the December 2026 Purpose and provisional seven-line thesis above the
+ * six site rooms, preserving the August 2026 six-line thesis as historical
+ * material without changing the surrounding visual system.
  */
 
-type Door = {
+type RoomNavItem = {
   key: RoomDoor;
-  /** Full argument sentence. */
-  full: string;
-  /** Navigational line (default register). */
-  line: string;
-  /** Maximum compression — one word. */
-  word: string;
-  mark: string;
   label: string;
 };
 
-const DOORS: Door[] = [
-  { key: 'who',    full: 'A bounded learner cannot carry the whole world.',            line: 'Bounded.',              word: 'Bounded',      mark: 'enclosure', label: 'who' },
-  { key: 'essays', full: 'So it searches for invariants.',                             line: 'finds invariants.',     word: 'Invariants',   mark: 'search',    label: 'essays' },
-  { key: 'work',   full: 'Invariants induce symmetries.',                              line: 'gets symmetries.',      word: 'Symmetries',   mark: 'mirror',    label: 'work' },
-  { key: 'play',   full: 'Symmetries make compression possible.',                      line: 'gets compression.',     word: 'Compression',  mark: 'compress',  label: 'play' },
-  { key: 'now',    full: 'Compression makes prediction and control possible.',         line: 'gets prediction.',      word: 'Prediction',   mark: 'project',   label: 'now' },
-  { key: 'hello',  full: 'Prediction and control only matter if the world is allowed to answer.', line: 'if the world answers.', word: 'Answer?', mark: 'answer', label: 'Hi' },
+const ROOMS: readonly RoomNavItem[] = [
+  { key: 'who', label: 'who' },
+  { key: 'essays', label: 'essays' },
+  { key: 'work', label: 'work' },
+  { key: 'play', label: 'play' },
+  { key: 'now', label: 'now' },
+  { key: 'hello', label: 'Hi' },
 ];
 
 type Register = 'full' | 'line' | 'word';
 
-/** Mark size follows the register — icons hold proportion to the text. */
-/* One type size for every register; marks unified at 27px. */
-const MARK_SIZE = 27;
-const MARK_BY_REGISTER: Record<Register, number> = {
-  full: MARK_SIZE,
-  line: MARK_SIZE,
-  word: MARK_SIZE,
-};
+const HISTORICAL_MARK_SIZE = 20;
 
 const REGISTER_ORDER: Register[] = ['full', 'line', 'word'];
 
-function doorText(door: Door, register: Register): string {
-  return door[register];
+function propositionText(prop: ThesisProposition, register: Register): string {
+  return prop[register];
 }
 
 /* —— panels —— */
@@ -647,49 +638,95 @@ export function NextHome() {
         </nav>
       </header>
 
-      {/* —— the thesis as interface —— */}
+      {/* —— intellectual center —— */}
       <main className="nx-main">
-      <div className="nx-thesis__head">
-        <span className="nx-kicker">the argument</span>
-        <div className="nx-dial" role="group" aria-label="Argument compression">
-          <button type="button" onClick={compress} disabled={register === 'word'} aria-label="Compress the argument">
-            compress
-          </button>
-          <span className="nx-dial__state" aria-hidden>
-            {register === 'full' ? 'full' : register === 'line' ? 'line' : 'word'}
-          </span>
-          <button type="button" onClick={expand} disabled={register === 'full'} aria-label="Expand the argument">
-            expand
-          </button>
+      <section className="nx-purpose" aria-label="Purpose">
+        <span className="nx-kicker">purpose</span>
+        <p className="nx-purpose__text">{HOME_PURPOSE}</p>
+      </section>
+
+      <section className="nx-thesis-section" aria-label={`Current thesis — ${CURRENT_THESIS_DATE}`}>
+        <div className="nx-thesis__head">
+          <span className="nx-kicker">provisional thesis · {CURRENT_THESIS_DATE}</span>
+          <div className="nx-dial" role="group" aria-label="Argument compression">
+            <button type="button" onClick={compress} disabled={register === 'word'} aria-label="Compress the argument">
+              compress
+            </button>
+            <span className="nx-dial__state" aria-hidden>
+              {register === 'full' ? 'full' : register === 'line' ? 'line' : 'word'}
+            </span>
+            <button type="button" onClick={expand} disabled={register === 'full'} aria-label="Expand the argument">
+              expand
+            </button>
+          </div>
         </div>
-      </div>
-      <nav className="nx-thesis" aria-label="Thesis — six doors">
-        {DOORS.map((door, i) => {
+
+        <ol className="nx-thesis">
+          {CURRENT_THESIS.map((prop, i) => (
+            <li
+              key={prop.full}
+              className="nx-line"
+              data-register={register}
+              style={{ '--i': i } as CSSProperties}
+            >
+              <span className="nx-line__num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <span className="nx-line__text" key={register}>
+                {propositionText(prop, register)}
+              </span>
+            </li>
+          ))}
+        </ol>
+
+        <div className="nx-thesis__foot">
+          <p className="nx-thesis__status">{CURRENT_THESIS_STATUS}</p>
+          <details className="nx-history">
+            <summary className="nx-history__toggle">{HISTORICAL_THESIS.label}</summary>
+            <div className="nx-history__body">
+              <p className="nx-history__note">{HISTORICAL_THESIS.note}</p>
+              <ol className="nx-history__list">
+                {HISTORICAL_THESIS.lines.map((item) => (
+                  <li key={item.text} className="nx-history__item">
+                    <span className="nx-history__mark">
+                      <SignalMark
+                        kind={item.mark}
+                        size={HISTORICAL_MARK_SIZE}
+                        accent={theme === 'dark' ? ACCENT_DARK : ACCENT}
+                        ink={theme === 'dark' ? '#8a8071' : '#7a7266'}
+                        mid={theme === 'dark' ? '#6c655a' : '#9c9487'}
+                      />
+                    </span>
+                    <span className="nx-history__text">{item.text}</span>
+                  </li>
+                ))}
+              </ol>
+              <div className="nx-history__links">
+                <a href={HISTORICAL_THESIS.seedHref} target="_blank" rel="noreferrer">
+                  fieldwork/seed.md ↗
+                </a>
+                <a href={HISTORICAL_THESIS.closeHref} target="_blank" rel="noreferrer">
+                  round 001 closeout ↗
+                </a>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      {/* —— six rooms —— */}
+      <nav className="nx-doors" aria-label="Site rooms">
+        {ROOMS.map((door) => {
           const selected = door.key === active;
           return (
             <Link
               key={door.key}
               to={roomPath(door.key)}
-              className="nx-line"
+              className="nx-door"
               data-active={selected || undefined}
-              data-register={register}
               aria-current={selected ? 'page' : undefined}
-              style={{ '--i': i } as CSSProperties}
             >
-              <span className="nx-line__mark">
-                <SignalMark
-                kind={door.mark}
-                size={MARK_BY_REGISTER[register]}
-                accent={theme === 'dark' ? ACCENT_DARK : ACCENT}
-                ink={theme === 'dark' ? '#b5ac9e' : undefined}
-                mid={theme === 'dark' ? '#8a8071' : undefined}
-                replayOn="parent"
-              />
-              </span>
-              <span className="nx-line__text" key={register}>
-                {doorText(door, register)}
-              </span>
-              <span className="nx-line__label">{door.label}</span>
+              {door.label}
             </Link>
           );
         })}
