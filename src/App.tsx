@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { GlimmProvider } from 'glimm/react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -6,6 +7,8 @@ import { EssaySystemPage } from './essaySystem/EssaySystemPage';
 import { NextHome } from './home/next/NextHome';
 import { LegacyReadRedirect } from './home/LegacyReadRedirect';
 import { GLIMM_ENTER } from './home/glimmEnter';
+
+const ObservatoryPage = lazy(() => import('./observatory/ObservatoryPage'));
 
 export default function App() {
   return (
@@ -28,6 +31,14 @@ export default function App() {
             <Route path="/read/:id/full" element={<LegacyReadRedirect />} />
             <Route path="/essay-system" element={<EssaySystemPage />} />
             <Route path="/read/:id" element={<EssayReader />} />
+            <Route
+              path="/observatory"
+              element={
+                <Suspense fallback={null}>
+                  <ObservatoryPage />
+                </Suspense>
+              }
+            />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </ErrorBoundary>
