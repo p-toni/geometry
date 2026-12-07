@@ -21,20 +21,27 @@ baseline_comparisons:
     baseline: fieldwork/meta/002-fixed-budget-tuning-comparison.md
     protocol: fieldwork/meta/002-fixed-budget-tuning-comparison.md
     comparison: fieldwork/meta/002-fixed-budget-tuning-comparison.md
-    result: protocol-advantage-on-high-conflation-question
+    result: narrow-protocol-advantage-non-independent
     main_gain: separates arithmetic incompatibility, objective choices, and criteria for "best" under equal evidence
-    main_cost: slightly higher structural verbosity
+    main_cost: higher reasoning and structural verbosity
+    evidence_limits: same model family across arms; non-independent evaluator; un-equalized reasoning tokens; single mathematically clean case
   - id: fixed-budget-soap-bubble-003
     question: Why is a free soap bubble approximately spherical?
     baseline: fieldwork/meta/003-fixed-budget-soap-bubble-comparison.md
     protocol: fieldwork/meta/003-fixed-budget-soap-bubble-comparison.md
     comparison: fieldwork/meta/003-fixed-budget-soap-bubble-comparison.md
-    result: baseline-advantage-on-low-conflation-question
+    result: narrow-baseline-advantage-non-independent
     main_gain: ordinary synthesis is more direct and economical without protocol overhead
     main_cost: protocol adds machinery without changing the core explanation
+    evidence_limits: same model family across arms; non-independent evaluator; un-equalized reasoning tokens; single deliberately compact mechanism
+
+operating_decision: selective-routing-adopted (fieldwork/acceleration.md)
 
 current_protocol_hypothesis: >
-  Round 001 established selective use (fieldwork/acceleration.md) rather than
-  protocol-by-default: ordinary native synthesis wins on low-conflation
-  explanatory tasks (003), while anti-collapse separation earns its cost when a
-  question bundles competing mechanisms, objectives, levels, or verifiers (002).
+  Provisional working hypothesis, not a validated general law: two small,
+  non-independent, single-model fixed-budget comparisons suggest ordinary native
+  synthesis is more economical on low-conflation explanatory tasks (003), while
+  anti-collapse separation added objective and discriminator clarity at higher
+  reasoning cost on a multi-objective tuning question (002). Selective routing
+  is adopted as a pragmatic operating decision to curb overhead without treating
+  these comparisons as proof of general protocol superiority or failure.
