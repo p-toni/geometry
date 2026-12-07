@@ -1,6 +1,8 @@
 # fieldwork
 
-This is the research substrate behind Geometry.
+This is the background research substrate behind Geometry.
+
+It pairs with an unceremonious foreground intellectual conversation (see `../AGENTS.md`) and is invoked selectively so the human carries consequences rather than research machinery.
 
 It exists to let exploration become broader than the published thesis without becoming a pile of links or a confirmation engine.
 
@@ -79,6 +81,7 @@ A falsification investigator is different: it intentionally sees the working cla
 - `seed.md` — frozen starting thesis for round 001; retained as historical record.
 - `index.yml` — current research state.
 - `acceleration.md` — fast / escalation / deep research routing.
+- `escalations/` — post-round-001 Lane 2 analyses capturing durable distinctions without reopening a deep cycle.
 - `working-backbone.md` — historical round-001 navigational hypothesis; not canon.
 - `state-space-exploration.md` — branching budgets, scout/investigator/integrator roles, and human carrying budget.
 - `generative-frontier.md` — guard against assuming all novelty is search inside fixed coordinates.

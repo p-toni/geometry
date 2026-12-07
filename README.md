@@ -1,32 +1,27 @@
 # geometry
 
-> **External research adjudication:** if you were given this repository to decide what Geometry should do next, start at [`ASTRA.md`](./ASTRA.md). The latest research state is in draft PR #13, not on `main`.
+> **Re-entry for AI & collaborators:** start at [`AGENTS.md`](./AGENTS.md) and [`fieldwork/index.yml`](./fieldwork/index.yml). Round 001 is closed with a scoped epistemic toolkit and no active unified Geometry theory ([closeout](./fieldwork/synthesis/003-round-001-close.md)).
 
-`geometry` now has two coupled systems:
+`geometry` has two coupled but distinct surfaces, paired with a conversational foreground:
 
-1. **fieldwork/** — the research substrate. It is intentionally broader than the thesis and is governed by the anti-collapse protocol.
-2. **content/** + **src/** — the publication surface at toni.ltd. Essays are outputs of fieldwork, not the ontology that organizes it.
-
-The separation is deliberate: research should be able to break the current Geometry thesis without first passing through Geometry vocabulary.
+1. **Foreground — intellectual conversation:** curiosity, intuition, dialogue, disagreement, and informal reconstruction without mandatory rituals or publication pressure (see [`AGENTS.md`](./AGENTS.md)).
+2. **Background — `fieldwork/`:** the research substrate, operating selectively under [`fieldwork/acceleration.md`](./fieldwork/acceleration.md) so the system carries the frontier while the human carries the consequences.
+3. **Publication — `content/` + `src/`:** the separate publication surface at `toni.ltd`. Publication is an output when earned, never the objective of exploration.
 
 ## Fieldwork
 
-Start at [`fieldwork/README.md`](./fieldwork/README.md).
+Current state lives in [`fieldwork/index.yml`](./fieldwork/index.yml), the selective routing model in [`fieldwork/acceleration.md`](./fieldwork/acceleration.md), and the background substrate guide in [`fieldwork/README.md`](./fieldwork/README.md).
 
-The operating rule is:
+The operating constitution is:
 
 > Attraction chooses where to look.  
 > Native understanding comes before translation.  
 > Difference decides what deserves attention.  
 > Contact decides what survives.
 
-Current state lives in [`fieldwork/index.yml`](./fieldwork/index.yml). The frozen starting thesis lives in [`fieldwork/seed.md`](./fieldwork/seed.md).
+Round 001 tested the frozen starting thesis ([`fieldwork/seed.md`](./fieldwork/seed.md)) and closed by subtracting commitments: no unified Geometry theory is active, and full deep cycles (`seed → divergence → native pass → stress → collision → probe → source-closed synthesis → revision`) are now **Lane 3** machinery, invoked selectively rather than by default.
 
-Research moves through:
-
-`seed → divergence → native pass → stress → collision → probe → source-closed synthesis → revision`
-
-Published writing in `content/writing/` is not edited merely because a new source sounds adjacent. A research round must first show displacement: a distinction, contradiction, prediction, intervention, or failure mode that changes the map.
+Published writing in `content/writing/` is never modified automatically by exploration; publication remains separate unless explicitly resumed.
 
 ## Site quick start
 

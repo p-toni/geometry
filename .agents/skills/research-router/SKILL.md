@@ -7,6 +7,10 @@ description: Route research into fast, escalation, or deep anti-collapse lanes. 
 
 Default to the cheapest procedure that can answer the question responsibly.
 
+## Foreground boundary
+
+Do not impose routing rituals on ordinary exploratory conversation. Invoke this router quietly in the background when a conversational thread needs native research (Lane 1), exposes material conflation/synthesis risk (Lane 2), or earns a discriminating deep cycle (Lane 3), and return consequences rather than operational templates unless the human asks for them.
+
 ## Lane 1 — fast
 
 Use ordinary native research and synthesis when the task is factual, explanatory, or low-conflation.

@@ -8,6 +8,8 @@ Round 001 showed that the expensive anti-collapse protocol is useful selectively
 
 ## Default routing
 
+Exploratory conversation with the human stays in the foreground without entering the router or requiring artifacts. Lanes 1–3 engage selectively in the background when a question needs native checking, disambiguation, or falsification, returning consequences rather than operational scaffolding.
+
 Every incoming question, source, claim, or anomaly starts in the cheapest lane that can answer it responsibly.
 
 ### Lane 1 — fast

@@ -1,4 +1,8 @@
-# Astra: start here
+# Astra (historical Round-001 handoff — superseded)
+
+> **Status: historical / superseded (`2026-09-13`).** Draft PR #13 merged and closed Fieldwork Round 001. For current re-entry and operating instructions, start at [`AGENTS.md`](./AGENTS.md), [`README.md`](./README.md), and [`fieldwork/index.yml`](./fieldwork/index.yml).
+
+## Historical Round-001 handoff (archived)
 
 If you were given only the repository link and asked to decide what Geometry should do next, use the current research branch rather than `main`.
 

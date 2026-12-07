@@ -18,13 +18,15 @@ A bounded learner can use the research system to explore vastly more possibiliti
 
 ## Start
 
+This skill is **Lane 3 (deep anti-collapse cycle)**. Enter it only after `.agents/skills/research-router/SKILL.md` (`fieldwork/acceleration.md`) confirms a deep cycle is earned.
+
 Read, in order:
 
-1. `fieldwork/seed.md`
-2. `fieldwork/index.yml`
+1. `fieldwork/index.yml`
+2. `fieldwork/synthesis/003-round-001-close.md` (and `fieldwork/seed.md` as historical Round-001 record)
 3. `fieldwork/state-space-exploration.md`
 4. `fieldwork/verification.md`
-5. relevant files in `fieldwork/scouts/`, `branches/`, `sources/`, and `collisions/`
+5. relevant files in `fieldwork/escalations/`, `scouts/`, `branches/`, `sources/`, and `collisions/`
 
 Do not begin by searching Geometry vocabulary unless the branch itself is explicitly about that vocabulary.
 

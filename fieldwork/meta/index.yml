@@ -1,5 +1,5 @@
 protocol_meta_evaluation:
-  status: active
+  status: round-001-complete-selective-routing-adopted
   definition: fieldwork/protocol-evaluation.md
 
 suppression_audits:
@@ -16,9 +16,25 @@ baseline_comparisons:
     main_gain: mechanism separation, scope calibration, probe generation
     main_cost: higher search and artifact overhead
     next_requirement: equalize search budget in a future comparison
+  - id: fixed-budget-tuning-002
+    question: Why must fixed-pitch tuning systems compromise among pure intervals, and what does 12-tone equal temperament optimize?
+    baseline: fieldwork/meta/002-fixed-budget-tuning-comparison.md
+    protocol: fieldwork/meta/002-fixed-budget-tuning-comparison.md
+    comparison: fieldwork/meta/002-fixed-budget-tuning-comparison.md
+    result: protocol-advantage-on-high-conflation-question
+    main_gain: separates arithmetic incompatibility, objective choices, and criteria for "best" under equal evidence
+    main_cost: slightly higher structural verbosity
+  - id: fixed-budget-soap-bubble-003
+    question: Why is a free soap bubble approximately spherical?
+    baseline: fieldwork/meta/003-fixed-budget-soap-bubble-comparison.md
+    protocol: fieldwork/meta/003-fixed-budget-soap-bubble-comparison.md
+    comparison: fieldwork/meta/003-fixed-budget-soap-bubble-comparison.md
+    result: baseline-advantage-on-low-conflation-question
+    main_gain: ordinary synthesis is more direct and economical without protocol overhead
+    main_cost: protocol adds machinery without changing the core explanation
 
 current_protocol_hypothesis: >
-  When a question contains several potentially conflated mechanisms and the output
-  is meant to support durable generalization, the anti-collapse protocol may produce
-  more discriminating and better-calibrated conclusions than ordinary synthesis,
-  at higher search cost.
+  Round 001 established selective use (fieldwork/acceleration.md) rather than
+  protocol-by-default: ordinary native synthesis wins on low-conflation
+  explanatory tasks (003), while anti-collapse separation earns its cost when a
+  question bundles competing mechanisms, objectives, levels, or verifiers (002).
