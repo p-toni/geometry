@@ -1,0 +1,1354 @@
+/* toni.ltd — The Living Observatory v2 (/observatory)
+   Codex scientific-monograph aesthetic fused with toni.ltd's 3-ink grammar:
+   - Rag paper (#faf8f5) & charcoal ink (#201c18) for immutable Memory
+   - Azure (#0066aa / #378fd9) strictly for earned Round-001 Commitments
+   - Copper (#a14623 / #d97c56) for active sensor traces, fracture & withdrawn seams
+   - Muted italic (#6c675f / #a39c8f) strictly for Possibility / speculation
+   Zero cards, zero box-shadows, hairline rules only. */
+
+.mono-root {
+  --m-paper: #faf8f5;
+  --m-paper-tint: #f3efe8;
+  --m-ink: #201c18;
+  --m-soft: #4e4942;
+  --m-muted: #6c675f;
+  --m-rule: #c8bfb0;
+  --m-rule-light: #e5ded2;
+  --m-azure: #0066aa;
+  --m-copper: #a14623;
+  --m-world-trace: #51483a;
+  --m-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  min-height: 100vh;
+  background: var(--m-paper);
+  color: var(--m-ink);
+  font-family: var(--font-display);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html.mono-dark-doc,
+html.mono-dark-doc body {
+  background: #14120f;
+}
+
+.mono-root[data-theme='dark'] {
+  --m-paper: #14120f;
+  --m-paper-tint: #1b1814;
+  --m-ink: #ede6dc;
+  --m-soft: #c5bdb1;
+  --m-muted: #989083;
+  --m-rule: #3e3932;
+  --m-rule-light: #2a2621;
+  --m-azure: #378fd9;
+  --m-copper: #d97c56;
+  --m-world-trace: #7c7468;
+}
+
+.mono-root *,
+.mono-root *::before,
+.mono-root *::after {
+  box-sizing: border-box;
+}
+
+:where(.mono-root) button,
+:where(.mono-root) textarea,
+:where(.mono-root) input {
+  font: inherit;
+  color: inherit;
+}
+
+:where(.mono-root) button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, opacity 150ms ease, transform 130ms var(--m-ease);
+}
+
+:where(.mono-root) button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+:where(.mono-root) button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+:where(.mono-root) button:focus-visible,
+:where(.mono-root) a:focus-visible,
+:where(.mono-root) textarea:focus-visible,
+:where(.mono-root) input:focus-visible {
+  outline: 2px solid var(--m-azure);
+  outline-offset: 3px;
+}
+
+:where(.mono-root) a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--m-rule);
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where(.mono-root) a:hover,
+  :where(.mono-root) button:hover:not(:disabled):not([aria-pressed='true']):not([aria-selected='true']) {
+    color: var(--m-copper);
+    text-decoration-color: var(--m-copper);
+  }
+}
+
+.mono-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mono-skip {
+  position: absolute;
+  left: -9999px;
+  top: 12px;
+  background: var(--m-paper);
+  padding: 6px 12px;
+  border: 1px solid var(--m-azure);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.mono-skip:focus {
+  left: 16px;
+}
+
+/* ── Header & Oversized Monograph Title ── */
+.mono-header,
+.mono-main {
+  max-width: 1580px;
+  margin-inline: auto;
+  padding-inline: clamp(1.2rem, 3.2vw, 3.8rem);
+}
+
+.mono-header {
+  padding-block: 1.15rem 0.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px 24px;
+  font-size: clamp(18px, 1.5vw, 24px);
+}
+
+.mono-brand-link {
+  text-decoration: none;
+}
+
+.mono-slash {
+  color: var(--m-muted);
+}
+
+.mono-header__right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px 24px;
+}
+
+.mono-days {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--m-muted);
+}
+
+.mono-header__btn {
+  font-style: italic;
+  min-height: 28px;
+}
+
+.mono-polarity-btn {
+  min-width: 28px;
+  min-height: 28px;
+  text-align: center !important;
+  font-size: 18px;
+  color: var(--m-muted);
+}
+
+.mono-main {
+  padding-bottom: 3.5rem;
+}
+
+.mono-title {
+  margin: 0;
+  font-size: clamp(44px, 6.8vw, 114px);
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+  font-weight: 500;
+  padding: 0.28em 0 0.2em;
+  border-bottom: 1px solid var(--m-ink);
+  text-wrap: balance;
+}
+
+/* ── Classical Two-Column Book Spread ── */
+.mono-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+  gap: clamp(28px, 4.2vw, 68px);
+  padding: clamp(22px, 2.5vw, 40px) 0 clamp(24px, 2.6vw, 42px);
+  align-items: start;
+}
+
+.mono-spread--object {
+  grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+  padding-top: 22px;
+}
+
+.mono-plate-col {
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ── Shared Calibration Typography ── */
+.mono-kicker,
+.mono-mono-label,
+.mono-fieldset legend,
+.mono-output {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--m-copper);
+}
+
+.mono-kicker {
+  display: block;
+}
+
+.mono-kicker--memory {
+  color: var(--m-muted);
+}
+
+.mono-kicker--commitment {
+  color: var(--m-azure);
+}
+
+.mono-kicker--withdrawn {
+  color: var(--m-copper);
+}
+
+.mono-kicker--possibility {
+  color: var(--m-muted);
+  font-style: italic;
+}
+
+.mono-mono-label {
+  color: var(--m-muted);
+  letter-spacing: 0.08em;
+}
+
+.mono-mono-inline {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--m-muted);
+}
+
+/* ── Right Editorial Folio ── */
+.mono-folio {
+  padding-top: 0.35rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.mono-h2 {
+  margin: 0.24em 0 0.32em;
+  font-weight: 480;
+  font-size: clamp(32px, 3.6vw, 62px);
+  letter-spacing: -0.042em;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+
+.mono-quote {
+  margin: 0.7em 0;
+  font-size: clamp(19px, 1.55vw, 25px);
+  line-height: 1.3;
+  font-style: italic;
+  color: var(--m-ink);
+}
+
+.mono-prose,
+.mono-muted-prose {
+  margin: 0.65em 0;
+  font-size: clamp(18px, 1.35vw, 22px);
+  line-height: 1.4;
+  color: var(--m-soft);
+  max-width: 58ch;
+  text-wrap: pretty;
+}
+
+.mono-muted-prose {
+  font-style: italic;
+  color: var(--m-muted);
+  font-size: 18px;
+}
+
+.mono-sources {
+  margin-top: 1.1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.mono-folio-actions {
+  margin-top: 1.35rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+}
+
+.mono-italic-action {
+  font-size: clamp(18px, 1.35vw, 21px);
+  font-style: italic;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 2px;
+  min-height: 30px;
+}
+
+.mono-text-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--m-muted);
+  border-bottom: 1px solid var(--m-rule);
+  min-height: 26px;
+  padding-bottom: 1px;
+}
+
+/* ── Plate I: Astronomical Blink Comparator ── */
+.mono-comparator {
+  border-top: 1px solid var(--m-rule);
+  border-bottom: 1px solid var(--m-rule);
+  padding: 14px 0 18px;
+}
+
+.mono-comparator__bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--m-rule-light);
+}
+
+.mono-comparator__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mono-plate-line__body {
+  min-width: 0;
+}
+
+.mono-plate-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mono-plate-line {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 14px;
+  padding: 13px 10px 13px 4px;
+  border-bottom: 1px solid var(--m-rule-light);
+  border-left: 2px solid transparent;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.mono-plate-line:last-child {
+  border-bottom: 0;
+}
+
+.mono-plate-line--moved {
+  border-left-color: var(--m-copper);
+  padding-left: 12px;
+}
+
+.mono-plate-line__num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--m-muted);
+  padding-top: 5px;
+}
+
+.mono-plate-line__text {
+  margin: 0;
+  font-size: clamp(19px, 1.55vw, 24px);
+  line-height: 1.32;
+}
+
+/* Strict Epistemic Register Styling */
+.mono-reg--memory .mono-plate-line__text {
+  color: var(--m-ink);
+}
+
+.mono-reg--commitment .mono-plate-line__text {
+  color: var(--m-azure);
+}
+
+.mono-reg--withdrawn .mono-plate-line__text {
+  color: var(--m-copper);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.mono-reg--possibility .mono-plate-line__text {
+  color: var(--m-muted);
+  font-style: italic;
+}
+
+.mono-plate-line__later {
+  margin: 5px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.48;
+  color: var(--m-azure);
+}
+
+.mono-predict-row {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mono-mark-btn {
+  min-height: 26px;
+  padding: 2px 10px;
+  border: 1px solid var(--m-rule);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--m-muted);
+}
+
+.mono-mark-btn[aria-pressed='true'] {
+  background: var(--m-ink);
+  color: var(--m-paper);
+  border-color: var(--m-ink);
+}
+
+.mono-mark-btn[aria-pressed='true']:hover {
+  color: var(--m-paper);
+  opacity: 0.9;
+}
+
+.mono-guess-compare {
+  margin: 6px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  display: flex;
+  gap: 8px;
+}
+
+.mono-guess-compare__mine {
+  color: var(--m-muted);
+  font-style: italic;
+}
+
+.mono-guess-compare__actual {
+  color: var(--m-azure);
+}
+
+.mono-plate-line__links {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+}
+
+.mono-inline-link {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--m-azure);
+  text-decoration-color: transparent;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.mono-inline-link--muted {
+  color: var(--m-muted);
+}
+
+.mono-pluto-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-top: 1px dashed var(--m-rule);
+  background: var(--m-paper-tint);
+}
+
+.mono-pluto-box__line {
+  margin: 6px 0 4px;
+  font-size: clamp(22px, 2vw, 30px);
+  font-style: italic;
+  color: var(--m-muted);
+}
+
+.mono-pluto-box__note {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: var(--m-soft);
+}
+
+.mono-caption {
+  margin-top: 1rem;
+  display: flex;
+  gap: 0.85em;
+  font-size: clamp(15px, 1.15vw, 19px);
+  line-height: 1.32;
+  font-style: italic;
+  color: var(--m-soft);
+  max-width: 48em;
+}
+
+.mono-caption i {
+  white-space: nowrap;
+  color: var(--m-copper);
+}
+
+.mono-pair-selectors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin-top: 1.1rem;
+}
+
+.mono-fieldset {
+  border: 0;
+  border-top: 1px solid var(--m-rule);
+  padding: 0.55rem 0 0;
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65em 0.9em;
+}
+
+.mono-fieldset legend {
+  padding: 0 0.75em 0 0;
+  color: var(--m-muted);
+}
+
+.mono-bits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.mono-bits--wrap {
+  flex-wrap: wrap;
+}
+
+.mono-bit-btn {
+  min-height: 30px;
+  padding: 0.2em 0.7em;
+  border: 1px solid var(--m-rule);
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  color: var(--m-ink);
+  white-space: nowrap;
+}
+
+.mono-bit-btn[aria-pressed='true'],
+.mono-bit-btn[aria-selected='true'] {
+  background: var(--m-ink);
+  color: var(--m-paper);
+  border-color: var(--m-ink);
+}
+
+.mono-bit-btn[aria-pressed='true']:hover,
+.mono-bit-btn[aria-selected='true']:hover {
+  color: var(--m-paper);
+  opacity: 0.9;
+}
+
+.mono-bit-btn--azure[aria-pressed='true'],
+.mono-bit-btn--azure[aria-selected='true'] {
+  background: var(--m-azure);
+  border-color: var(--m-azure);
+  color: #faf8f5;
+}
+
+.mono-bit-btn--azure[aria-pressed='true']:hover,
+.mono-bit-btn--azure[aria-selected='true']:hover {
+  color: #faf8f5;
+  opacity: 0.92;
+}
+
+.mono-output {
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.mono-quick-pairs {
+  margin-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.mono-seal-box {
+  margin-top: 1.25rem;
+  padding: 14px 16px;
+  border-left: 2px solid var(--m-copper);
+  background: var(--m-paper-tint);
+}
+
+.mono-seal-box__text {
+  margin: 6px 0 12px;
+  font-size: 16.5px;
+  line-height: 1.42;
+  color: var(--m-soft);
+}
+
+.mono-seal-box__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 18px;
+}
+
+.mono-score-line {
+  margin: 1rem 0 0;
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-style: italic;
+  color: var(--m-muted);
+}
+
+/* ── Plate II: Codex Optical Engraving & Probes ── */
+.mono-probe-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--m-rule);
+}
+
+.mono-probe-tab {
+  min-height: 30px;
+  font-size: 16px;
+  color: var(--m-muted);
+  padding-bottom: 4px;
+  border-bottom: 2px solid transparent;
+}
+
+.mono-probe-tab span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  margin-right: 4px;
+}
+
+.mono-probe-tab[aria-selected='true'] {
+  color: var(--m-ink);
+  border-bottom-color: var(--m-copper);
+  font-style: italic;
+}
+
+.mono-optical-plate {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 3.6fr) 1.05fr;
+  align-items: center;
+  min-height: 22rem;
+  gap: 12px;
+}
+
+.mono-svg-plot {
+  width: 100%;
+  max-height: 430px;
+  overflow: visible;
+}
+
+.mono-reticle {
+  stroke: var(--m-rule);
+}
+
+.mono-trace-world {
+  stroke: var(--m-world-trace);
+}
+
+.mono-trace-copper {
+  stroke: var(--m-copper);
+}
+
+.mono-index-col,
+.mono-register {
+  font-size: clamp(15px, 1.25vw, 20px);
+}
+
+.mono-index-col i,
+.mono-register i {
+  display: block;
+  margin-bottom: 0.9em;
+}
+
+.mono-index-col span {
+  display: block;
+  margin: 0.4em 0;
+}
+
+.mono-copper {
+  color: var(--m-copper);
+}
+
+.mono-register__row {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  padding: 0.62em 0;
+  border-bottom: 1px solid var(--m-rule);
+}
+
+/* Probes 02 & 03 Orthographic Diagrams */
+.mono-diagram-plate {
+  border-top: 1px solid var(--m-rule-light);
+  border-bottom: 1px solid var(--m-rule-light);
+  padding: 14px 0 18px;
+}
+
+.mono-svg-diagram {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.mono-box-world {
+  stroke: var(--m-ink);
+  stroke-width: 1.3;
+}
+
+.mono-channel-azure {
+  stroke: var(--m-azure);
+  stroke-width: 1.8;
+}
+
+.mono-channel-copper {
+  stroke: var(--m-copper);
+  stroke-width: 2;
+}
+
+.mono-channel-off {
+  stroke: var(--m-rule);
+  stroke-width: 1.2;
+}
+
+.mono-nut-azure {
+  fill: var(--m-azure);
+}
+
+.mono-nut-copper {
+  fill: var(--m-copper);
+}
+
+.mono-svg-serif {
+  font-family: var(--font-display);
+  font-size: 17px;
+  fill: var(--m-ink);
+}
+
+.mono-svg-mono {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.07em;
+  fill: var(--m-muted);
+}
+
+.mono-svg-copper {
+  fill: var(--m-copper);
+  font-weight: 500;
+}
+
+.mono-cap-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--m-rule);
+  border-bottom: 1px solid var(--m-rule);
+  margin-top: 12px;
+}
+
+.mono-cap {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--m-muted);
+}
+
+.mono-cap + .mono-cap {
+  border-left: 1px solid var(--m-rule-light);
+}
+
+.mono-cap small {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.mono-cap strong {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.mono-cap--on strong {
+  color: var(--m-azure);
+}
+
+.mono-cap--copper strong {
+  color: var(--m-copper);
+}
+
+.mono-probe-diagnosis {
+  margin: 12px 0 0;
+  font-size: 17px;
+  line-height: 1.4;
+  font-style: italic;
+  color: var(--m-soft);
+}
+
+/* 5 Surviving Guards Kinship */
+.mono-guards-section {
+  margin-top: 1.6rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--m-rule);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mono-guard-kinship {
+  padding-top: 8px;
+}
+
+.mono-guard-kinship__rule {
+  margin: 0 0 10px;
+  font-size: 17px;
+  color: var(--m-azure);
+  line-height: 1.38;
+}
+
+.mono-kinship-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mono-kinship-list li {
+  padding: 8px 0;
+  border-top: 1px solid var(--m-rule-light);
+}
+
+.mono-kinship-list__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 16px;
+}
+
+.mono-kinship-list__head span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--m-muted);
+}
+
+.mono-kinship-list p {
+  margin: 3px 0 0;
+  font-size: 15.5px;
+  line-height: 1.38;
+  color: var(--m-soft);
+}
+
+/* ── Plate III: The New Object, 9 Instruments, Crossings & Sleeve ── */
+.mono-object-view {
+  padding-top: clamp(20px, 2.2vw, 34px);
+}
+
+.mono-object-header {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--m-rule);
+}
+
+.mono-object-header__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.mono-object-headline {
+  margin: 0.25em 0 0;
+  font-size: clamp(32px, 4vw, 58px);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--m-muted);
+}
+
+.mono-object-editor {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mono-object-input {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--m-ink);
+  padding: 8px 2px;
+  font-size: clamp(20px, 2vw, 28px);
+  font-style: italic;
+}
+
+.mono-instruments-col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.mono-instruments-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mono-lens-reading {
+  padding-top: 14px;
+  border-top: 1px solid var(--m-rule);
+}
+
+.mono-lens-reading__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.mono-lens-reading__rule {
+  margin: 8px 0 14px;
+  font-size: 19px;
+  line-height: 1.38;
+  color: var(--m-ink);
+}
+
+.mono-readings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mono-reading-btn {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--m-rule-light);
+  font-size: 17.5px;
+  line-height: 1.38;
+  font-style: italic;
+  color: var(--m-soft);
+}
+
+.mono-reading-btn--circled {
+  border-color: var(--m-ink);
+  background: var(--m-paper-tint);
+  color: var(--m-ink);
+}
+
+.mono-reading-btn__mark {
+  font-style: normal;
+  color: var(--m-muted);
+}
+
+.mono-caution {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-left: 2px solid var(--m-copper);
+  background: var(--m-paper-tint);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--m-copper);
+}
+
+.mono-crossing-block {
+  padding-top: 16px;
+  border-top: 1px solid var(--m-rule);
+}
+
+.mono-crossing-block__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+
+.mono-crossing-card h3,
+.mono-interruption-card h3 {
+  margin: 0.25em 0 0.35em;
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 480;
+  line-height: 1.15;
+}
+
+.mono-crossing-card p,
+.mono-interruption-card p {
+  margin: 0.45em 0;
+  font-size: 17.5px;
+  line-height: 1.42;
+  color: var(--m-soft);
+}
+
+.mono-carried {
+  padding-left: 14px;
+  border-left: 1px solid var(--m-copper);
+  color: var(--m-ink) !important;
+}
+
+.mono-prov-list {
+  margin: 8px 0;
+  padding-left: 18px;
+  font-size: 16px;
+  line-height: 1.42;
+  color: var(--m-soft);
+}
+
+.mono-speculative-bridge {
+  padding: 10px 14px;
+  border-left: 2px dashed var(--m-azure);
+  background: var(--m-paper-tint);
+  font-style: italic;
+}
+
+/* The Sleeve (Right column on Plate III) */
+.mono-sleeve {
+  padding-left: clamp(0px, 2vw, 26px);
+  border-left: 1px solid var(--m-rule);
+  position: sticky;
+  top: 24px;
+}
+
+.mono-sleeve__title {
+  margin: 0.3em 0 0.25em;
+  font-size: clamp(24px, 2.2vw, 34px);
+  font-weight: 480;
+}
+
+.mono-sleeve__note {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.42;
+  font-style: italic;
+  color: var(--m-muted);
+}
+
+.mono-textarea {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--m-rule);
+  padding: 0.75em;
+  font-size: 19px;
+  line-height: 1.4;
+  font-style: italic;
+  color: var(--m-soft);
+  resize: vertical;
+}
+
+.mono-sleeve__actions {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+}
+
+.mono-status {
+  margin: 12px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--m-azure);
+}
+
+/* ── Bottom 3-Column Hairline Monograph Navigation (Codex) ── */
+.mono-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--m-ink);
+  padding: 0.85em 0;
+  margin-top: 0.5rem;
+}
+
+.mono-nav button {
+  text-align: center;
+  font-size: clamp(19px, 2.3vw, 38px);
+  line-height: 1.25;
+  font-style: italic;
+  padding-inline: 10px;
+  color: var(--m-ink);
+}
+
+.mono-nav button + button {
+  border-left: 1px solid var(--m-rule);
+}
+
+.mono-nav [aria-current='step'] {
+  color: var(--m-copper);
+}
+
+.mono-nav__num {
+  font-style: normal;
+  font-size: 0.7em;
+  opacity: 0.72;
+  margin-right: 4px;
+}
+
+/* ── Colophon Footer ── */
+.mono-colophon {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 24px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--m-muted);
+}
+
+.mono-ink-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.mono-ink-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mono-key-dot {
+  width: 9px;
+  height: 9px;
+  display: inline-block;
+  border-radius: 999px;
+}
+
+.mono-key-dot--memory {
+  background: var(--m-ink);
+}
+
+.mono-key-dot--commitment {
+  background: var(--m-azure);
+}
+
+.mono-key-dot--withdrawn {
+  background: var(--m-copper);
+}
+
+.mono-key-dot--possibility {
+  border: 1.5px dashed var(--m-muted);
+}
+
+.mono-colophon__back {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+/* ── Field Notes Native Dialog (Codex) ── */
+.mono-dialog {
+  background: var(--m-paper);
+  color: var(--m-ink);
+  border: 1px solid var(--m-ink);
+  width: min(92vw, 680px);
+  max-height: 85vh;
+  padding: 1.8rem 2rem;
+  font-family: var(--font-display);
+}
+
+.mono-dialog::backdrop {
+  background: rgba(24, 20, 15, 0.45);
+}
+
+.mono-dialog__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--m-rule);
+}
+
+.mono-dialog__title {
+  margin: 4px 0 0;
+  font-size: 34px;
+  font-weight: 480;
+}
+
+.mono-dialog__entries {
+  margin-top: 10px;
+}
+
+.mono-note-entry {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--m-rule-light);
+}
+
+.mono-note-entry__object {
+  margin: 6px 0 2px;
+  font-size: 15px;
+  color: var(--m-muted);
+  font-style: italic;
+}
+
+.mono-note-entry__q {
+  margin: 4px 0 8px;
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+.mono-note-entry__actions {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+}
+
+/* ── Responsive Reflow ── */
+@media (max-width: 820px) {
+  .mono-spread,
+  .mono-spread--object {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.8rem;
+  }
+
+  .mono-folio {
+    border-top: 1px solid var(--m-rule);
+    padding-top: 1.4rem;
+  }
+
+  .mono-sleeve {
+    position: static;
+    border-left: 0;
+    border-top: 1px solid var(--m-rule);
+    padding-left: 0;
+    padding-top: 1.4rem;
+  }
+
+  .mono-optical-plate {
+    min-height: 0;
+  }
+
+  .mono-svg-plot {
+    max-height: 36vh;
+  }
+}
+
+@media (max-width: 560px) {
+  .mono-optical-plate {
+    grid-template-columns: minmax(0, 1fr) 92px;
+  }
+
+  .mono-svg-plot {
+    height: auto;
+    max-height: 260px;
+  }
+
+  .mono-bit-btn {
+    white-space: normal;
+    text-align: left;
+  }
+
+  .mono-caption {
+    flex-direction: column;
+    gap: 0.25em;
+  }
+
+  .mono-index-col {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    align-items: baseline;
+  }
+
+  .mono-index-col i {
+    margin-bottom: 0;
+  }
+
+  .mono-nav {
+    grid-template-columns: 1fr;
+    padding: 0;
+  }
+
+  .mono-nav button {
+    text-align: left;
+    padding: 0.55em 0;
+  }
+
+  .mono-nav button + button {
+    border-left: 0;
+    border-top: 1px solid var(--m-rule);
+  }
+
+  .mono-cap-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .mono-cap + .mono-cap {
+    border-left: 0;
+    border-top: 1px solid var(--m-rule-light);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.mono-root) button,
+  :where(.mono-root) a,
+  .mono-plate-line {
+    transition: none;
+  }
+  :where(.mono-root) button:active:not(:disabled) {
+    transform: none;
+  }
+}
