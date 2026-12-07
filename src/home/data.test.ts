@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CURRENT_THESIS,
+  CURRENT_THESIS_DATE,
+  CURRENT_THESIS_STATUS,
+  HISTORICAL_THESIS,
+  HOME_PURPOSE,
   homePlay,
   homeWork,
   homeWorkHighlight,
@@ -128,5 +133,34 @@ describe('home data', () => {
   it('returns null for non-writing ids', () => {
     expect(writingNode('geometry')).toBeNull();
     expect(writingNode('nope')).toBeNull();
+  });
+
+  it('carries the December 2026 purpose and provisional seven-line thesis verbatim', () => {
+    expect(HOME_PURPOSE).toBe(
+      'We understand not simply to know, but to become capable of discovering what we cannot yet imagine.',
+    );
+    expect(CURRENT_THESIS_DATE).toBe('December 2026');
+    expect(CURRENT_THESIS_STATUS).toMatch(/provisional/i);
+    expect(CURRENT_THESIS_STATUS).toMatch(/not a validated universal theory/i);
+    expect(CURRENT_THESIS.map((p) => p.full)).toEqual([
+      'A bounded learner cannot carry the whole world.',
+      'It discovers structure.',
+      'Compression allows it to carry more.',
+      'Representation allows it to see differently.',
+      'Construction allows it to reach further.',
+      'Contact with reality transforms both its understanding and its instruments.',
+      'What it understands changes what it can discover next.',
+    ]);
+  });
+
+  it('preserves the previous August 2026 six-line thesis as historical material', () => {
+    expect(HISTORICAL_THESIS.lines.map((l) => l.text)).toEqual([
+      'A bounded learner cannot carry the whole world.',
+      'So it searches for invariants.',
+      'Invariants induce symmetries.',
+      'Symmetries make compression possible.',
+      'Compression makes prediction and control possible.',
+      'Prediction and control only matter if the world is allowed to answer.',
+    ]);
   });
 });

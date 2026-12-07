@@ -252,13 +252,93 @@ export function writingNode(id: string): PoolNode | null {
   return node;
 }
 
+export type ThesisProposition = {
+  /** Full proposition sentence. */
+  full: string;
+  /** Compact clause register for the compression dial. */
+  line: string;
+  /** Single-word compression. */
+  word: string;
+};
+
+export type HistoricalThesisLine = {
+  text: string;
+  mark: 'enclosure' | 'search' | 'mirror' | 'compress' | 'project' | 'answer';
+};
+
+export const HOME_PURPOSE =
+  'We understand not simply to know, but to become capable of discovering what we cannot yet imagine.';
+
+export const CURRENT_THESIS_DATE = 'December 2026';
+
+export const CURRENT_THESIS_STATUS =
+  'A provisional intellectual position, not a validated universal theory.';
+
+export const CURRENT_THESIS: readonly ThesisProposition[] = [
+  {
+    full: 'A bounded learner cannot carry the whole world.',
+    line: 'Bounded.',
+    word: 'Bounded',
+  },
+  {
+    full: 'It discovers structure.',
+    line: 'discovers structure.',
+    word: 'Structure',
+  },
+  {
+    full: 'Compression allows it to carry more.',
+    line: 'compresses to carry more.',
+    word: 'Compression',
+  },
+  {
+    full: 'Representation allows it to see differently.',
+    line: 'represents to see differently.',
+    word: 'Representation',
+  },
+  {
+    full: 'Construction allows it to reach further.',
+    line: 'constructs to reach further.',
+    word: 'Construction',
+  },
+  {
+    full: 'Contact with reality transforms both its understanding and its instruments.',
+    line: 'meets reality and changes.',
+    word: 'Contact',
+  },
+  {
+    full: 'What it understands changes what it can discover next.',
+    line: 'changes what it can discover next.',
+    word: 'Discovery',
+  },
+] as const;
+
+export const HISTORICAL_THESIS = {
+  label: 'Previous thesis · August 2026',
+  note:
+    'Preserved as historical material. Frozen as the Fieldwork Round 001 seed in September 2026; Round 001 withdrew the unified general theory and kept a scoped epistemic toolkit.',
+  seedHref: 'https://github.com/p-toni/geometry/blob/main/fieldwork/seed.md',
+  closeHref:
+    'https://github.com/p-toni/geometry/blob/main/fieldwork/synthesis/003-round-001-close.md',
+  lines: [
+    { text: 'A bounded learner cannot carry the whole world.', mark: 'enclosure' },
+    { text: 'So it searches for invariants.', mark: 'search' },
+    { text: 'Invariants induce symmetries.', mark: 'mirror' },
+    { text: 'Symmetries make compression possible.', mark: 'compress' },
+    { text: 'Compression makes prediction and control possible.', mark: 'project' },
+    {
+      text: 'Prediction and control only matter if the world is allowed to answer.',
+      mark: 'answer',
+    },
+  ] as readonly HistoricalThesisLine[],
+} as const;
+
 export const HOME_INTRO =
   "I'm Toni. I'm a bounded learner interested in people, machines, and how we make maps of worlds too large to carry. Most things here are unfinished, so I keep them where I can see them.";
 
 export const HOME_NOW =
-  'Six lines on the front page, and each one opens a room. Essays open in one reader. Still reading about how people decide what to leave out. Open to one small collaboration this quarter.';
+  'Holding the December 2026 provisional thesis at the center of this site while preserving the August 2026 thesis as historical material. Essays open in one reader. Open to one small collaboration this quarter.';
 
-export const HOME_NOW_UPDATED = 'Updated August 2026';
+export const HOME_NOW_UPDATED = 'Updated December 2026';
 
 export const SOCIAL = {
   email: 'mailto:hi@toni.ltd',

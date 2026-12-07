@@ -57,8 +57,9 @@ html.nx-dark body {
 
 .nx-root[data-theme='dark'] .nx-top__social a,
 .nx-root[data-theme='dark'] .nx-dial__state,
-.nx-root[data-theme='dark'] .nx-line__label,
+.nx-root[data-theme='dark'] .nx-door,
 .nx-root[data-theme='dark'] .nx-footer { color: var(--meta); }
+.nx-root[data-theme='dark'] .nx-door[data-active] { color: var(--accent); }
 
 /* The brand is the page heading; it must not inherit h1 metrics. */
 .nx-root h1.nx-brand { margin: 0; font-size: inherit; font-weight: inherit; line-height: inherit; }
@@ -126,13 +127,35 @@ html.nx-dark body {
 }
 .nx-theme-toggle:hover { color: var(--accent); }
 
+/* —— purpose & intellectual center —— */
+.nx-purpose {
+  padding-top: clamp(36px, 7vh, 72px);
+}
+.nx-purpose__text {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(20px, 2.7vw, 26px);
+  letter-spacing: -0.025em;
+  line-height: 1.34;
+  color: var(--ink);
+  margin: 10px 0 0;
+  max-width: 46ch;
+  text-wrap: balance;
+}
+
+.nx-thesis-section {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line-hair);
+}
+
 /* —— compression dial —— */
 .nx-thesis__head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
-  padding-top: clamp(48px, 9vh, 96px);
+  flex-wrap: wrap;
+  gap: 8px 16px;
 }
 .nx-dial {
   display: flex;
@@ -164,37 +187,39 @@ html.nx-dark body {
 .nx-thesis {
   display: flex;
   flex-direction: column;
-  padding-top: 16px;
+  gap: 3px;
+  padding-top: 14px;
+  margin: 0;
+  list-style: none;
 }
 
 .nx-line {
-  position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: baseline;
   gap: 12px;
-  /* `.nx-root button` used to zero this; keep the stanza tight on links. */
-  padding: 0;
-  border-radius: var(--radius-sm);
-  transition: background var(--motion-micro) ease;
+  padding: 2px 0;
 }
 
-.nx-line__mark {
-  display: inline-flex;
+.nx-line__num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--meta);
 }
+
 .nx-line__text {
   font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(17px, 2.4vw, 24px);
-  letter-spacing: -0.03em;
-  line-height: 1.4;
+  letter-spacing: -0.028em;
+  line-height: 1.38;
   color: var(--ink);
-  transition: color var(--motion-micro) ease, padding-left var(--motion-micro) var(--ease-out);
+  text-wrap: pretty;
   animation: nx-line-in var(--ent-ms) var(--ease-out) both;
   animation-delay: calc(var(--i) * var(--ent-stagger));
 }
-
-
 
 /* register scaling — compression sharpens, expansion breathes */
 .nx-line[data-register='full'] .nx-line__text {
@@ -217,42 +242,173 @@ html.nx-dark body {
     translate: 0 0;
   }
 }
-.nx-line__label {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  translate: 0 -50%;
+
+.nx-thesis__foot {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nx-thesis__status {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--secondary);
+}
+
+.nx-history {
+  margin-top: 2px;
+}
+
+.nx-history__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  cursor: pointer;
+  list-style: none;
   font-family: var(--font-mono);
   font-size: 10px;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.09em;
   color: var(--meta);
-  opacity: 0;
-  transition: opacity var(--motion-micro) ease;
+  border-bottom: 1px solid var(--link-line);
+  transition: color var(--motion-micro) ease, border-color var(--motion-micro) ease;
+}
+.nx-history__toggle::-webkit-details-marker {
+  display: none;
+}
+.nx-history__toggle::before {
+  content: '+';
+  font-size: 11px;
+  line-height: 1;
+}
+.nx-history[open] .nx-history__toggle::before {
+  content: '−';
+}
+.nx-history__toggle:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.nx-history__toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-.nx-line:hover { background: var(--hover-wash); }
-.nx-line:hover .nx-line__text { color: var(--accent); }
-.nx-line:hover .nx-line__label,
-.nx-line[data-active] .nx-line__label { opacity: 1; }
-.nx-line[data-active] .nx-line__text {
-  color: var(--accent);
-  padding-left: 10px;
+.nx-history__body {
+  margin-top: 12px;
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
 }
-/* WCAG 2.2 (1.4.11) — a focus indicator needs 3:1 against what it sits on.
-   --accent-line is a decorative hairline at 1.79:1 light / 2.26:1 dark and
-   cannot carry this; --accent is 5.69:1 and 5.43:1, and matches the focus
-   rings the reader already draws. */
-.nx-line:focus-visible {
+
+.nx-history__note {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--secondary);
+  max-width: 58ch;
+  text-wrap: pretty;
+}
+
+.nx-history__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nx-history__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.nx-history__mark {
+  display: inline-flex;
+  opacity: 0.78;
+}
+
+.nx-history__text {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--secondary);
+}
+
+.nx-history__links {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.nx-history__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--meta);
+  border-bottom: 1px solid var(--link-line);
+  transition: color var(--motion-micro) ease, border-color var(--motion-micro) ease;
+}
+.nx-history__links a:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* —— six rooms —— */
+.nx-doors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  margin-top: clamp(24px, 3.8vh, 36px);
+  padding: 10px 0 8px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-hair);
+}
+
+.nx-door {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 2px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--meta);
+  border-bottom: 1.5px solid transparent;
+  transition: color var(--motion-micro) ease, border-color var(--motion-micro) ease;
+}
+
+.nx-door:hover {
+  color: var(--ink);
+}
+
+.nx-door[data-active] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* WCAG 2.2 (1.4.11) — a focus indicator needs 3:1 against what it sits on. */
+.nx-door:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
 
 /* —— the room —— */
 .nx-room {
-  border-top: 1px solid var(--line);
-  margin-top: clamp(24px, 4vh, 40px);
-  padding-top: 32px;
+  padding-top: 28px;
   min-height: 380px;
   animation: nx-room-in var(--motion-sheet) var(--ease-out);
 }
@@ -763,8 +919,8 @@ html.nx-dark .nxp-work-dialog::backdrop {
 
 @media (max-width: 720px) {
   .nx-line { gap: 10px; }
-  .nx-line__label { display: none; }
   .nx-line__text { font-size: clamp(18px, 4.6vw, 22px); }
+  .nx-doors { gap: 4px 14px; }
   .nxp--essays { grid-template-columns: 1fr; }
   .nxp-featured__plate { aspect-ratio: 16 / 10; }
   .nxp-play__plate { display: none; }
@@ -796,5 +952,5 @@ html.nx-dark .nxp-work-dialog::backdrop {
 @media (prefers-reduced-motion: reduce) {
   .nx-room { animation: none; }
   .nx-line__text { animation: none; }
-  .nx-line, .nx-line__text, .nx-line__label, .nx-line__mark { transition: none; }
+  .nx-door, .nx-history__toggle { transition: none; }
 }

@@ -28,6 +28,7 @@ Read this file and `fieldwork/index.yml` first. Do not scan the whole repository
   - Running the full anti-collapse protocol by default.
 - **Current intellectual orientation:**
   - Re-entering conversationally; optimizing for intellectual vitality over research throughput or administrative completeness.
+  - *Provisional publication center (December 2026, `src/home/data.ts`):* holds a working Purpose (*"We understand not simply to know, but to become capable of discovering what we cannot yet imagine."*) and a provisional 7-line thesis (`bounded learner → structure → compression → representation → construction → contact → discovery`). Treat this as a provisional intellectual position, not a validated universal theory; the August 2026 6-line thesis is preserved as historical material, and `fieldwork/seed.md` remains immutable.
   - Round 001 is closed — do not reopen it or treat open branches or escalations as a backlog or debt.
   - Historical research (including failures, ambiguities, and bad discriminators) is preserved untouched.
 
