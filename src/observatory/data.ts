@@ -1,1085 +1,744 @@
+import rawInterruptions from './interruptions.json';
 import type {
-  BasisMeta,
+  AgentInterruption,
+  ArchivePlate,
   CommitmentGuard,
-  EncounterItem,
-  EpochId,
-  EpochMeta,
-  ObservatoryNode,
-  OperatorColumn,
-  PerturbationPreset,
-  StructuralEdge,
+  CrossingItem,
+  InstrumentLens,
+  PlateId,
 } from './types';
 
-export const REPO_BLOB_BASE = 'https://github.com/p-toni/geometry/blob/main/';
+/** Immutable Fieldwork snapshot pinned at merged PR #18. */
+export const FIELDWORK_REV = '06c32dae297c1df32cb2b8c350936547b8f22f40';
+export const REPO_BLOB_BASE = `https://github.com/p-toni/geometry/blob/${FIELDWORK_REV}/`;
+export const LAST_ESCALATION_ISO = '2026-09-29';
 
-export const EPOCH_ORDER: EpochId[] = ['origin', 'contact', 'fracture', 'horizon'];
+export const PLATE_ORDER: PlateId[] = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 
-export const EPOCHS: EpochMeta[] = [
+export const ARCHIVE_PLATES: ArchivePlate[] = [
   {
-    id: 'origin',
-    index: 0,
-    code: '01',
-    label: 'Origin',
-    span: 'Jan – Jul 2026',
-    force: 'Gravity',
-    summary:
-      'Personal inquiry into bounded human understanding, structural ownership vs. fluent AI lookup, and maps answerable to consequence.',
+    id: 'I',
+    roman: 'Plate I',
+    date: 'Jan – Jun 2026',
+    title: 'The pull',
+    register: 'memory',
+    quote: '“I kept mistaking arrival for ownership. Understanding is what remains when the source is closed.”',
+    body: 'Geometry did not begin as a theory of everything. It started as a personal inquiry into bounded human understanding alongside AI — how to separate genuine structural ownership from fluent lookup, how to cut without hidden fractures, and how to keep verification lighter than the loop it protects.',
+    sourceLabel: 'Archived v1 essays (bounded-me, geometry-retrieval)',
+    repoPath: 'docs/drafts/v1-archive/geometry-retrieval.md',
+    lines: [
+      {
+        slot: 1,
+        text: 'Boundedness is not a mood: hard structural limits sit outside trainable interior dials.',
+        register: 'memory',
+        laterInk: 'Preserved as relative capacity (G1) — never bare finiteness alone.',
+        repoPath: 'docs/drafts/v1-archive/bounded-me.md',
+      },
+      {
+        slot: 2,
+        text: 'Understanding is what remains when the source is closed.',
+        register: 'memory',
+        laterInk: 'Survived intact as Fieldwork’s source-closed reconstruction rule.',
+        repoPath: 'docs/drafts/v1-archive/geometry-retrieval.md',
+      },
+      {
+        slot: 3,
+        text: 'A cut is equivalence-making; failure is the return of a difference I stopped paying for.',
+        register: 'memory',
+        laterInk: 'Required an independent preservation criterion (G2) to escape vacuity.',
+        repoPath: 'docs/drafts/v1-archive/allowed-ignorance.md',
+      },
+      {
+        slot: 4,
+        text: 'Hold maps weak enough to relax, never hardened merely for prose symmetry.',
+        register: 'memory',
+        laterInk: 'Still live — later sharpened into keeping ontology open (G5).',
+        repoPath: 'docs/drafts/v1-archive/weak-geometry.md',
+      },
+      {
+        slot: 5,
+        text: 'Stacking is how verification becomes heavier than the loop it was meant to protect.',
+        register: 'memory',
+        laterInk: 'Confirmed pragmatically by Round 001’s soap-bubble test → selective routing.',
+        repoPath: 'docs/drafts/v1-archive/me-plus-ai.md',
+      },
+      {
+        slot: 6,
+        text: 'A map cannot certify itself from the inside. It has to meet consequence.',
+        register: 'memory',
+        laterInk: 'Retained as an inquiry guard — not an established law of cognition.',
+        repoPath: 'docs/drafts/v1-archive/the-world-answers.md',
+      },
+    ],
   },
   {
-    id: 'contact',
-    index: 1,
-    code: '02',
-    label: 'Contact',
-    span: 'Aug – Sep 11',
-    force: 'Contact',
-    summary:
-      'Audit diagnoses essay inbreeding; four grounded case essays ship; the six-link Geometry thesis is frozen as seed.md to face outside domains.',
+    id: 'II',
+    roman: 'Plate II',
+    date: 'Jul – Aug 2026',
+    title: 'Inbreeding audit & grounded cases',
+    register: 'memory',
+    quote: '“The corpus theorizes feedback inside a room with no feedback. Every essay must earn external contact.”',
+    body: 'An editorial audit diagnosed that ten v1 essays were really three ideas citing one another inside a closed room. Four essays were rebuilt from dated external failures — Apollo 11, Hyatt Regency, the warship Vasa, and the Phillips curve — and Fieldwork was conceived to break the echo chamber.',
+    sourceLabel: 'Canon v2 audit & published essays',
+    repoPath: 'docs/canon-v2.md',
+    siteLinks: [
+      { label: 'the container', href: '/read/the-container' },
+      { label: 'the cut', href: '/read/the-cut' },
+      { label: 'the contact', href: '/read/the-contact' },
+      { label: 'the curve', href: '/read/the-curve' },
+    ],
+    lines: [
+      {
+        slot: 1,
+        text: 'Apollo 11 (1969): the 1202 alarms did not mean the computer was broken — they meant it was full.',
+        register: 'memory',
+        laterInk: 'Concrete case of relative capacity (8 executive slots vs. landing radar load).',
+        siteHref: '/read/the-container',
+        repoPath: 'content/writing/the-container.md',
+      },
+      {
+        slot: 2,
+        text: 'Hyatt Regency (1981): one rod became two; nothing visible changed, and load at the nut doubled.',
+        register: 'memory',
+        laterInk: 'Physical witness for G2: local moves must declare what global invariant survives.',
+        siteHref: '/read/the-cut',
+        repoPath: 'content/writing/the-cut.md',
+      },
+      {
+        slot: 3,
+        text: 'Canon v2 audit: ten essays, three ideas — stop mistaking internal echoes for contact.',
+        register: 'memory',
+        laterInk: 'Directly triggered Fieldwork’s anti-collapse research substrate.',
+        repoPath: 'docs/canon-v2.md',
+      },
+      {
+        slot: 4,
+        text: 'Phillips curve (1958): ninety-six years of British wages held until policymakers stood on it.',
+        register: 'memory',
+        laterInk: 'Foreshadowed the formal dissociation of prediction from control.',
+        siteHref: '/read/the-curve',
+        repoPath: 'content/writing/the-curve.md',
+      },
+      {
+        slot: 5,
+        text: 'Warship Vasa (1628): thirty men ran across the deck; the test worked, and she sailed anyway.',
+        register: 'memory',
+        laterInk: 'Separated observational verification from revisable authority channels (G4).',
+        siteHref: '/read/the-contact',
+        repoPath: 'content/writing/the-contact.md',
+      },
+      {
+        slot: 6,
+        text: 'Published essays become outputs of contact, never the ontology that pre-filters search.',
+        register: 'memory',
+        laterInk: 'Standing rule across AGENTS.md and Fieldwork.',
+        repoPath: 'AGENTS.md',
+      },
+    ],
   },
   {
-    id: 'fracture',
-    index: 2,
-    code: '03',
-    label: 'Fracture',
-    span: 'Sep 13, 2026',
-    force: 'Displacement',
-    summary:
-      'Fieldwork Round 001 closes by subtracting commitments: unified Geometry theory withdrawn; 5 scoped inquiry guards and narrow capability dissociation survive.',
+    id: 'III',
+    roman: 'Plate III',
+    date: '11 Sep 2026',
+    title: 'Seed frozen',
+    register: 'memory',
+    quote: '“This is the current coordinate system, not a result to defend.”',
+    body: 'On September 11, the six-sentence Geometry chain was frozen untouched in fieldwork/seed.md so blind scouts, rival domains, and hostile probes could test it without being filtered through its own vocabulary. Notice: your live production homepage (/) still recites these exact six lines.',
+    sourceLabel: 'Frozen Round-001 seed',
+    repoPath: 'fieldwork/seed.md',
+    siteLinks: [{ label: 'Live production home (/)', href: '/' }],
+    lines: [
+      {
+        slot: 1,
+        text: 'A bounded learner cannot carry the whole world.',
+        register: 'memory',
+        laterInk: 'Withdrawn as a universal: fails whenever system capacity fits the relevant space.',
+        repoPath: 'fieldwork/seed.md',
+      },
+      {
+        slot: 2,
+        text: 'So it searches for invariants.',
+        register: 'memory',
+        laterInk: 'Link withdrawn: boundedness does not uniquely imply invariant search.',
+        repoPath: 'fieldwork/seed.md',
+      },
+      {
+        slot: 3,
+        text: 'Invariants induce symmetries.',
+        register: 'memory',
+        laterInk: 'Causal direction withdrawn: not established as a general sequence.',
+        repoPath: 'fieldwork/seed.md',
+      },
+      {
+        slot: 4,
+        text: 'Symmetries make compression possible.',
+        register: 'memory',
+        laterInk: 'Scoped conditional only: symmetry can aid reduction, but is not the only basis.',
+        repoPath: 'fieldwork/seed.md',
+      },
+      {
+        slot: 5,
+        text: 'Compression makes prediction and control possible.',
+        register: 'memory',
+        laterInk: 'Bundled implication withdrawn: prediction and control require different access.',
+        repoPath: 'fieldwork/seed.md',
+      },
+      {
+        slot: 6,
+        text: 'Prediction and control only matter if the world is allowed to answer.',
+        register: 'memory',
+        laterInk: 'Retained as a methodological verification guard, not a theory of cognition.',
+        repoPath: 'fieldwork/seed.md',
+      },
+    ],
   },
   {
-    id: 'horizon',
-    index: 3,
-    code: '04',
-    label: 'Horizon',
-    span: 'Sep 15 – Now',
-    force: 'Expansion',
-    summary:
-      'Three selective escalations (Buehler worlds, Dream-RSI replay, QFT theory spaces) plus open attractions — including consciousness — without reopening a grand theory.',
+    id: 'IV',
+    roman: 'Plate IV',
+    date: '13 Sep 2026 (pre-falsification)',
+    title: 'Working backbone under test',
+    register: 'memory',
+    quote: '“The backbone is intentionally weaker than the frozen seed. The next phase should try to break or sharpen it.”',
+    body: 'After the first source-closed reconstruction, the six-link chain split into six separate clauses held explicitly as targets for adversarial falsification. Before unsealing Plates V and VI, mark what you expect happened to each clause.',
+    sourceLabel: 'Working backbone (object under test)',
+    repoPath: 'fieldwork/working-backbone.md',
+    lines: [
+      {
+        slot: 1,
+        text: 'A bounded system cannot realize, observe, or represent every possibility.',
+        register: 'memory',
+        actualVerdict: 'falls',
+        laterInk: 'FAILED — finite 4-state counterexample (2-bit learner covers all 4 states).',
+        repoPath: 'fieldwork/probes/boundedness-alone-does-not-imply-incompleteness.md',
+      },
+      {
+        slot: 2,
+        text: 'Interfaces, constraints, dynamics, and history shape what becomes accessible.',
+        register: 'memory',
+        actualVerdict: 'falls',
+        laterInk: 'BAD DISCRIMINATOR — any reachable subset can be encoded post hoc.',
+        repoPath: 'fieldwork/probes/accessibility-buckets-vacuity.md',
+      },
+      {
+        slot: 3,
+        text: 'Any useful equivalence is indexed by what must be preserved.',
+        register: 'memory',
+        actualVerdict: 'falls',
+        laterInk: 'BAD DISCRIMINATOR — trivial quotient labels satisfy the wording for every partition.',
+        repoPath: 'fieldwork/probes/equivalence-indexing-vacuity.md',
+      },
+      {
+        slot: 4,
+        text: 'Structure may be represented, enacted, selected, or distributed.',
+        register: 'memory',
+        actualVerdict: 'narrows',
+        laterInk: 'NARROWED TO TAXONOMY — anti-collapse list, not a universal law.',
+        repoPath: 'fieldwork/backbone-status-001.md',
+      },
+      {
+        slot: 5,
+        text: 'Prediction, intervention, and control require different forms of access.',
+        register: 'memory',
+        actualVerdict: 'narrows',
+        laterInk: 'SURVIVED (NARROW) — finite deterministic systems separate the three capabilities.',
+        repoPath: 'fieldwork/probes/prediction-intervention-control-dissociate.md',
+      },
+      {
+        slot: 6,
+        text: 'Learning requires that consequential error survive a channel and reach something that can revise.',
+        register: 'memory',
+        actualVerdict: 'unclear',
+        laterInk: 'AMBIGUOUS — Oja unsupervised update needs no explicit mismatch variable.',
+        repoPath: 'fieldwork/probes/learning-without-explicit-error.md',
+      },
+    ],
   },
-];
-
-export const BASES: BasisMeta[] = [
   {
-    id: 'trajectory',
-    keyHint: 'T',
-    label: 'Trajectory',
-    subtitle: 'Time × epistemic stratum — watch the unified theory fracture on Sep 13',
-    inspiration: 'Dream-RSI · history as replayable trajectory',
+    id: 'V',
+    roman: 'Plate V',
+    date: '13 Sep 2026',
+    title: 'Round 001 closed — subtraction',
+    register: 'commitment',
+    sealedByDefault: true,
+    quote: '“Round 001 did not establish a general Geometry theory. It established a better standard for deciding when one has been earned.”',
+    body: 'The unified Geometry theory and working backbone were withdrawn from active commitment. Five scoped inquiry guards and one narrow capability separation survived in azure — alongside selective routing (fast by default, anti-collapse only when conflation risk earns it).',
+    sourceLabel: 'Round 001 closeout & reconstruction 002',
+    repoPath: 'fieldwork/synthesis/003-round-001-close.md',
+    lines: [
+      {
+        slot: 1,
+        text: 'G1 · State relative capacity instead of invoking boundedness alone.',
+        register: 'commitment',
+        actualVerdict: 'falls',
+        repoPath: 'fieldwork/synthesis/003-round-001-close.md',
+      },
+      {
+        slot: 2,
+        text: 'G3 · Require explanations to rule out alternatives rather than fit outcomes after the fact.',
+        register: 'commitment',
+        actualVerdict: 'falls',
+        repoPath: 'fieldwork/synthesis/003-round-001-close.md',
+      },
+      {
+        slot: 3,
+        text: 'G2 · Predeclare what a representation or equivalence must preserve before selecting a partition.',
+        register: 'commitment',
+        actualVerdict: 'falls',
+        repoPath: 'fieldwork/synthesis/003-round-001-close.md',
+      },
+      {
+        slot: 4,
+        text: 'G5 · Keep ontology open until contact discriminates alternatives.',
+        register: 'commitment',
+        actualVerdict: 'narrows',
+        repoPath: 'fieldwork/synthesis/003-round-001-close.md',
+      },
+      {
+        slot: 5,
+        text: 'G4 · Index claims by capability, explanatory level, system boundary, and verifier boundary.',
+        register: 'commitment',
+        actualVerdict: 'narrows',
+        repoPath: 'fieldwork/probes/prediction-intervention-control-dissociate.md',
+      },
+      {
+        slot: 6,
+        text: 'Unified general Geometry theory & seed chain — withdrawn (learning/error left open).',
+        register: 'withdrawn',
+        actualVerdict: 'unclear',
+        repoPath: 'fieldwork/synthesis/002-source-closed-reconstruction.md',
+      },
+    ],
   },
   {
-    id: 'operators',
-    keyHint: 'O',
-    label: 'Operators',
-    subtitle: 'Structural gluing columns — see cross-era kin align by mechanism',
-    inspiration: 'QFT Theory-Space · structure visible under basis change',
+    id: 'VI',
+    roman: 'Plate VI',
+    date: 'Today',
+    title: 'Horizon & new object',
+    register: 'possibility',
+    sealedByDefault: true,
+    quote: '“The research system carries the frontier. The learner carries the consequences.”',
+    body: 'Blinking Plate V against Plate VI reveals what moved after Round 001 closed: three September escalations arrived in selective Lane 2 (Buehler recursive worlds, Dream-RSI replay worlds, QFT theory spaces), plus one unpromoted new object pulling attention now.',
+    sourceLabel: 'Fieldwork index & post-Round-001 escalations',
+    repoPath: 'fieldwork/index.yml',
+    lines: [
+      {
+        slot: 1,
+        text: 'Escalation 001 (15 Sep) · Buehler: passive representation ≠ executable instrument ≠ persistent artifact world ≠ regime transition.',
+        register: 'memory',
+        repoPath: 'fieldwork/escalations/001-buehler-recursive-worlds.md',
+      },
+      {
+        slot: 2,
+        text: 'Escalation 002 (18 Sep) · Dream-RSI: history as replayable decision environment ≠ generative world model; guidance can over-constrain.',
+        register: 'memory',
+        repoPath: 'fieldwork/escalations/002-dream-rsi-replay-worlds.md',
+      },
+      {
+        slot: 3,
+        text: 'Escalation 003 (29 Sep) · QFT: primitive + gluing law + equivalence moves + preserved global object.',
+        register: 'memory',
+        repoPath: 'fieldwork/escalations/003-qft-theory-space-geometry.md',
+      },
+      {
+        slot: 4,
+        text: 'Open branch (inactive) · Unprestatable phase space: do transitions invent observables the prior map could not state?',
+        register: 'possibility',
+        repoPath: 'fieldwork/branches/unprestatable-phase-space.md',
+      },
+      {
+        slot: 5,
+        text: 'Open branch (inactive) · Compositional seams: when do locally verified parts fail globally at the seam?',
+        register: 'possibility',
+        repoPath: 'fieldwork/branches/compositional-security.md',
+      },
+      {
+        slot: 6,
+        text: 'Consciousness may be fundamental.  [attraction — not a Geometry thesis]',
+        register: 'possibility',
+      },
+    ],
+    newObject: {
+      text: 'Consciousness may be fundamental.',
+      note: 'From Toni’s brief (not in fieldwork/ yet). Held strictly as a grey-italic possibility until contact earns anything stronger.',
+    },
   },
-  {
-    id: 'displacement',
-    keyHint: 'D',
-    label: 'Displacement',
-    subtitle: 'Concentric epistemic shells around the original motivating question',
-    inspiration: 'Observatory radial chart · gravity vs. outward expansion',
-  },
-];
-
-export const OPERATOR_COLUMNS: Array<{ id: OperatorColumn; label: string; short: string }> = [
-  { id: 'capacity-cut', label: 'Capacity & Cut', short: 'Capacity / Cut' },
-  { id: 'preservation-equiv', label: 'Preservation', short: 'Preservation' },
-  { id: 'access-control', label: 'Access & Control', short: 'Access / Control' },
-  { id: 'contact-verifier', label: 'Contact & Verifier', short: 'Contact / Verifier' },
-  { id: 'frontier-world', label: 'Frontier & World', short: 'Frontier / World' },
 ];
 
 export const COMMITMENT_GUARDS: CommitmentGuard[] = [
   {
     id: 'relative-capacity',
     code: 'G1',
-    shortLabel: 'Relative capacity',
+    label: 'Relative capacity',
     rule: 'State the capacity relation between learner and space instead of invoking boundedness alone.',
-    originNote: 'Forced by the 4-state finite counterexample that broke Seed Clause 1.',
-    nodeId: 'guard-relative-capacity',
-    operator: 'capacity-cut',
+    origin: 'Forced by the 4-state finite counterexample (12 Sep).',
+    kinship: [
+      {
+        title: 'bounded me (v1)',
+        date: '2026-01-11',
+        note: 'Hard structural limits (HSL) vs. trainable dynamic loop parameters (DLP).',
+        repoPath: 'docs/drafts/v1-archive/bounded-me.md',
+      },
+      {
+        title: 'the container',
+        date: '2026-08-24',
+        note: 'Apollo 11’s 8 executive slots against landing radar load.',
+        siteHref: '/read/the-container',
+        repoPath: 'content/writing/the-container.md',
+      },
+      {
+        title: '4-state counterexample',
+        date: '2026-09-12',
+        note: '2-bit learner covers X = {00, 01, 10, 11} completely.',
+        repoPath: 'fieldwork/probes/boundedness-alone-does-not-imply-incompleteness.md',
+      },
+    ],
   },
   {
     id: 'independent-preservation',
     code: 'G2',
-    shortLabel: 'Independent preservation',
-    rule: 'Predeclare what a representation or partition must preserve before seeing the desired split.',
-    originNote: 'Forced by the quotient-class vacuity probe showing post-hoc indexing excludes nothing.',
-    nodeId: 'guard-independent-preservation',
-    operator: 'preservation-equiv',
+    label: 'Independent preservation',
+    rule: 'Predeclare what an equivalence or cut must preserve before seeing the desired partition.',
+    origin: 'Forced by the quotient-class vacuity probe (12 Sep).',
+    kinship: [
+      {
+        title: 'the cut',
+        date: '2026-08-24',
+        note: 'Hyatt Regency: visual silhouette held while nut load doubled.',
+        siteHref: '/read/the-cut',
+        repoPath: 'content/writing/the-cut.md',
+      },
+      {
+        title: 'equivalence-indexing vacuity',
+        date: '2026-09-12',
+        note: 'Any partition is trivially indexed by its own quotient labels.',
+        repoPath: 'fieldwork/probes/equivalence-indexing-vacuity.md',
+      },
+      {
+        title: '003 · QFT theory-space geometry',
+        date: '2026-09-29',
+        note: 'Duality moves are licensed strictly by preserved global observables.',
+        repoPath: 'fieldwork/escalations/003-qft-theory-space-geometry.md',
+      },
+    ],
   },
   {
     id: 'rule-out-rivals',
     code: 'G3',
-    shortLabel: 'Rule out rivals',
-    rule: 'Require mechanisms to forbid alternatives rather than redescribe observed outcomes after the fact.',
-    originNote: 'Forced by the accessibility-buckets vacuity probe in finite state spaces.',
-    nodeId: 'guard-rule-out-rivals',
-    operator: 'contact-verifier',
+    label: 'Rule out rivals',
+    rule: 'Require explanations and mechanisms to forbid alternatives rather than redescribe outcomes post hoc.',
+    origin: 'Forced by the accessibility-buckets vacuity probe (12 Sep).',
+    kinship: [
+      {
+        title: 'canon v2 inbreeding audit',
+        date: '2026-07-29',
+        note: 'Refused to mistake internal cross-referencing for contact.',
+        repoPath: 'docs/canon-v2.md',
+      },
+      {
+        title: 'accessibility-buckets vacuity',
+        date: '2026-09-12',
+        note: 'Any reachable subset can be encoded as a constraint after the fact.',
+        repoPath: 'fieldwork/probes/accessibility-buckets-vacuity.md',
+      },
+      {
+        title: '001 · Buehler recursive worlds',
+        date: '2026-09-15',
+        note: 'Framed a matched-budget test separating frontier expansion from faster search.',
+        repoPath: 'fieldwork/escalations/001-buehler-recursive-worlds.md',
+      },
+    ],
   },
   {
     id: 'explicit-boundaries',
     code: 'G4',
-    shortLabel: 'Separate boundaries',
+    label: 'Separate boundaries',
     rule: 'Keep capability (predict/intervene/control), explanatory level, system boundary, and verifier explicit.',
-    originNote: 'Supported by finite-state dissociation proofs and comparison-hygiene guards.',
-    nodeId: 'guard-explicit-boundaries',
-    operator: 'access-control',
+    origin: 'Backed by finite-state capability dissociation & comparison hygiene.',
+    kinship: [
+      {
+        title: 'the contact',
+        date: '2026-08-24',
+        note: 'Vasa 1628: the roll test worked; the authority channel did not.',
+        siteHref: '/read/the-contact',
+        repoPath: 'content/writing/the-contact.md',
+      },
+      {
+        title: 'the curve',
+        date: '2026-08-25',
+        note: 'Phillips curve: out-of-sample prediction held until used as a control lever.',
+        siteHref: '/read/the-curve',
+        repoPath: 'content/writing/the-curve.md',
+      },
+      {
+        title: '002 · Dream-RSI replay worlds',
+        date: '2026-09-18',
+        note: 'Offline replay guarantees ≠ online out-of-sample contact.',
+        repoPath: 'fieldwork/escalations/002-dream-rsi-replay-worlds.md',
+      },
+    ],
   },
   {
     id: 'open-ontology',
     code: 'G5',
-    shortLabel: 'Keep ontology open',
-    rule: 'Do not collapse constructed, enacted, selected, or discovered structure before contact discriminates.',
-    originNote: 'Round 001 kept plural structure as an anti-collapse taxonomy rather than a law.',
-    nodeId: 'guard-open-ontology',
-    operator: 'frontier-world',
+    label: 'Keep ontology open',
+    rule: 'Hold constructed, enacted, selected, discovered, or fundamental frames open until contact discriminates.',
+    origin: 'Retained plural structure as an anti-collapse taxonomy at Round 001 close.',
+    kinship: [
+      {
+        title: 'structure without ontology',
+        date: '2026-09-12',
+        note: 'Four-step separation from operational invariants up to ontological claims.',
+        repoPath: 'fieldwork/collisions/structure-without-ontology.md',
+      },
+      {
+        title: 'Oja unsupervised ambiguity',
+        date: '2026-09-12',
+        note: 'Preserved ambiguity instead of forcing a single definition of error.',
+        repoPath: 'fieldwork/probes/learning-without-explicit-error.md',
+      },
+      {
+        title: 'Consciousness (live attraction)',
+        date: 'Today',
+        note: 'Held openly as a possibility — neither promoted into thesis nor dismissed.',
+      },
+    ],
   },
 ];
 
-export const OBSERVATORY_NODES: ObservatoryNode[] = [
-  /* ── 01 · ORIGIN (Jan – Jul 2026) ── */
+export const OBJECT_PRESETS: Array<{ id: string; text: string; note: string }> = [
   {
-    id: 'bounded-me',
-    label: 'bounded me',
-    shortLabel: 'bounded me',
-    date: '2026-01-11',
-    epoch: 'origin',
-    layer: 'memory',
-    statusTag: 'V1 ORIGIN',
-    operator: 'capacity-cut',
-    repoPath: 'docs/drafts/v1-archive/bounded-me.md',
-    quote: 'Boundedness is not a mood. Training optimizes the interior dials; it never widens the hard structural wall.',
-    summary:
-      'Opening v1 study separating hard structural limits (HSL) from trainable dynamic loop parameters (DLP) — asking what makes one paragraph become a lever.',
-    displacement:
-      'Survived into the Apollo 11 container essay, while its universalized claim ("boundedness implies incompleteness") later failed a finite counterexample.',
-    nextQuestion:
-      'Where in your current work are you trying to train an interior dial when the real constraint is a hard wall?',
-    keywords: ['bounded', 'capacity', 'limit', 'wall', 'hsl', 'dlp', 'container', 'memory', 'bandwidth'],
-    guardEffects: {
-      'relative-capacity': {
-        verdict: 'illuminated',
-        note: 'HSL vs. DLP already points toward capacity relative to task load, not bare finiteness.',
-      },
-    },
+    id: 'consciousness',
+    text: 'Consciousness may be fundamental.',
+    note: 'Live attraction from your brief (not in repo). Held strictly in Possibility register.',
   },
   {
-    id: 'geometry-retrieval',
-    label: 'geometry > retrieval',
-    shortLabel: 'geometry > retrieval',
-    date: '2026-02-14',
-    epoch: 'origin',
-    layer: 'memory',
-    statusTag: 'V1 ORIGIN',
-    operator: 'preservation-equiv',
-    repoPath: 'docs/drafts/v1-archive/geometry-retrieval.md',
-    quote: 'I kept mistaking arrival for ownership. Understanding is what remains when the source is closed.',
-    summary:
-      'The founding distinction behind the whole repository: with AI making fluent lookup cheap, real understanding is the relational structure you can rebuild without looking.',
-    displacement:
-      'Became Fieldwork’s source-closed reconstruction rule — still load-bearing even after the unified Geometry theory was withdrawn.',
-    nextQuestion:
-      'Which idea you have been carrying fluently lately would collapse if you tried to rebuild it from scratch with every tab closed?',
-    keywords: ['understanding', 'retrieval', 'ownership', 'fluency', 'source-closed', 'reconstruction', 'ai'],
-    guardEffects: {
-      'independent-preservation': {
-        verdict: 'illuminated',
-        note: 'Source-closed reconstruction tests whether structure survives rotation without leaning on lookup.',
-      },
-      'explicit-boundaries': {
-        verdict: 'illuminated',
-        note: 'Separates fluent generation from genuine learner ownership.',
-      },
-    },
+    id: 'benchmarks',
+    text: 'Instruments and benchmarks change what counts as a valid explanation.',
+    note: 'Speculative question bridging Escalation 001 (Buehler) and The Curve.',
   },
   {
-    id: 'allowed-ignorance',
-    label: 'allowed ignorance',
-    shortLabel: 'allowed ignorance',
-    date: '2026-06-15',
-    epoch: 'origin',
-    layer: 'memory',
-    statusTag: 'V1 ORIGIN',
-    operator: 'capacity-cut',
-    repoPath: 'docs/drafts/v1-archive/allowed-ignorance.md',
-    quote: 'Failure looks less like chaos than like the return of a difference I stopped paying for.',
-    summary:
-      'Treated omission not as laziness but as equivalence-making — licensing a collapse whose unpaid cost returns later as a fracture.',
-    displacement:
-      'Reworked with external historical contact into the published essay "the cut" (1981 Hyatt Regency walkways).',
-    nextQuestion:
-      'What distinction are you currently treating as cosmetic that could return as a structural load?',
-    keywords: ['cut', 'ignorance', 'omission', 'equivalence', 'fracture', 'difference', 'compression'],
-    guardEffects: {
-      'independent-preservation': {
-        verdict: 'illuminated',
-        note: 'Names what a cut licenses collapsing — and what breaks when the preservation criterion is hidden.',
-      },
-    },
+    id: 'replay',
+    text: 'Abandoned theories can operate as a replayable decision environment.',
+    note: 'Speculative transfer from Escalation 002 (Dream-RSI) onto Geometry itself.',
   },
   {
-    id: 'me-plus-ai',
-    label: 'me + ai',
-    shortLabel: 'me + ai',
-    date: '2026-06-28',
-    epoch: 'origin',
-    layer: 'memory',
-    statusTag: 'V1 ORIGIN',
-    operator: 'access-control',
-    repoPath: 'docs/drafts/v1-archive/me-plus-ai.md',
-    quote: 'Stacking is how verification becomes heavier than the loop it was meant to protect.',
-    summary:
-      'Early control-spec thinking on human–AI coupling: when guardrails and ceremonies accumulate, the stabilizer turns into tax.',
-    displacement:
-      'Directly anticipated Round 001’s soap-bubble meta-test and the post-Round-001 shift to selective accelerated routing.',
-    nextQuestion:
-      'Where has a safeguard or workflow in your life quietly crossed from stabilizer into tax?',
-    keywords: ['ai', 'loop', 'verification', 'stacking', 'overhead', 'control', 'coupling', 'ceremony'],
-    guardEffects: {
-      'explicit-boundaries': {
-        verdict: 'illuminated',
-        note: 'Distinguishes verification cost from the loop being regulated.',
-      },
-      'rule-out-rivals': {
-        verdict: 'illuminated',
-        note: 'Warns against assuming more protocol automatically beats a simpler loop.',
-      },
-    },
+    id: 'seams',
+    text: 'Local guarantees only compose when a gluing law preserves global load.',
+    note: 'Speculative bridge between The Cut (1981) and Escalation 003 (QFT).',
   },
-  {
-    id: 'the-world-answers',
-    label: 'the world answers',
-    shortLabel: 'world answers',
-    date: '2026-07-01',
-    epoch: 'origin',
-    layer: 'memory',
-    statusTag: 'V1 ORIGIN',
-    operator: 'contact-verifier',
-    repoPath: 'docs/drafts/v1-archive/the-world-answers.md',
-    quote: 'A map cannot certify itself from the inside. It has to meet consequence.',
-    summary:
-      'Argued that compression and coherence mean nothing without an external return channel — yet ironically cited ten traditions and mostly other essays in the same repo.',
-    displacement:
-      'Its own inbreeding exposed the need for Fieldwork; its grounded counterpart became "the contact" (1628 warship Vasa).',
-    nextQuestion:
-      'What belief are you currently checking only against people or models that share your vocabulary?',
-    keywords: ['contact', 'world', 'answer', 'consequence', 'feedback', 'verifier', 'self-certify'],
-    guardEffects: {
-      'rule-out-rivals': {
-        verdict: 'fractured',
-        note: 'The v1 essay argued for contact via a 10-tradition literature tour instead of a discriminating test.',
-      },
-      'explicit-boundaries': {
-        verdict: 'illuminated',
-        note: 'Highlights why generator and verifier cannot sit inside the same closed room.',
-      },
-    },
-  },
+];
 
-  /* ── 02 · CONTACT (Jul – Sep 11, 2026) ── */
+export const NINE_INSTRUMENTS: InstrumentLens[] = [
   {
-    id: 'canon-v2',
-    label: 'canon v2 audit',
-    shortLabel: 'canon v2 audit',
-    date: '2026-07-29',
-    epoch: 'contact',
-    layer: 'memory',
-    statusTag: 'DIAGNOSIS',
-    operator: 'contact-verifier',
-    repoPath: 'docs/canon-v2.md',
-    quote: 'The corpus theorizes feedback inside a room with no feedback. Every essay must earn external contact.',
-    summary:
-      'Editorial self-audit that diagnosed ten v1 essays as three ideas inbreeding inside a closed loop — catalyzing both the grounded rewrites and the creation of Fieldwork.',
-    displacement:
-      'Turned Geometry outward: stopped treating prose coherence as validation and triggered the construction of an anti-collapse research substrate.',
-    nextQuestion:
-      'What would an honest audit say is inbreeding in your current thinking?',
-    keywords: ['audit', 'inbreeding', 'canon', 'feedback', 'literature tour', 'fieldwork', 'echo chamber'],
-    guardEffects: {
-      'rule-out-rivals': {
-        verdict: 'illuminated',
-        note: 'Refused to mistake internal cross-referencing for external contact.',
-      },
-    },
+    id: 'inst-g1',
+    group: 'guard',
+    code: 'G1',
+    name: 'Relative capacity',
+    rule: 'State the capacity relation between learner and space instead of invoking boundedness alone.',
+    register: 'commitment',
+    sourceLabel: 'Round 001 close · G1',
+    repoPath: 'fieldwork/synthesis/003-round-001-close.md',
+    readings: [
+      'A bounded third-person observer lacks the channel bandwidth to reconstruct first-person experience — a capacity gap, not yet an ontological boundary.',
+      'Even an unbounded physical simulator might omit felt quality — implying the obstacle is not capacity at all.',
+    ],
+    ask: 'Is the mystery of subjective experience a finite-capacity limit on observers, or would it survive unlimited compute?',
   },
   {
-    id: 'the-container',
-    label: 'the container',
-    shortLabel: 'the container',
-    date: '2026-08-24',
-    epoch: 'contact',
-    layer: 'memory',
-    statusTag: 'ESSAY',
-    operator: 'capacity-cut',
-    siteHref: '/read/the-container',
-    repoPath: 'content/writing/the-container.md',
-    quote: 'The alarms did not mean the computer was broken. They meant it was full.',
-    summary:
-      'Apollo 11’s 1201/1202 alarms: an eight-slot computer that shed non-vital tasks out loud instead of pretending capacity was infinite.',
-    displacement:
-      'Grounded capacity thinking in a real engineered wall — naturally aligned with relative capacity rather than vague boundedness.',
-    nextQuestion:
-      'What would a 1202 alarm look like for an attention or research system — dropping load by design instead of silently degrading?',
-    keywords: ['apollo', '1202', 'container', 'slots', 'capacity', 'load', 'wall', 'essay'],
-    guardEffects: {
-      'relative-capacity': {
-        verdict: 'illuminated',
-        note: 'Eight executive slots against landing radar load is an explicit capacity relation.',
-      },
-    },
-  },
-  {
-    id: 'the-cut',
-    label: 'the cut',
-    shortLabel: 'the cut',
-    date: '2026-08-24',
-    epoch: 'contact',
-    layer: 'memory',
-    statusTag: 'ESSAY',
-    operator: 'preservation-equiv',
-    siteHref: '/read/the-cut',
-    repoPath: 'content/writing/the-cut.md',
-    quote: 'One rod became two. Nothing about it looked different, and the load at the connection doubled.',
-    summary:
-      '1981 Hyatt Regency walkway collapse: a local fabrication change treated two rod configurations as equivalent because what had to be preserved at the nut was never explicitly carried across the seam.',
-    displacement:
-      'Concrete witness for why equivalence is never free — local substitutions must declare what global load they preserve.',
-    nextQuestion:
-      'Where has a seemingly harmless local simplification quietly doubled load at a connection you aren’t measuring?',
-    keywords: ['hyatt', 'cut', 'rod', 'seam', 'load', 'gluing', 'equivalence', 'local', 'compose'],
-    guardEffects: {
-      'independent-preservation': {
-        verdict: 'illuminated',
-        note: 'Visual geometry stayed invariant while box-beam nut load doubled — a textbook missing preservation criterion.',
-      },
-    },
-  },
-  {
-    id: 'the-contact',
-    label: 'the contact',
-    shortLabel: 'the contact',
-    date: '2026-08-24',
-    epoch: 'contact',
-    layer: 'memory',
-    statusTag: 'ESSAY',
-    operator: 'contact-verifier',
-    siteHref: '/read/the-contact',
-    repoPath: 'content/writing/the-contact.md',
-    quote: 'Thirty men ran across the deck and the ship nearly rolled over at anchor. Everyone watched. She sailed anyway.',
-    summary:
-      '1628 warship Vasa: Admiral Fleming ran the stability probe correctly and stopped it after three passes — yet no channel existed for the answer to alter the sailing order.',
-    displacement:
-      'Separated running a test from having a revisable channel: contact fails when authority cannot hear the return.',
-    nextQuestion:
-      'Where do you already have a clean diagnostic signal that still lacks a channel back into the decision?',
-    keywords: ['vasa', 'contact', 'test', 'channel', 'probe', 'feedback', 'verifier', 'benchmark', 'authority'],
-    guardEffects: {
-      'explicit-boundaries': {
-        verdict: 'illuminated',
-        note: 'Separates observational verification (test passed/failed) from actuation/control authority.',
-      },
-    },
-  },
-  {
-    id: 'the-curve',
-    label: 'the curve',
-    shortLabel: 'the curve',
-    date: '2026-08-25',
-    epoch: 'contact',
-    layer: 'memory',
-    statusTag: 'ESSAY',
-    operator: 'access-control',
-    siteHref: '/read/the-curve',
-    repoPath: 'content/writing/the-curve.md',
-    quote: 'Ninety-six years of British wages made a clean curve. It held until somebody tried to stand on it.',
-    summary:
-      '1958 Phillips curve: genuine out-of-sample predictive compression that fractured once policymakers treated an observational regularity as a control lever.',
-    displacement:
-      'Case witness for the exact dissociation Round 001 later proved formally: prediction does not license intervention or control.',
-    nextQuestion:
-      'Which empirical regularity or benchmark are you currently leaning on that will break the moment it becomes a target?',
-    keywords: ['phillips', 'curve', 'goodhart', 'benchmark', 'prediction', 'control', 'intervention', 'regularity', 'regime'],
-    guardEffects: {
-      'explicit-boundaries': {
-        verdict: 'illuminated',
-        note: 'Observation and out-of-sample prediction held while control intervention broke the regime.',
-      },
-      'rule-out-rivals': {
-        verdict: 'illuminated',
-        note: 'Policy intervention exposed the hidden decision-rule mechanism beneath the historical fit.',
-      },
-    },
-  },
-  {
-    id: 'seed-v0',
-    label: 'frozen seed v0 (6-link thesis)',
-    shortLabel: 'seed v0 thesis',
-    date: '2026-09-11',
-    epoch: 'contact',
-    layer: 'memory',
-    layerAfterFracture: 'withdrawn',
-    statusTag: 'FROZEN SEED',
-    statusTagAfterFracture: 'WITHDRAWN',
-    operator: 'frontier-world',
-    repoPath: 'fieldwork/seed.md',
-    quote: 'Bounded learner → invariants → symmetries → compression → prediction & control → world answers.',
-    summary:
-      'The six-sentence starting chain frozen on Sep 11 as an experimental object for Fieldwork — still recited verbatim on the production six-doors homepage (/).',
-    displacement:
-      'Frozen untouched before Round 001 divergence so search could test it honestly.',
-    displacementAfterFracture:
-      'Withdrawn as active theory on Sep 13: four inferential links were withdrawn or scoped to conditional/methodological roles; preserved untouched as historical record.',
-    nextQuestion:
-      'Seeing that the production homepage (/) still recites this withdrawn six-link chain, what should replace a thesis-first front door?',
-    keywords: ['seed', 'thesis', 'chain', 'bounded', 'invariants', 'symmetries', 'compression', 'geometry', 'unified'],
-    guardEffects: {
-      'relative-capacity': {
-        verdict: 'fractured',
-        note: 'Link 1 ("bounded → incomplete / invariant search") failed the 4-state finite counterexample.',
-      },
-      'explicit-boundaries': {
-        verdict: 'fractured',
-        note: 'Link 4 bundled compression → prediction & control as if one representation served both.',
-      },
-      'open-ontology': {
-        verdict: 'fractured',
-        note: 'Treated one unified inferential chain as a universal ontology before contact earned it.',
-      },
-    },
-  },
-
-  /* ── 03 · FRACTURE (Sep 13, 2026 — Round 001 Closeout) ── */
-  {
-    id: 'probe-boundedness',
-    label: '4-state counterexample',
-    shortLabel: 'boundedness failed',
-    date: '2026-09-12',
-    epoch: 'fracture',
-    layer: 'memory',
-    statusTag: 'FAILED CLAIM',
-    operator: 'capacity-cut',
-    repoPath: 'fieldwork/probes/boundedness-alone-does-not-imply-incompleteness.md',
-    quote: 'Let X = {00, 01, 10, 11} and give a bounded learner a 2-bit register, sensor, and controller. Boundedness alone does not imply incompleteness.',
-    summary:
-      'First direct formal falsification of the working backbone: a finite bounded system can completely represent, observe, and visit a finite possibility space.',
-    displacement:
-      'Replaced bare "boundedness" with a strict relative-capacity guard (G1); prevented silent repair by quarantining the patched wording.',
-    nextQuestion:
-      'Where do we still smuggle "finite" in as an argument when the real question is capacity relative to the task space?',
-    keywords: ['bounded', 'boundedness', 'counterexample', 'finite', 'incompleteness', 'capacity', 'failed'],
-    guardEffects: {
-      'relative-capacity': {
-        verdict: 'illuminated',
-        note: 'Directly established why relative capacity — not bare boundedness — is the load-bearing premise.',
-      },
-    },
-  },
-  {
-    id: 'probe-vacuity',
-    label: 'vacuity probes (accessibility & equivalence)',
-    shortLabel: 'vacuity probes',
-    date: '2026-09-12',
-    epoch: 'fracture',
-    layer: 'memory',
-    statusTag: 'BAD DISCRIMINATOR',
-    operator: 'preservation-equiv',
+    id: 'inst-g2',
+    group: 'guard',
+    code: 'G2',
+    name: 'Independent preservation',
+    rule: 'Predeclare what a representation must preserve before calling two descriptions equivalent.',
+    register: 'commitment',
+    sourceLabel: 'Round 001 close · G2',
     repoPath: 'fieldwork/probes/equivalence-indexing-vacuity.md',
-    quote: 'Any reachable subset can be encoded post hoc as a constraint; every equivalence relation can be trivially indexed by its own quotient labels.',
-    summary:
-      'Two formal vacuity proofs exposing how both "accessibility" and "indexed equivalence" become tautologies unless specified independently before seeing the outcome.',
-    displacement:
-      'Demoted two central backbone clauses from general claims to predeclaration guards (G2 & G3).',
-    nextQuestion:
-      'Which attractive explanation in your current reading can explain any outcome after the fact?',
-    keywords: ['vacuity', 'accessibility', 'equivalence', 'quotient', 'post-hoc', 'tautology', 'discriminator', 'explanation'],
-    guardEffects: {
-      'independent-preservation': {
-        verdict: 'illuminated',
-        note: 'Proved preservation criteria must be fixed independently enough that rival partitions can fail.',
-      },
-      'rule-out-rivals': {
-        verdict: 'illuminated',
-        note: 'Exposed post-hoc mechanistic stories that rule out no abstract reachability pattern.',
-      },
-    },
+    readings: [
+      'Two neural/computational models are equivalent if they preserve behavioral and verbal reports.',
+      'Behavioral equivalence leaves out phenomenal character — which requires naming an invariant beyond functional report.',
+    ],
+    ask: 'What must stay invariant before you would call two systems identical in experience, not merely identical in report?',
   },
   {
-    id: 'probe-dissociation',
-    label: 'prediction / intervention / control',
-    shortLabel: 'capability split',
-    date: '2026-09-12',
-    epoch: 'fracture',
-    layer: 'commitment',
-    statusTag: 'EARNED · NARROW',
-    operator: 'access-control',
+    id: 'inst-g3',
+    group: 'guard',
+    code: 'G3',
+    name: 'Rule out rivals',
+    rule: 'Require an account to forbid alternatives rather than fit outcomes after the fact.',
+    register: 'commitment',
+    sourceLabel: 'Round 001 close · G3',
+    repoPath: 'fieldwork/probes/accessibility-buckets-vacuity.md',
+    readings: [
+      'Fundamental consciousness predicts a concrete structural constraint that computational emergence forbids.',
+      'Both fundamental and emergent accounts accommodate every third-person measurement equally well — exposing a bad discriminator.',
+    ],
+    ask: 'What concrete observation or construction would force "consciousness is fundamental" to fail against functional emergence?',
+  },
+  {
+    id: 'inst-g4',
+    group: 'guard',
+    code: 'G4',
+    name: 'Separate boundaries',
+    rule: 'Keep capability, explanatory level, system boundary, and verifier boundary explicit.',
+    register: 'commitment',
+    sourceLabel: 'Round 001 close · G4',
     repoPath: 'fieldwork/probes/prediction-intervention-control-dissociate.md',
-    quote: 'Small deterministic systems separate perfect next-state prediction from intervention and target control.',
-    summary:
-      'Formal finite-state constructions proving that possessing one capability does not entail the others — the strongest substantive distinction surviving Round 001.',
-    displacement:
-      'Retained as a narrow, verified distinction (not a universal Geometry law), blocking automatic leaps from predictive fit to control.',
-    nextQuestion:
-      'In an AI system or consciousness model, which of prediction, intervention, or control is actually being demonstrated?',
-    keywords: ['prediction', 'intervention', 'control', 'dissociation', 'capability', 'access', 'causal'],
-    guardEffects: {
-      'explicit-boundaries': {
-        verdict: 'illuminated',
-        note: 'Mechanical witness for keeping observation, prediction, intervention, and control separate.',
-      },
-    },
+    readings: [
+      'Separate first-person access (acquaintance), third-person prediction (correlates), and intervention (anesthesia / perturbation).',
+      'Treat the verifier boundary itself as the core problem: can a third-person channel ever verify a first-person primitive?',
+    ],
+    ask: 'Are the rival camps disagreeing about reality, or standing on opposite sides of the verifier boundary?',
   },
   {
-    id: 'probe-oja',
-    label: 'Oja rule · learning without explicit error',
-    shortLabel: 'Oja ambiguity',
-    date: '2026-09-12',
-    epoch: 'fracture',
-    layer: 'memory',
-    statusTag: 'AMBIGUOUS',
-    operator: 'contact-verifier',
-    repoPath: 'fieldwork/probes/learning-without-explicit-error.md',
-    quote: 'w′ = w + η y (x − y w) needs no explicit teacher target or mismatch variable — yet broad optimization language can still call it implicit error.',
-    summary:
-      'First deliberately preserved ambiguous probe: exposed that "error" in Clause 6 collapses into vacuity if broadened to any adaptive difference.',
-    displacement:
-      'Left explicitly unresolved rather than patched via wordplay — preserving a live edge for future inquiry into unsupervised adaptation and awareness.',
-    nextQuestion:
-      'Can meaningful learning or subjective experience arise without an explicit error signal at all?',
-    keywords: ['oja', 'learning', 'error', 'unsupervised', 'ambiguous', 'mismatch', 'adaptation', 'consciousness', 'experience'],
-    guardEffects: {
-      'rule-out-rivals': {
-        verdict: 'fractured',
-        note: 'Broadening "error" to any adaptive update strips the clause of discriminating power.',
-      },
-      'explicit-boundaries': {
-        verdict: 'illuminated',
-        note: 'Separates implementation-level variables from post-hoc optimization interpretations.',
-      },
-    },
-  },
-  {
-    id: 'backbone-withdrawn',
-    label: 'unified Geometry theory withdrawn',
-    shortLabel: 'theory withdrawn',
-    date: '2026-09-13',
-    epoch: 'fracture',
-    layer: 'withdrawn',
-    statusTag: 'ROUND 001 CLOSE',
-    operator: 'frontier-world',
+    id: 'inst-g5',
+    group: 'guard',
+    code: 'G5',
+    name: 'Keep ontology open',
+    rule: 'Preserve plural frames until contact discriminates them.',
+    register: 'commitment',
+    sourceLabel: 'Round 001 close · G5',
     repoPath: 'fieldwork/synthesis/003-round-001-close.md',
-    quote: 'Round 001 did not establish a general Geometry theory. It established a better standard for deciding when one has been earned.',
-    summary:
-      'Source-closed reconstruction 002 & Round 001 closeout: subtracted the unified general theory and working backbone, leaving a 5-part scoped toolkit and selective routing.',
-    displacement:
-      'Turning point of the entire repository: Geometry shifted from a theory to defend into an open research environment.',
-    nextQuestion:
-      'What opens up intellectually now that Geometry no longer has to be a unified theory of everything?',
-    keywords: ['withdrawn', 'round 001', 'close', 'backbone', 'subtraction', 'theory', 'toolkit', 'reconstruction'],
-    guardEffects: {
-      'open-ontology': {
-        verdict: 'illuminated',
-        note: 'Refused forced unification; left ontology open and stopped without manufacturing a replacement claim.',
-      },
-    },
-  },
-  /* The 5 Earned Commitment Nodes */
-  {
-    id: 'guard-relative-capacity',
-    label: 'G1 · relative capacity',
-    shortLabel: 'G1 relative capacity',
-    date: '2026-09-13',
-    epoch: 'fracture',
-    layer: 'commitment',
-    statusTag: 'COMMITMENT · GUARD',
-    operator: 'capacity-cut',
-    repoPath: 'fieldwork/synthesis/003-round-001-close.md',
-    quote: 'State relative capacity instead of invoking boundedness alone.',
-    summary: 'Scoped inquiry guard #1 retained from Round 001. Not a universal law — a filter against vacuous finiteness arguments.',
-    displacement: 'Replaces the failed universal boundedness clause with an explicit capacity-vs-space check.',
-    nextQuestion: 'What exact capacity bottleneck separates the competing explanations in front of us?',
-    keywords: ['capacity', 'boundedness', 'guard', 'relative', 'toolkit'],
-    guardEffects: {
-      'relative-capacity': { verdict: 'illuminated', note: 'Active commitment guard.' },
-    },
+    readings: [
+      'Hold emergence, illusionism, panpsychism, and neutral monism side by side as active search priors without promoting any.',
+      'Treat "fundamental" as a directional attraction for reading, explicitly quarantined from Geometry’s commitments.',
+    ],
+    ask: 'What reading from a hostile camp (e.g., illusionism or strict mechanistic neuroscience) would sharpen this attraction most?',
   },
   {
-    id: 'guard-independent-preservation',
-    label: 'G2 · independent preservation',
-    shortLabel: 'G2 preservation',
-    date: '2026-09-13',
-    epoch: 'fracture',
-    layer: 'commitment',
-    statusTag: 'COMMITMENT · GUARD',
-    operator: 'preservation-equiv',
-    repoPath: 'fieldwork/synthesis/003-round-001-close.md',
-    quote: 'Predeclare what a representation or equivalence must preserve before selecting the partition.',
-    summary: 'Scoped inquiry guard #2 retained from Round 001. Blocks quotient-class tautologies.',
-    displacement: 'Turns "indexed equivalence" from an unfalsifiable slogan into a predeclaration discipline.',
-    nextQuestion: 'If we change the preservation target up front, which alternative partition fails first?',
-    keywords: ['preservation', 'equivalence', 'partition', 'invariant', 'representation', 'guard'],
-    guardEffects: {
-      'independent-preservation': { verdict: 'illuminated', note: 'Active commitment guard.' },
-    },
+    id: 'inst-ladder',
+    group: 'ladder',
+    code: 'L1–5',
+    name: 'Structure-without-ontology ladder',
+    rule: 'Keep five rungs distinct: (1) formal invariance, (2) operational constraint, (3) empirical regularity, (4) ontological claim, (5) ingressing / fundamental reality.',
+    register: 'memory',
+    sourceLabel: 'Collision · structure-without-ontology',
+    repoPath: 'fieldwork/collisions/structure-without-ontology.md',
+    readings: [
+      'Rung 1 · Formal invariance — mathematical structure of information integration or state spaces.',
+      'Rung 2 · Operational constraint — what self-modeling or report channels permit and forbid.',
+      'Rung 3 · Empirical regularity — neural/behavioral correlates under intervention.',
+      'Rung 4 · Ontological claim — subjective experience is an irreducible constituent of nature.',
+      'Rung 5 · Fundamental / ingressing — consciousness sits prior to physical mechanism.',
+    ],
+    cautionFromIndex: 3,
+    cautionText:
+      'Collision record warning: stepping from operational invariance to an ontological or ingressing claim "remains unearned" without an independent discriminator.',
+    ask: 'Which rung of the ladder are you actually pulling on right now — and what would earn a step upward?',
   },
   {
-    id: 'guard-rule-out-rivals',
-    label: 'G3 · rule out rivals',
-    shortLabel: 'G3 rule out rivals',
-    date: '2026-09-13',
-    epoch: 'fracture',
-    layer: 'commitment',
-    statusTag: 'COMMITMENT · GUARD',
-    operator: 'contact-verifier',
-    repoPath: 'fieldwork/synthesis/003-round-001-close.md',
-    quote: 'Require mechanisms and explanations to rule out alternatives rather than fit outcomes after the fact.',
-    summary: 'Scoped inquiry guard #3 retained from Round 001. Demands counterfactual bite.',
-    displacement: 'Protects against post-hoc redescription masquerading as explanatory contact.',
-    nextQuestion: 'What concrete observation or construction would force this explanation to fail?',
-    keywords: ['rival', 'falsification', 'explanation', 'discriminator', 'mechanism', 'post-hoc', 'guard'],
-    guardEffects: {
-      'rule-out-rivals': { verdict: 'illuminated', note: 'Active commitment guard.' },
-    },
-  },
-  {
-    id: 'guard-explicit-boundaries',
-    label: 'G4 · explicit boundaries',
-    shortLabel: 'G4 boundaries',
-    date: '2026-09-13',
-    epoch: 'fracture',
-    layer: 'commitment',
-    statusTag: 'COMMITMENT · GUARD',
-    operator: 'access-control',
-    repoPath: 'fieldwork/synthesis/003-round-001-close.md',
-    quote: 'Index claims by capability, explanatory level, system boundary, and verifier boundary.',
-    summary: 'Scoped inquiry guard #4 retained from Round 001. Stops silent conflation across levels and measurement channels.',
-    displacement: 'Carries the comparison-hygiene and capability-dissociation results forward as an active lens.',
-    nextQuestion: 'Are the two sides of this debate actually disagreeing, or standing at different system or verifier boundaries?',
-    keywords: ['boundary', 'level', 'verifier', 'capability', 'benchmark', 'consciousness', 'first-person', 'guard'],
-    guardEffects: {
-      'explicit-boundaries': { verdict: 'illuminated', note: 'Active commitment guard.' },
-    },
-  },
-  {
-    id: 'guard-open-ontology',
-    label: 'G5 · open ontology',
-    shortLabel: 'G5 open ontology',
-    date: '2026-09-13',
-    epoch: 'fracture',
-    layer: 'commitment',
-    statusTag: 'COMMITMENT · GUARD',
-    operator: 'frontier-world',
-    repoPath: 'fieldwork/synthesis/003-round-001-close.md',
-    quote: 'Keep ontology open until contact discriminates alternatives.',
-    summary: 'Scoped inquiry guard #5 retained from Round 001. Holds constructed, enacted, selected, discovered, or fundamental frames side by side without premature collapse.',
-    displacement: 'Allows bold attractions like fundamental consciousness to be explored seriously without turning them into premature dogma.',
-    nextQuestion: 'How do we explore an unfamiliar ontology deeply while refusing to promote it before contact earns it?',
-    keywords: ['ontology', 'open', 'consciousness', 'fundamental', 'emergent', 'metaphysics', 'guard'],
-    guardEffects: {
-      'open-ontology': { verdict: 'illuminated', note: 'Active commitment guard.' },
-    },
-  },
-
-  /* ── 04 · HORIZON (Sep 15 – Now) ── */
-  {
-    id: 'esc-001-buehler',
-    label: '001 · Buehler recursive worlds',
-    shortLabel: 'Buehler worlds',
-    date: '2026-09-15',
-    epoch: 'horizon',
-    layer: 'memory',
-    statusTag: 'ESCALATION 001',
-    operator: 'frontier-world',
+    id: 'inst-e1',
+    group: 'escalation',
+    code: 'E01',
+    name: 'Buehler · recursive worlds',
+    rule: 'Passive representation ≠ executable instrument ≠ persistent artifact world ≠ regime transition.',
+    register: 'memory',
+    sourceLabel: 'Escalation 001 (15 Sep)',
     repoPath: 'fieldwork/escalations/001-buehler-recursive-worlds.md',
-    quote: 'Passive representation ≠ executable instrument ≠ persistent artifact environment ≠ representational regime transition.',
-    summary:
-      'Examined HierarchySwarm (128 agents, 1,318 experiments) and Wang & Buehler (2026): rejected "superintelligence" rhetoric while isolating how artifacts expand later agents’ reachable frontier.',
-    displacement:
-      'Reframed state-space change operationally — directly inspiring this observatory as an artifact that changes what becomes visible next.',
-    nextQuestion:
-      'When does building a new tool or observatory expand what can be asked, rather than merely accelerating search over existing questions?',
-    keywords: ['buehler', 'instrument', 'artifact', 'world', 'recursive', 'frontier', 'benchmark', 'swarm', 'regime'],
-    guardEffects: {
-      'rule-out-rivals': {
-        verdict: 'illuminated',
-        note: 'Constructed a matched-budget discriminator separating frontier expansion from faster search.',
-      },
-      'explicit-boundaries': {
-        verdict: 'illuminated',
-        note: 'Separated numerical acceptance from physical validity (397/737 inputs had member length < width).',
-      },
-    },
+    readings: [
+      'Could a new experimental instrument expose observables of awareness that existing protocols cannot even state?',
+      'Or do new neuro-instruments only accelerate search inside an unchanged third-person paradigm?',
+    ],
+    ask: 'What instrument or experimental paradigm would actually expand what can be asked about subjective experience?',
   },
   {
-    id: 'esc-002-dream-rsi',
-    label: '002 · Dream-RSI replay worlds',
-    shortLabel: 'Dream-RSI replay',
-    date: '2026-09-18',
-    epoch: 'horizon',
-    layer: 'memory',
-    statusTag: 'ESCALATION 002',
-    operator: 'access-control',
+    id: 'inst-e2',
+    group: 'escalation',
+    code: 'E02',
+    name: 'Dream-RSI · replay worlds',
+    rule: 'History as text ≠ training data ≠ replayable decision environment; semantic guidance can over-constrain.',
+    register: 'memory',
+    sourceLabel: 'Escalation 002 (18 Sep)',
     repoPath: 'fieldwork/escalations/002-dream-rsi-replay-worlds.md',
-    quote: 'History as text ≠ training data ≠ replayable decision environment. Semantic guidance can over-constrain exploration.',
-    summary:
-      'Analyzed Zheng et al. (arXiv:2609.14858): frozen discovery trees reused as replay environments improve exploration policy with a fixed base model, but remain support-limited (not generative world models).',
-    displacement:
-      'Showed history can act as an executable environment — while warning that over-distilled guidance can shrink future search.',
-    nextQuestion:
-      'How can your past dead-ends serve as a replayable decision space without locking future exploration into old paths?',
-    keywords: ['dream-rsi', 'replay', 'history', 'policy', 'memory', 'guidance', 'world', 'exploration', 'archive'],
-    guardEffects: {
-      'explicit-boundaries': {
-        verdict: 'illuminated',
-        note: 'Separates offline replay guarantees from online out-of-sample contact and total meta-cost.',
-      },
-      'open-ontology': {
-        verdict: 'illuminated',
-        note: 'Warns against retrofitting one scalar score onto ambiguous or failed historical outcomes.',
-      },
-    },
+    readings: [
+      'A conscious agent might not just recall memory as text, but replay lived history as an active counterfactual policy space.',
+      'Caution from Dream-RSI: replay is support-limited — confusing recorded-tree replay with a generative world model overclaims counterfactual reach.',
+    ],
+    ask: 'Does replaying lived episodes as counterfactual choices explain part of inner life, or still leave felt presence untouched?',
   },
   {
-    id: 'esc-003-qft',
-    label: '003 · QFT theory-space geometry',
-    shortLabel: 'QFT theory spaces',
-    date: '2026-09-29',
-    epoch: 'horizon',
-    layer: 'memory',
-    statusTag: 'ESCALATION 003',
-    operator: 'preservation-equiv',
+    id: 'inst-e3',
+    group: 'escalation',
+    code: 'E03',
+    name: 'QFT · theory-space geometry',
+    rule: 'Primitive + gluing law + equivalence moves + preserved global object.',
+    register: 'memory',
+    sourceLabel: 'Escalation 003 (29 Sep)',
     repoPath: 'fieldwork/escalations/003-qft-theory-space-geometry.md',
-    quote: 'The object is not the tetrahedron alone, but primitive + gluing law + equivalence moves + preserved global object.',
-    summary:
-      'Reviewed Yamazaki (arXiv:2609.28210): domain-native technical control showing structure can live in transformations between non-isomorphic descriptions rather than one privileged picture.',
-    displacement:
-      'Directly motivates switching coordinate bases in this observatory — some relations only become visible under transformation.',
-    nextQuestion:
-      'What structure in your own work stays invisible until you force two non-isomorphic representations to agree on what they preserve?',
-    keywords: ['qft', 'yamazaki', 'duality', 'gluing', 'tetrahedron', 'transformation', 'representation', 'basis', 'invariant'],
-    guardEffects: {
-      'independent-preservation': {
-        verdict: 'illuminated',
-        note: 'Coarse-graining and duality moves are licensed strictly by independently preserved global observables.',
-      },
-      'open-ontology': {
-        verdict: 'illuminated',
-        note: 'Refuses to generalize supersymmetric correspondences into a universal epistemic Geometry.',
-      },
-    },
-  },
-  {
-    id: 'poss-consciousness',
-    label: 'consciousness & subjective experience',
-    shortLabel: 'consciousness?',
-    date: 'live attraction',
-    epoch: 'horizon',
-    layer: 'possibility',
-    statusTag: 'ATTRACTION · NOT A THESIS',
-    operator: 'frontier-world',
-    quote: 'What if subjective experience is not an epiphenomenal latecomer, or even fundamental — and what could ever discriminate that from emergentism?',
-    summary:
-      'Current magnetic intellectual attraction (explicitly NOT a new Geometry thesis): subjective experience, first-person access, and the hypothesis of fundamental consciousness.',
-    displacement:
-      'Unpromoted possibility on the horizon — waiting for native exploration, hostile rivals, and an honest check of whether any discriminator exists.',
-    nextQuestion:
-      'If consciousness were fundamental rather than emergent, what single observable or structural constraint would behave differently — and if none would, what kind of question is it?',
-    keywords: ['consciousness', 'subjective', 'experience', 'qualia', 'fundamental', 'panpsychism', 'awareness', 'mind', 'phenomenal', 'first-person'],
-    guardEffects: {
-      'open-ontology': {
-        verdict: 'illuminated',
-        note: 'Held openly as a live attraction without promoting it into a thesis or dismissing it prematurely.',
-      },
-      'explicit-boundaries': {
-        verdict: 'fractured',
-        note: 'Forces an immediate split between first-person access, functional report, and third-person verifier boundaries.',
-      },
-      'rule-out-rivals': {
-        verdict: 'fractured',
-        note: 'Sharpest pressure point: what would rule out fundamental consciousness vs. emergent or illusionist accounts?',
-      },
-    },
-  },
-  {
-    id: 'poss-observables',
-    label: 'unprestatable observables',
-    shortLabel: 'new observables?',
-    date: 'open · inactive',
-    epoch: 'horizon',
-    layer: 'possibility',
-    statusTag: 'OPEN POSSIBILITY',
-    operator: 'capacity-cut',
-    repoPath: 'fieldwork/branches/unprestatable-phase-space.md',
-    quote: 'Does genuine novelty move inside a fixed state space, or introduce variables the earlier coordinate system could not even state?',
-    summary:
-      'Open inactive Round-001 branch (Longo, Montévil & Kauffman): whether biological, cognitive, or creative transitions change the observables themselves.',
-    displacement:
-      'Not an active backlog debt — available whenever a concrete case makes coordinate-change pressure consequential.',
-    nextQuestion:
-      'When you look back at a real turning point in your own thinking, did you find a better answer in the same coordinates or invent a new variable?',
-    keywords: ['observables', 'phase space', 'unprestatable', 'novelty', 'coordinates', 'kauffman', 'regime', 'emergence'],
-    guardEffects: {
-      'relative-capacity': {
-        verdict: 'illuminated',
-        note: 'Presses on whether "possibility space" can even be sized in advance.',
-      },
-    },
-  },
-  {
-    id: 'poss-composition',
-    label: 'compositional seams',
-    shortLabel: 'local → global?',
-    date: 'open · inactive',
-    epoch: 'horizon',
-    layer: 'possibility',
-    statusTag: 'OPEN POSSIBILITY',
-    operator: 'access-control',
-    repoPath: 'fieldwork/branches/compositional-security.md',
-    quote: 'When do locally verified guarantees compose into system guarantees, and when does the seam create a new failure mode?',
-    summary:
-      'Open inactive branch connecting universal composability, multi-agent systems, and physical/software seams.',
-    displacement:
-      'Quiet bridge between Hyatt Regency ("the cut"), QFT gluing laws ("003"), and multi-agent architectures.',
-    nextQuestion:
-      'In multi-agent or human–AI work, which locally verified step silently breaks when composed into a longer chain?',
-    keywords: ['composition', 'composability', 'local', 'global', 'seam', 'security', 'gluing', 'multi-agent'],
-    guardEffects: {
-      'independent-preservation': {
-        verdict: 'illuminated',
-        note: 'Compositional survival requires explicitly naming what invariants survive gluing.',
-      },
-    },
+    readings: [
+      'First-person and third-person descriptions might act like dual presentations of one global object, neither privileged alone.',
+      'Rival caution from Yamazaki: duality is earned only when explicit gluing moves preserve measurable global invariants — metaphor alone is not duality.',
+    ],
+    ask: 'If first-person and third-person accounts were dual descriptions of one structure, what transformation would map between them?',
   },
 ];
 
-export const STRUCTURAL_EDGES: StructuralEdge[] = [
-  { id: 'e-bm-tc', from: 'bounded-me', to: 'the-container', kind: 'lineage', label: 'grounded in Apollo 1202', since: 'contact' },
-  { id: 'e-ai-cut', from: 'allowed-ignorance', to: 'the-cut', kind: 'lineage', label: 'grounded in Hyatt 1981', since: 'contact' },
-  { id: 'e-wa-ct', from: 'the-world-answers', to: 'the-contact', kind: 'lineage', label: 'grounded in Vasa 1628', since: 'contact' },
-  { id: 'e-wa-c2', from: 'the-world-answers', to: 'canon-v2', kind: 'tension', label: 'inbreeding exposed', since: 'contact' },
-  { id: 'e-c2-seed', from: 'canon-v2', to: 'seed-v0', kind: 'lineage', label: 'frozen for outside contact', since: 'contact' },
-  { id: 'e-pb-seed', from: 'probe-boundedness', to: 'seed-v0', kind: 'fracture', label: '4-state counterexample', since: 'fracture' },
-  { id: 'e-pv-seed', from: 'probe-vacuity', to: 'seed-v0', kind: 'fracture', label: 'post-hoc vacuity', since: 'fracture' },
-  { id: 'e-seed-bw', from: 'seed-v0', to: 'backbone-withdrawn', kind: 'fracture', label: 'unified theory withdrawn', since: 'fracture' },
-  { id: 'e-pb-g1', from: 'probe-boundedness', to: 'guard-relative-capacity', kind: 'lineage', label: 'distilled to G1', since: 'fracture' },
-  { id: 'e-pv-g2', from: 'probe-vacuity', to: 'guard-independent-preservation', kind: 'lineage', label: 'distilled to G2', since: 'fracture' },
-  { id: 'e-pv-g3', from: 'probe-vacuity', to: 'guard-rule-out-rivals', kind: 'lineage', label: 'distilled to G3', since: 'fracture' },
-  { id: 'e-pd-g4', from: 'probe-dissociation', to: 'guard-explicit-boundaries', kind: 'lineage', label: 'distilled to G4', since: 'fracture' },
-  { id: 'e-bw-g5', from: 'backbone-withdrawn', to: 'guard-open-ontology', kind: 'lineage', label: 'distilled to G5', since: 'fracture' },
-  { id: 'e-cv-pd', from: 'the-curve', to: 'probe-dissociation', kind: 'lineage', label: 'formal witness', since: 'fracture' },
-  { id: 'e-g1-b1', from: 'esc-001-buehler', to: 'poss-observables', kind: 'bridge', label: 'frontier expansion?', since: 'horizon' },
-  { id: 'e-ma-e2', from: 'me-plus-ai', to: 'esc-002-dream-rsi', kind: 'bridge', label: 'loop vs. replay policy', since: 'horizon' },
-  { id: 'e-cut-e3', from: 'the-cut', to: 'esc-003-qft', kind: 'bridge', label: 'gluing compatibility', since: 'horizon' },
-  { id: 'e-oja-con', from: 'probe-oja', to: 'poss-consciousness', kind: 'tension', label: 'experience without error?', since: 'horizon' },
-  { id: 'e-g5-con', from: 'guard-open-ontology', to: 'poss-consciousness', kind: 'bridge', label: 'held open, not thesis', since: 'horizon' },
-  { id: 'e-e3-comp', from: 'esc-003-qft', to: 'poss-composition', kind: 'bridge', label: 'local moves vs. globals', since: 'horizon' },
-];
-
-export const PERTURBATION_PRESETS: PerturbationPreset[] = [
+export const CROSSINGS: CrossingItem[] = [
   {
-    id: 'consciousness-fundamental',
-    label: 'Consciousness as fundamental',
-    badge: 'LIVE ATTRACTION · NOT A THESIS',
-    prompt:
-      'What if subjective experience is fundamental rather than an emergent latecomer of computation — and what could ever distinguish the two?',
-    operator: 'frontier-world',
-    relatedNodeIds: ['poss-consciousness', 'probe-oja', 'the-contact', 'guard-open-ontology', 'guard-explicit-boundaries'],
-    triggeredGuards: ['open-ontology', 'explicit-boundaries', 'rule-out-rivals'],
-    rivals: [
-      'Fundamental / constitutive view: phenomenal experience is an irreducible feature of reality or certain physical structures, not reducible to third-person functional report.',
-      'Emergent / functionalist rival: subjective experience arises from specific recursive information-processing or biological control architectures, and calling it fundamental adds no discriminating predictions.',
-    ],
-    question:
-      'Is there any structural constraint, intervention, or limit case where "consciousness is fundamental" forbids something that computational emergence allows — or does the disagreement live at the boundary of third-person verifiers itself?',
-    note: 'Treated strictly as a speculative perturbation in the Possibility layer — historical Memory and earned Commitments stay untouched.',
+    id: 'cr-buehler',
+    name: 'A laboratory someone else can inherit',
+    sourceLabel: 'Escalation 001 · Buehler',
+    repoPath: 'fieldwork/escalations/001-buehler-recursive-worlds.md',
+    body: 'Fieldwork records that 128 agents reused a shared fracture simulator and earlier notes without a central planner. Imagine handing this observatory to another mind.',
+    ask: 'What operation could a future collaborator perform with an instrument like this that static notes alone would never let them attempt?',
+    keywords: ['instrument', 'artifact', 'world', 'benchmark', 'explanation', 'buehler', 'regime'],
   },
   {
-    id: 'benchmarks-redefine-explanation',
-    label: 'Benchmarks redefine explanation',
-    badge: 'SIMULATED PERTURBATION',
-    prompt:
-      'Does building an instrument or benchmark change what counts as a valid explanation, or only how cheaply we search?',
-    operator: 'contact-verifier',
-    relatedNodeIds: ['esc-001-buehler', 'the-curve', 'the-contact', 'guard-rule-out-rivals'],
-    triggeredGuards: ['explicit-boundaries', 'rule-out-rivals', 'independent-preservation'],
-    rivals: [
-      'Normative-shift reading: new instruments introduce observables that redefine explanatory adequacy, while benchmarks quietly replace mechanistic validity with proxy compliance.',
-      'Search-only rival: explanatory validity never changes; instruments and benchmarks only alter which failures become visible or cheap enough to test under finite compute.',
-    ],
-    question:
-      'Can we point to one concrete case where a new instrument forced a field to reject a previously accepted explanation — versus one where a benchmark shrank explanation into score optimization?',
-    note: 'Bridges Escalation 001 (Buehler instruments) with the Phillips-curve regime collapse in "the curve".',
+    id: 'cr-dream-rsi',
+    name: 'Replay the choice that failed',
+    sourceLabel: 'Escalation 002 · Dream-RSI',
+    repoPath: 'fieldwork/escalations/002-dream-rsi-replay-worlds.md',
+    body: 'Dream-RSI froze discovery trees and tested new exploration policies over recorded branches — and found explicit semantic guidance could hurt exploration.',
+    ask: 'Which probe would you choose first if you inherited the frozen seed with Round 001’s conclusion hidden — and how do we keep past summaries from shrinking future curiosity?',
+    keywords: ['replay', 'history', 'memory', 'archive', 'policy', 'dream-rsi', 'dead-ends'],
   },
   {
-    id: 'dead-ends-as-replay',
-    label: 'Dead-ends as replay world',
-    badge: 'SIMULATED PERTURBATION',
-    prompt:
-      'What happens if abandoned theories and failed probes are treated as an executable replay environment rather than an archive?',
-    operator: 'access-control',
-    relatedNodeIds: ['esc-002-dream-rsi', 'backbone-withdrawn', 'probe-boundedness', 'canon-v2'],
-    triggeredGuards: ['explicit-boundaries', 'open-ontology'],
-    rivals: [
-      'Replay-leverage reading: re-running new ideas against structured past failures catches overclaiming faster than starting blind.',
-      'Support-lock-in rival (Dream-RSI limit): replaying only recorded history biases future exploration toward the support of past mistakes and misses unvisited regions.',
-    ],
-    question:
-      'How do we let Round 001’s failures sharpen future questions without letting past failures silently define the boundaries of what feels worth asking?',
-    note: 'Applies Escalation 002 directly to Geometry’s own archive.',
+    id: 'cr-qft',
+    name: 'Two descriptions, one preserved observable',
+    sourceLabel: 'Escalation 003 · QFT',
+    repoPath: 'fieldwork/escalations/003-qft-theory-space-geometry.md',
+    body: 'Yamazaki’s 3d–3d correspondence shows two and three tetrahedra can describe the same global object only when gluing compatibility preserves specified observables.',
+    ask: 'Which observable would you name in advance before calling two competing descriptions equivalent?',
+    keywords: ['qft', 'duality', 'gluing', 'equivalence', 'representation', 'seam', 'compose'],
   },
   {
-    id: 'local-seams-break',
-    label: 'Local guarantees fail at seams',
-    badge: 'SIMULATED PERTURBATION',
-    prompt:
-      'When every component passes its local test yet the composed system fails, what is the missing mathematical or operational object?',
-    operator: 'preservation-equiv',
-    relatedNodeIds: ['the-cut', 'esc-003-qft', 'poss-composition', 'guard-independent-preservation'],
-    triggeredGuards: ['independent-preservation', 'explicit-boundaries'],
-    rivals: [
-      'Gluing-law reading (QFT / Hyatt): local primitives only compose when an explicit compatibility condition preserves the global invariant across the seam.',
-      'Boundary-misspecification rival: nothing mysterious failed to compose — the local specification simply omitted the shared coupling environment.',
-    ],
-    question:
-      'In a multi-agent workflow you actually build, what is the equivalent of the Hyatt Regency box-beam nut — the unstated load crossing between two locally valid steps?',
-    note: 'Links "the cut" (1981) with Yamazaki’s QFT gluing-law quadruple (Escalation 003).',
+    id: 'cr-cut',
+    name: 'One rod becomes two',
+    sourceLabel: 'The Cut · essay',
+    repoPath: 'content/writing/the-cut.md',
+    siteHref: '/read/the-cut',
+    body: 'In The Cut (1981 Hyatt Regency), two walkway hanger configurations looked identical from the lobby while doubling load at the box-beam connection.',
+    ask: 'Which two situations look identical from where you stand today, and what measurement at the seam would separate them?',
+    keywords: ['cut', 'hyatt', 'rod', 'seam', 'local', 'global', 'load', 'equivalence'],
+  },
+  {
+    id: 'cr-contact',
+    name: 'The test ran correctly; she sailed anyway',
+    sourceLabel: 'The Contact · essay',
+    repoPath: 'content/writing/the-contact.md',
+    siteHref: '/read/the-contact',
+    body: 'In 1628, Admiral Fleming stopped the Vasa roll test after three passes. Nobody failed to notice — the channel back to the sailing order simply did not exist.',
+    ask: 'Where do you already have a clean diagnostic signal that still lacks a channel allowed to change the decision?',
+    keywords: ['vasa', 'contact', 'test', 'channel', 'authority', 'verifier', 'benchmark'],
+  },
+  {
+    id: 'cr-oja',
+    name: 'Adaptation without an explicit error term',
+    sourceLabel: 'Oja probe · ambiguous',
+    repoPath: 'fieldwork/probes/learning-without-explicit-error.md',
+    body: 'Oja’s rule converges to principal components using only input, weights, and activation — leaving Round 001’s learning/error clause explicitly unresolved.',
+    ask: 'Does meaningful learning or subjective awareness require an explicit prediction-error channel, or can structure organize without mismatch?',
+    keywords: ['oja', 'learning', 'error', 'consciousness', 'subjective', 'experience', 'fundamental', 'mind'],
+  },
+  {
+    id: 'cr-experience',
+    name: 'What could a report leave out?',
+    sourceLabel: 'Round 001 close · ontology guard',
+    repoPath: 'fieldwork/synthesis/003-round-001-close.md',
+    body: 'Two accounts can predict the exact same verbal report while disagreeing completely about whether subjective experience is emergent or fundamental.',
+    ask: 'What observation or limit case, if any, could separate those accounts of experience without assuming either one at the outset?',
+    keywords: ['consciousness', 'subjective', 'experience', 'fundamental', 'qualia', 'report', 'ontology'],
   },
 ];
 
-export const ENCOUNTERS: EncounterItem[] = [
-  {
-    id: 'enc-homepage-tension',
-    title: 'Your own front door still recites the withdrawn theory',
-    kicker: 'SELF-REFERENTIAL DISPLACEMENT · REPO COLLISION',
-    provenance: [
-      {
-        label: 'Production home (/)',
-        nodeId: 'seed-v0',
-        source: 'src/home/next/NextHome.tsx',
-        fact: 'The live six-doors homepage uses the six lines of Thesis v0 as its primary navigation.',
-      },
-      {
-        label: 'Round 001 Closeout',
-        nodeId: 'backbone-withdrawn',
-        source: 'fieldwork/synthesis/003-round-001-close.md',
-        fact: 'On 2026-09-13, Fieldwork withdrew that exact six-link chain from active commitment.',
-      },
-    ],
-    speculativeBridge:
-      'Unverified agent observation: the most vivid proof of intellectual displacement in Geometry isn’t buried in fieldwork/ — it’s the gap between what toni.ltd/ still announces and what you now actually accept.',
-    question:
-      'When you eventually revisit toni.ltd’s public front door, should it hide that fracture, or let a visitor witness a mind changing in public?',
-    focusNodeIds: ['seed-v0', 'backbone-withdrawn'],
-    recommendedEpoch: 'fracture',
-    recommendedBasis: 'trajectory',
-    recommendedGuards: ['relative-capacity', 'open-ontology'],
-  },
-  {
-    id: 'enc-oja-consciousness',
-    title: 'The one ambiguous Round-001 probe collides with consciousness',
-    kicker: 'UNRESOLVED EDGE × LIVE ATTRACTION',
-    provenance: [
-      {
-        label: 'Oja unsupervised probe',
-        nodeId: 'probe-oja',
-        source: 'fieldwork/probes/learning-without-explicit-error.md',
-        fact: 'Oja’s rule adapts cleanly without an explicit target mismatch; Round 001 kept the learning/error clause explicitly ambiguous.',
-      },
-      {
-        label: 'Consciousness attraction',
-        nodeId: 'poss-consciousness',
-        source: 'Current live attraction (unpromoted)',
-        fact: 'Subjective experience and whether consciousness could be fundamental is currently pulling attention.',
-      },
-    ],
-    speculativeBridge:
-      'Unverified agent hypothesis: predictive-processing models often tie subjective experience to prediction error — yet your own Oja probe already questioned whether "error" is real mechanism or post-hoc re-labeling.',
-    question:
-      'Does subjective experience require prediction-error mismatch to arise, or is "error-driven awareness" another place where a useful modeling metaphor gets mistaken for ontology?',
-    focusNodeIds: ['probe-oja', 'poss-consciousness', 'guard-open-ontology'],
-    recommendedEpoch: 'horizon',
-    recommendedBasis: 'displacement',
-    recommendedGuards: ['open-ontology', 'explicit-boundaries'],
-  },
-  {
-    id: 'enc-vasa-dreamrsi',
-    title: 'Admiral Fleming’s 3-pass roll test meets Dream-RSI replay',
-    kicker: 'ESSAY MEMORY × ESCALATION 002',
-    provenance: [
-      {
-        label: 'The Contact (Vasa, 1628)',
-        nodeId: 'the-contact',
-        source: 'content/writing/the-contact.md',
-        fact: 'The 1628 stability test succeeded completely and was stopped after three passes — yet no authority channel changed the order to sail.',
-      },
-      {
-        label: 'Dream-RSI (2026)',
-        nodeId: 'esc-002-dream-rsi',
-        source: 'fieldwork/escalations/002-dream-rsi-replay-worlds.md',
-        fact: 'Offline replay guarantees non-degradation only inside recorded history; online redeployment is the actual out-of-sample contact.',
-      },
-    ],
-    speculativeBridge:
-      'Unverified agent hypothesis: both expose a double failure mode of "testing" — either the test never reaches the decision policy (Vasa), or the policy only improves inside the archive of past tests (Dream-RSI).',
-    question:
-      'In an eval-driven AI workflow, how do you distinguish an eval that actually changes online behavior from an eval that only certifies performance inside recorded support?',
-    focusNodeIds: ['the-contact', 'esc-002-dream-rsi'],
-    recommendedEpoch: 'horizon',
-    recommendedBasis: 'operators',
-    recommendedGuards: ['explicit-boundaries', 'rule-out-rivals'],
-  },
-  {
-    id: 'enc-hyatt-qft',
-    title: 'One rod becoming two × 2–3 Pachner moves in QFT',
-    kicker: 'ESSAY MEMORY × ESCALATION 003',
-    provenance: [
-      {
-        label: 'The Cut (Hyatt Regency, 1981)',
-        nodeId: 'the-cut',
-        source: 'content/writing/the-cut.md',
-        fact: 'Replacing one continuous rod with two offset rods looked geometrically equivalent while doubling connection load.',
-      },
-      {
-        label: 'QFT Theory-Space Geometry (2026)',
-        nodeId: 'esc-003-qft',
-        source: 'fieldwork/escalations/003-qft-theory-space-geometry.md',
-        fact: 'Yamazaki shows two and three tetrahedra are equivalent presentations only under explicit gluing laws preserving global observables.',
-      },
-    ],
-    speculativeBridge:
-      'Unverified agent hypothesis: Hyatt Regency is a physical failed equivalence move — a local substitution performed without checking the gluing law of the global load invariant.',
-    question:
-      'When you refactor code, organizations, or arguments, what makes a local transformation a genuine equivalence move versus a hidden load-doubling cut?',
-    focusNodeIds: ['the-cut', 'esc-003-qft', 'guard-independent-preservation'],
-    recommendedEpoch: 'horizon',
-    recommendedBasis: 'operators',
-    recommendedGuards: ['independent-preservation'],
-  },
-  {
-    id: 'enc-phillips-buehler',
-    title: 'Standing on the Phillips curve vs. building a Buehler instrument',
-    kicker: 'ESSAY MEMORY × ESCALATION 001',
-    provenance: [
-      {
-        label: 'The Curve (1958)',
-        nodeId: 'the-curve',
-        source: 'content/writing/the-curve.md',
-        fact: 'Ninety-six years of wage data compressed cleanly until policymakers treated the fit as an exploitable control lever.',
-      },
-      {
-        label: 'Buehler Recursive Worlds (2026)',
-        nodeId: 'esc-001-buehler',
-        source: 'fieldwork/escalations/001-buehler-recursive-worlds.md',
-        fact: 'Wang & Buehler distinguish search inside a fixed schema from building a new executable instrument that alters admissible operations.',
-      },
-    ],
-    speculativeBridge:
-      'Unverified agent hypothesis: both are regime shifts triggered by acting on a representation — one collapses a passive correlation, the other attempts to expand an active experimental frontier.',
-    question:
-      'What separates an intervention that destroys the regularity it stands on (Goodhart / Lucas) from an instrument that legitimately expands what can be discovered?',
-    focusNodeIds: ['the-curve', 'esc-001-buehler'],
-    recommendedEpoch: 'horizon',
-    recommendedBasis: 'trajectory',
-    recommendedGuards: ['explicit-boundaries', 'rule-out-rivals'],
-  },
-];
+export const AGENT_INTERRUPTIONS: AgentInterruption[] =
+  rawInterruptions as AgentInterruption[];

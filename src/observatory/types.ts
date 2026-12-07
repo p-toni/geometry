@@ -1,8 +1,12 @@
-export type EpistemicLayer = 'memory' | 'commitment' | 'withdrawn' | 'possibility';
+export type InkRegister = 'memory' | 'commitment' | 'withdrawn' | 'possibility';
 
-export type EpochId = 'origin' | 'contact' | 'fracture' | 'horizon';
+export type RoomId = 'blink' | 'probe' | 'object';
 
-export type BasisId = 'trajectory' | 'operators' | 'displacement';
+export type PlateId = 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI';
+
+export type PredictionMark = 'holds' | 'narrows' | 'falls' | 'unclear';
+
+export type ProbeId = 'boundedness' | 'dissociation' | 'cut';
 
 export type GuardId =
   | 'relative-capacity'
@@ -11,151 +15,117 @@ export type GuardId =
   | 'explicit-boundaries'
   | 'open-ontology';
 
-export type OperatorColumn =
-  | 'capacity-cut'
-  | 'preservation-equiv'
-  | 'access-control'
-  | 'contact-verifier'
-  | 'frontier-world';
-
-export type GuardVerdict = 'illuminated' | 'fractured' | 'neutral';
-
-export type GuardEffect = {
-  verdict: Exclude<GuardVerdict, 'neutral'>;
-  note: string;
-};
-
-export type ObservatoryNode = {
-  id: string;
-  label: string;
-  shortLabel: string;
-  date: string;
-  epoch: EpochId;
-  /** Default epistemic layer when present. */
-  layer: EpistemicLayer;
-  /** Optional layer override once epoch reaches 'fracture' or later (e.g. seed-v0 -> withdrawn). */
-  layerAfterFracture?: EpistemicLayer;
-  /** Optional short badge override (e.g. 'ATTRACTION · NOT A THESIS', 'FAILED', 'AMBIGUOUS'). */
-  statusTag?: string;
-  /** Status tag once epoch reaches 'fracture' or later. */
-  statusTagAfterFracture?: string;
-  operator: OperatorColumn;
-  /** Local site route (e.g. /read/the-container) if published. */
+export type PlateLine = {
+  slot: number;
+  text: string;
+  register: InkRegister;
+  /** Optional Round-001 judgment shown when "Later ink" is enabled. */
+  laterInk?: string;
+  /** Optional actual Round-001 verdict category for Plate IV -> V comparison. */
+  actualVerdict?: PredictionMark;
+  /** Optional published essay path on toni.ltd (/read/:id). */
   siteHref?: string;
-  /** Repo source path relative to p-toni/geometry main. */
+  /** Optional pinned repo file path relative to 06c32da. */
   repoPath?: string;
-  /** One-line core statement or verbatim quote from the repository. */
-  quote: string;
-  /** Concise grounded context (why it mattered). */
-  summary: string;
-  /** How understanding moved or broke here. */
-  displacement: string;
-  /** Displacement note once epoch reaches 'fracture' or later. */
-  displacementAfterFracture?: string;
-  /** Concrete question worth bringing into the next conversation. */
-  nextQuestion: string;
-  /** Keywords used for matching custom perturbations cleanly. */
-  keywords: string[];
-  /** How each executable Round-001 commitment guard evaluates this artifact. */
-  guardEffects: Partial<Record<GuardId, GuardEffect>>;
 };
 
-export type StructuralEdge = {
-  id: string;
-  from: string;
-  to: string;
-  kind: 'lineage' | 'fracture' | 'tension' | 'bridge';
-  label: string;
-  /** Earliest epoch when this relationship becomes visible. */
-  since: EpochId;
+export type ArchivePlate = {
+  id: PlateId;
+  roman: string;
+  date: string;
+  title: string;
+  register: InkRegister;
+  sealedByDefault?: boolean;
+  quote: string;
+  body: string;
+  sourceLabel: string;
+  repoPath: string;
+  siteLinks?: Array<{ label: string; href: string }>;
+  lines: PlateLine[];
+  /** New unpromoted object appearing on Plate VI ("the Pluto moment"). */
+  newObject?: {
+    text: string;
+    note: string;
+  };
 };
 
 export type CommitmentGuard = {
   id: GuardId;
   code: string;
-  shortLabel: string;
+  label: string;
   rule: string;
-  originNote: string;
-  nodeId: string;
-  operator: OperatorColumn;
+  origin: string;
+  kinship: Array<{
+    title: string;
+    date: string;
+    note: string;
+    siteHref?: string;
+    repoPath?: string;
+  }>;
 };
 
-export type EpochMeta = {
-  id: EpochId;
-  index: number;
+export type InstrumentLens = {
+  id: string;
+  group: 'guard' | 'ladder' | 'escalation';
   code: string;
-  label: string;
-  span: string;
-  force: 'Gravity' | 'Contact' | 'Displacement' | 'Expansion';
-  summary: string;
+  name: string;
+  rule: string;
+  register: InkRegister;
+  sourceLabel: string;
+  repoPath: string;
+  /** Readings produced when aiming this lens at the default consciousness object (or generic framing). */
+  readings: string[];
+  /** Index from which picking a reading surfaces an explicit Round-001 caution. */
+  cautionFromIndex?: number;
+  cautionText?: string;
+  ask: string;
 };
 
-export type BasisMeta = {
-  id: BasisId;
-  keyHint: string;
-  label: string;
-  subtitle: string;
-  inspiration: string;
-};
-
-export type NodePosition = {
+export type CrossingItem = {
   id: string;
-  x: number;
-  y: number;
+  name: string;
+  sourceLabel: string;
+  repoPath: string;
+  siteHref?: string;
+  body: string;
+  ask: string;
+  keywords: string[];
 };
 
-export type GuardEvaluation = {
-  verdict: GuardVerdict;
-  reasons: Array<{ guardId: GuardId; verdict: Exclude<GuardVerdict, 'neutral'>; note: string }>;
-};
-
-export type PerturbationPreset = {
+export type AgentInterruption = {
   id: string;
-  label: string;
-  badge: string;
-  prompt: string;
-  operator: OperatorColumn;
-  relatedNodeIds: string[];
-  triggeredGuards: GuardId[];
-  rivals: [string, string];
-  question: string;
-  note: string;
-};
-
-export type PerturbationResult = {
-  id: string;
-  prompt: string;
-  label: string;
-  badge: string;
-  /** Strictly always 'possibility' — perturbations never alter memory or commitment. */
-  layer: 'possibility';
-  x: number;
-  y: number;
-  collidingNodes: Array<{
-    nodeId: string;
-    label: string;
-    layer: EpistemicLayer;
-    reason: string;
-  }>;
-  triggeredGuards: Array<{
-    guardId: GuardId;
-    shortLabel: string;
-    pressure: string;
-  }>;
-  rivals: [string, string];
-  question: string;
-  conversationSeed: string;
-};
-
-export type EncounterItem = {
-  id: string;
-  title: string;
   kicker: string;
-  provenance: Array<{ label: string; nodeId: string; source: string; fact: string }>;
+  title: string;
+  provenance: Array<{
+    label: string;
+    source: string;
+    siteHref?: string;
+    repoPath?: string;
+    fact: string;
+  }>;
   speculativeBridge: string;
   question: string;
-  focusNodeIds: string[];
-  recommendedEpoch: EpochId;
-  recommendedBasis: BasisId;
-  recommendedGuards: GuardId[];
+  recommendedRoom: RoomId;
+  recommendedPair?: [PlateId, PlateId];
+  recommendedProbe?: ProbeId;
+};
+
+export type FieldNote = {
+  id: string;
+  savedAt: string;
+  room: RoomId;
+  plateA: PlateId;
+  plateB: PlateId;
+  probeId: ProbeId;
+  bits: 0 | 1 | 2;
+  sensorOn: boolean;
+  actuatorOn: boolean;
+  rodSplit: boolean;
+  objectText: string;
+  instrumentId: string;
+  circledReadingIdx?: number | null;
+  crossingId: string | null;
+  carriedCrossingId: string | null;
+  interruptionId: string | null;
+  question: string;
 };

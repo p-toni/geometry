@@ -1,0 +1,118 @@
+[
+  {
+    "id": "int-homepage-seed",
+    "kicker": "Self-referential displacement · repo collision",
+    "title": "Your own front door still recites the withdrawn theory",
+    "provenance": [
+      {
+        "label": "Production home (/)",
+        "source": "src/home/next/NextHome.tsx",
+        "siteHref": "/",
+        "repoPath": "src/home/next/NextHome.tsx",
+        "fact": "The live six-doors homepage uses the six lines of Thesis v0 as its primary navigation."
+      },
+      {
+        "label": "Round 001 Closeout",
+        "source": "fieldwork/synthesis/003-round-001-close.md",
+        "repoPath": "fieldwork/synthesis/003-round-001-close.md",
+        "fact": "On 2026-09-13, Fieldwork withdrew that exact six-link chain from active commitment."
+      }
+    ],
+    "speculativeBridge": "Unverified agent observation: the sharpest proof of intellectual displacement in Geometry isn't buried in fieldwork/ — it is the live gap between what toni.ltd/ still announces and what you now accept.",
+    "question": "When you eventually revisit toni.ltd's front door, should it replace those six lines quietly, or let a visitor witness a mind changing in public?",
+    "recommendedRoom": "blink",
+    "recommendedPair": ["III", "V"]
+  },
+  {
+    "id": "int-oja-consciousness",
+    "kicker": "Ambiguous Round-001 probe × live attraction",
+    "title": "The one ambiguous probe collides with consciousness",
+    "provenance": [
+      {
+        "label": "Oja unsupervised probe",
+        "source": "fieldwork/probes/learning-without-explicit-error.md",
+        "repoPath": "fieldwork/probes/learning-without-explicit-error.md",
+        "fact": "Oja's rule adapts without an explicit target mismatch; Round 001 kept Clause 6 explicitly ambiguous rather than patching it by definition."
+      },
+      {
+        "label": "Consciousness attraction",
+        "source": "Prototype brief (not in repo)",
+        "fact": "Subjective experience and whether consciousness could be fundamental is a current attraction — not a Geometry thesis."
+      }
+    ],
+    "speculativeBridge": "Unverified agent hypothesis: predictive-processing theories often tie experience to prediction error, yet your own Oja probe already questioned whether 'error' is an implementation variable or post-hoc relabeling.",
+    "question": "Does subjective experience require prediction-error mismatch to arise, or is 'error-driven awareness' another place where a useful modeling metaphor masquerades as ontology?",
+    "recommendedRoom": "object"
+  },
+  {
+    "id": "int-vasa-dreamrsi",
+    "kicker": "Essay memory × Escalation 002",
+    "title": "Admiral Fleming's three-pass roll test meets Dream-RSI replay",
+    "provenance": [
+      {
+        "label": "The Contact (Vasa, 1628)",
+        "source": "content/writing/the-contact.md",
+        "siteHref": "/read/the-contact",
+        "repoPath": "content/writing/the-contact.md",
+        "fact": "The 1628 stability probe succeeded completely and was halted after three passes — yet no channel altered the order to sail."
+      },
+      {
+        "label": "Dream-RSI (2026)",
+        "source": "fieldwork/escalations/002-dream-rsi-replay-worlds.md",
+        "repoPath": "fieldwork/escalations/002-dream-rsi-replay-worlds.md",
+        "fact": "Offline replay guarantees non-degradation only inside recorded history; online redeployment is the actual out-of-sample contact."
+      }
+    ],
+    "speculativeBridge": "Unverified agent hypothesis: both expose twin failures of testing — either the warning never reaches the decision policy (Vasa), or the policy only improves inside the archive of past tests (Dream-RSI).",
+    "question": "In an eval-driven AI workflow, how do you tell an evaluation that genuinely alters online behavior from one that merely optimizes inside recorded support?",
+    "recommendedRoom": "probe",
+    "recommendedProbe": "dissociation"
+  },
+  {
+    "id": "int-hyatt-qft",
+    "kicker": "Essay memory × Escalation 003",
+    "title": "One rod becoming two × 2–3 Pachner moves in QFT",
+    "provenance": [
+      {
+        "label": "The Cut (Hyatt Regency, 1981)",
+        "source": "content/writing/the-cut.md",
+        "siteHref": "/read/the-cut",
+        "repoPath": "content/writing/the-cut.md",
+        "fact": "Swapping one continuous rod for two offset rods looked identical from the lobby while doubling load at the fourth-floor nut."
+      },
+      {
+        "label": "QFT Theory-Space Geometry (2026)",
+        "source": "fieldwork/escalations/003-qft-theory-space-geometry.md",
+        "repoPath": "fieldwork/escalations/003-qft-theory-space-geometry.md",
+        "fact": "Two and three tetrahedra represent the same global object only under explicit gluing laws preserving specified observables."
+      }
+    ],
+    "speculativeBridge": "Unverified agent hypothesis: Hyatt Regency is a physical failed equivalence move — a local substitution performed without checking the gluing law of the global load invariant.",
+    "question": "When you refactor code, teams, or arguments, what separates a valid equivalence move from a hidden load-doubling cut?",
+    "recommendedRoom": "probe",
+    "recommendedProbe": "cut"
+  },
+  {
+    "id": "int-phillips-buehler",
+    "kicker": "Essay memory × Escalation 001",
+    "title": "Standing on the Phillips curve vs. building a Buehler instrument",
+    "provenance": [
+      {
+        "label": "The Curve (1958)",
+        "source": "content/writing/the-curve.md",
+        "siteHref": "/read/the-curve",
+        "repoPath": "content/writing/the-curve.md",
+        "fact": "Ninety-six years of wage data compressed cleanly until policymakers stood on the curve as an exploitable control lever."
+      },
+      {
+        "label": "Buehler Recursive Worlds (2026)",
+        "source": "fieldwork/escalations/001-buehler-recursive-worlds.md",
+        "repoPath": "fieldwork/escalations/001-buehler-recursive-worlds.md",
+        "fact": "Wang & Buehler separate search inside a fixed schema from building a new executable instrument that expands admissible operations."
+      }
+    ],
+    "speculativeBridge": "Unverified agent hypothesis: both are regime transitions triggered by acting on a representation — one collapses a passive correlation, the other attempts to expand an active experimental frontier.",
+    "question": "What separates an intervention that destroys the regularity it leans on from an instrument that legitimately expands what can be asked and verified?",
+    "recommendedRoom": "object"
+  }
+]

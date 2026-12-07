@@ -1,26 +1,30 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { BlinkPlate } from './BlinkPlate';
+import { FieldNotesDialog } from './FieldNotesDialog';
+import { NewObjectPlate } from './NewObjectPlate';
+import { ProbePlate } from './ProbePlate';
 import {
-  BASES,
-  COMMITMENT_GUARDS,
-  ENCOUNTERS,
-  EPOCHS,
-  OBSERVATORY_NODES,
-  PERTURBATION_PRESETS,
+  AGENT_INTERRUPTIONS,
+  CROSSINGS,
+  NINE_INSTRUMENTS,
+  OBJECT_PRESETS,
 } from './data';
 import {
-  computeFieldPositions,
-  evaluateGuards,
-  getVisibleEdges,
-  pickNextEncounter,
-  runPerturbation,
-  visibleNodesAtEpoch,
+  daysSinceLastEscalation,
+  loadFieldNotes,
+  pickNextCrossing,
+  saveFieldNotes,
 } from './engine';
-import { EncounterSheet } from './EncounterSheet';
-import { ObservatoryField } from './ObservatoryField';
-import { PerturbBar } from './PerturbBar';
-import { SpecimenDrawer } from './SpecimenDrawer';
-import type { BasisId, EncounterItem, EpochId, GuardId, ObservatoryNode } from './types';
+import type {
+  AgentInterruption,
+  FieldNote,
+  GuardId,
+  PlateId,
+  PredictionMark,
+  ProbeId,
+  RoomId,
+} from './types';
 import './observatory.css';
 
 function initialTheme(): 'light' | 'dark' {
@@ -36,236 +40,236 @@ function initialTheme(): 'light' | 'dark' {
 
 export default function ObservatoryPage() {
   const [theme, setTheme] = useState<'light' | 'dark'>(initialTheme);
-  const [epoch, setEpoch] = useState<EpochId>('horizon');
-  const [basis, setBasis] = useState<BasisId>('trajectory');
-  const [activeGuards, setActiveGuards] = useState<GuardId[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [highlightedIds, setHighlightedIds] = useState<Set<string>>(() => new Set());
-  const [showBrief, setShowBrief] = useState(true);
+  const [room, setRoom] = useState<RoomId>('blink');
 
-  const [perturbOpen, setPerturbOpen] = useState(false);
-  const [perturbPresetId, setPerturbPresetId] = useState<string | null>(null);
-  const [perturbText, setPerturbText] = useState('');
-  const [committedPerturbPrompt, setCommittedPerturbPrompt] = useState<string | null>(null);
+  // Plate I — Blink Comparator state
+  const [plateA, setPlateA] = useState<PlateId>('III');
+  const [plateB, setPlateB] = useState<PlateId>('IV');
+  const [unsealed, setUnsealed] = useState(false);
+  const [predictions, setPredictions] = useState<Partial<Record<number, PredictionMark>>>({});
 
-  const [activeEncounter, setActiveEncounter] = useState<EncounterItem | null>(null);
-  const [seenEncounters, setSeenEncounters] = useState<Set<string>>(() => new Set());
-  const [liveStatus, setLiveStatus] = useState('');
+  // Plate II — Enacted Probe state
+  const [probeId, setProbeId] = useState<ProbeId>('boundedness');
+  const [bits, setBits] = useState<0 | 1 | 2>(1);
+  const [sensorOn, setSensorOn] = useState(true);
+  const [actuatorOn, setActuatorOn] = useState(false);
+  const [rodSplit, setRodSplit] = useState(false);
+  const [activeGuard, setActiveGuard] = useState<GuardId | null>(null);
+
+  // Plate III — New Object, Crossings, Interruptions & Sleeve state
+  const [objectText, setObjectText] = useState(OBJECT_PRESETS[0]!.text);
+  const [instrumentId, setInstrumentId] = useState(NINE_INSTRUMENTS[5]!.id);
+  const [circledByLens, setCircledByLens] = useState<Record<string, number>>({});
+  const [crossingId, setCrossingId] = useState<string | null>(null);
+  const [carriedCrossingId, setCarriedCrossingId] = useState<string | null>(null);
+  const [seenCrossings, setSeenCrossings] = useState<Set<string>>(() => new Set());
+  const [interruptionIdx, setInterruptionIdx] = useState<number>(-1);
+  const [question, setQuestion] = useState(NINE_INSTRUMENTS[5]!.ask);
+  const [saveMessage, setSaveMessage] = useState('');
+
+  // Field Notes dialog (Codex localStorage persistence)
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [notes, setNotes] = useState<FieldNote[]>(() =>
+    loadFieldNotes(typeof window !== 'undefined' ? window.localStorage : null),
+  );
+
+  const elapsedDays = daysSinceLastEscalation();
+  const activeCrossing = crossingId ? CROSSINGS.find((c) => c.id === crossingId) ?? null : null;
+  const activeCarried = carriedCrossingId
+    ? CROSSINGS.find((c) => c.id === carriedCrossingId) ?? null
+    : null;
+  const activeInterruption =
+    interruptionIdx >= 0 ? AGENT_INTERRUPTIONS[interruptionIdx % AGENT_INTERRUPTIONS.length]! : null;
 
   useEffect(() => {
-    document.title = 'observatory · toni.ltd';
-    document.documentElement.classList.toggle('obs-dark-doc', theme === 'dark');
+    document.title = 'The Living Observatory · toni.ltd';
+    document.documentElement.classList.toggle('mono-dark-doc', theme === 'dark');
     try {
       window.localStorage.setItem('toni-theme', theme);
     } catch {
-      // Ignore storage failures.
+      // Ignore storage errors.
     }
     return () => {
-      document.documentElement.classList.remove('obs-dark-doc');
+      document.documentElement.classList.remove('mono-dark-doc');
     };
   }, [theme]);
 
-  const visibleNodes = useMemo(() => visibleNodesAtEpoch(OBSERVATORY_NODES, epoch), [epoch]);
-  const visibleEdges = useMemo(() => getVisibleEdges(visibleNodes, epoch), [visibleNodes, epoch]);
-  const positions = useMemo(
-    () => computeFieldPositions(visibleNodes, epoch, basis),
-    [visibleNodes, epoch, basis],
-  );
-  const guardEvals = useMemo(
-    () => evaluateGuards(visibleNodes, activeGuards),
-    [visibleNodes, activeGuards],
-  );
-
-  const perturbation = useMemo(() => {
-    if (!committedPerturbPrompt && !perturbPresetId) return null;
-    return runPerturbation(
-      committedPerturbPrompt ?? '',
-      perturbPresetId,
-      visibleNodes,
-      epoch,
-      basis,
-      activeGuards,
+  const handleNextCrossing = useCallback(() => {
+    const { crossing, carried } = pickNextCrossing(
+      objectText,
+      bits,
+      crossingId,
+      seenCrossings,
+      notes,
     );
-  }, [committedPerturbPrompt, perturbPresetId, visibleNodes, epoch, basis, activeGuards]);
-
-  const selectedNode = useMemo(
-    () => (selectedId ? visibleNodes.find((n) => n.id === selectedId) ?? null : null),
-    [selectedId, visibleNodes],
-  );
-
-  const currentEpochMeta = EPOCHS.find((e) => e.id === epoch) ?? EPOCHS[3]!;
-  const currentBasisMeta = BASES.find((b) => b.id === basis) ?? BASES[0]!;
-  const unseenCount = Math.max(0, ENCOUNTERS.length - seenEncounters.size);
-
-  const toggleGuard = useCallback((id: GuardId) => {
-    setActiveGuards((prev) => {
-      const next = prev.includes(id) ? prev.filter((g) => g !== id) : [...prev, id];
-      const meta = COMMITMENT_GUARDS.find((g) => g.id === id);
-      setLiveStatus(
-        next.includes(id)
-          ? `Guard ${meta?.code} (${meta?.shortLabel}) enabled.`
-          : `Guard ${meta?.code} (${meta?.shortLabel}) cleared.`,
-      );
+    setCrossingId(crossing.id);
+    setCarriedCrossingId(carried?.id ?? null);
+    setSeenCrossings((prev) => {
+      const next = new Set(prev);
+      if (next.size >= CROSSINGS.length) next.clear();
+      next.add(crossing.id);
       return next;
     });
+    const bitPrefix = [
+      'At 0 bits, every state returns the same reading.',
+      'At 1 bit, 00 and 01 share a reading.',
+      'At 2 bits, every state has its own reading.',
+    ][bits];
+    setQuestion(probeId === 'boundedness' ? `${bitPrefix} ${crossing.ask}` : crossing.ask);
+    setSaveMessage('');
+  }, [objectText, bits, crossingId, seenCrossings, notes, probeId]);
+
+  const handleNextInterruption = useCallback(() => {
+    setInterruptionIdx((prev) => {
+      const next = prev < 0 ? 0 : (prev + 1) % AGENT_INTERRUPTIONS.length;
+      const item = AGENT_INTERRUPTIONS[next]!;
+      setQuestion(item.question);
+      return next;
+    });
+    setSaveMessage('');
   }, []);
 
-  const handleEpochChange = useCallback((nextEpoch: EpochId) => {
-    setEpoch(nextEpoch);
-    setHighlightedIds(new Set());
-    const meta = EPOCHS.find((e) => e.id === nextEpoch);
-    if (meta) {
-      setLiveStatus(`Replay epoch ${meta.code} ${meta.label}: ${meta.force}.`);
+  const handleAlignInterruption = useCallback((item: AgentInterruption) => {
+    setUnsealed(true);
+    if (item.recommendedPair) {
+      setPlateA(item.recommendedPair[0]);
+      setPlateB(item.recommendedPair[1]);
     }
-  }, []);
-
-  const handleBasisChange = useCallback((nextBasis: BasisId) => {
-    setBasis(nextBasis);
-    const meta = BASES.find((b) => b.id === nextBasis);
-    if (meta) {
-      setLiveStatus(`Switched representation basis to ${meta.label}.`);
+    if (item.recommendedProbe) {
+      setProbeId(item.recommendedProbe);
     }
+    setRoom(item.recommendedRoom);
   }, []);
 
-  const openNextEncounter = useCallback(() => {
-    const next = pickNextEncounter(ENCOUNTERS, seenEncounters, activeGuards);
-    setActiveEncounter(next);
-    setSeenEncounters((prev) => new Set(prev).add(next.id));
-    setLiveStatus(`Encounter surfaced: ${next.title}`);
-  }, [seenEncounters, activeGuards]);
-
-  const handleAlignToEncounter = useCallback((enc: EncounterItem) => {
-    setEpoch(enc.recommendedEpoch);
-    setBasis(enc.recommendedBasis);
-    setActiveGuards(enc.recommendedGuards);
-    setHighlightedIds(new Set(enc.focusNodeIds));
-    setSelectedId(enc.focusNodeIds[0] ?? null);
-    setActiveEncounter(null);
-    setLiveStatus(`Observatory aligned to ${enc.title}.`);
-  }, []);
-
-  const handleRunPreset = useCallback((presetId: string) => {
-    const preset = PERTURBATION_PRESETS.find((p) => p.id === presetId);
-    setPerturbOpen(true);
-    setPerturbPresetId(presetId);
-    setCommittedPerturbPrompt(preset?.prompt ?? null);
-    setPerturbText(preset?.prompt ?? '');
-    setHighlightedIds(new Set());
-    setLiveStatus(`Perturbed possibility layer with ${preset?.label ?? presetId}.`);
-  }, []);
-
-  const handleRunCustomPerturb = useCallback((prompt: string) => {
-    setPerturbOpen(true);
-    setPerturbPresetId(null);
-    setCommittedPerturbPrompt(prompt);
-    setHighlightedIds(new Set());
-    setLiveStatus('Simulated custom perturbation in possibility layer. Memory unchanged.');
-  }, []);
-
-  const handlePerturbFromNode = useCallback((node: ObservatoryNode) => {
-    setPerturbOpen(true);
-    setPerturbPresetId(null);
-    setPerturbText(node.nextQuestion);
-    setCommittedPerturbPrompt(node.nextQuestion);
-    setSelectedId(null);
-    setLiveStatus(`Perturbed possibility layer from ${node.label}.`);
-  }, []);
-
-  const handleClearPerturb = useCallback(() => {
-    setPerturbPresetId(null);
-    setCommittedPerturbPrompt(null);
-    setPerturbText('');
-    setLiveStatus('Cleared perturbation beacon.');
-  }, []);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
-        if (e.key === 'Escape') {
-          target.blur();
-          setPerturbOpen(false);
-        }
-        return;
-      }
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-
-      if (e.key === 'Escape') {
-        if (activeEncounter) setActiveEncounter(null);
-        else if (selectedId) setSelectedId(null);
-        else if (perturbOpen) setPerturbOpen(false);
-        return;
-      }
-      if (e.key === '1') handleEpochChange('origin');
-      else if (e.key === '2') handleEpochChange('contact');
-      else if (e.key === '3') handleEpochChange('fracture');
-      else if (e.key === '4') handleEpochChange('horizon');
-      else if (e.key.toLowerCase() === 't') handleBasisChange('trajectory');
-      else if (e.key.toLowerCase() === 'o') handleBasisChange('operators');
-      else if (e.key.toLowerCase() === 'd') handleBasisChange('displacement');
-      else if (e.key.toLowerCase() === 'p') setPerturbOpen((v) => !v);
-      else if (e.key.toLowerCase() === 'e') openNextEncounter();
+  const handleKeepNote = useCallback(() => {
+    const trimmed = question.trim();
+    if (!trimmed) {
+      setSaveMessage('Write a question in the sleeve to keep.');
+      return;
+    }
+    const entry: FieldNote = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      savedAt: new Date().toISOString().slice(0, 10),
+      room,
+      plateA,
+      plateB,
+      probeId,
+      bits,
+      sensorOn,
+      actuatorOn,
+      rodSplit,
+      objectText,
+      instrumentId,
+      circledReadingIdx:
+        circledByLens[instrumentId] !== undefined && circledByLens[instrumentId] >= 0
+          ? circledByLens[instrumentId]
+          : null,
+      crossingId,
+      carriedCrossingId,
+      interruptionId: activeInterruption?.id ?? null,
+      question: trimmed,
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeEncounter, selectedId, perturbOpen, handleEpochChange, handleBasisChange, openNextEncounter]);
+    const nextNotes = [entry, ...notes];
+    setNotes(nextNotes);
+    const persisted = saveFieldNotes(
+      nextNotes,
+      typeof window !== 'undefined' ? window.localStorage : null,
+    );
+    setSaveMessage(
+      persisted
+        ? 'Kept in Field notes with its exact plate, sensor setting, and sources.'
+        : 'Kept for this visit (browser storage unavailable).',
+    );
+  }, [
+    question,
+    room,
+    plateA,
+    plateB,
+    probeId,
+    bits,
+    sensorOn,
+    actuatorOn,
+    rodSplit,
+    objectText,
+    instrumentId,
+    circledByLens,
+    crossingId,
+    carriedCrossingId,
+    activeInterruption,
+    notes,
+  ]);
+
+  const handleReopenNote = useCallback((note: FieldNote) => {
+    setNotesOpen(false);
+    setUnsealed(true);
+    setPlateA(note.plateA);
+    setPlateB(note.plateB);
+    setProbeId(note.probeId);
+    setBits(note.bits);
+    setSensorOn(note.sensorOn);
+    setActuatorOn(note.actuatorOn);
+    setRodSplit(note.rodSplit);
+    setObjectText(note.objectText);
+    setInstrumentId(note.instrumentId);
+    if (typeof note.circledReadingIdx === 'number' && note.circledReadingIdx >= 0) {
+      setCircledByLens((prev) => ({
+        ...prev,
+        [note.instrumentId]: note.circledReadingIdx!,
+      }));
+    }
+    setCrossingId(note.crossingId);
+    setCarriedCrossingId(note.carriedCrossingId);
+    if (note.interruptionId) {
+      const idx = AGENT_INTERRUPTIONS.findIndex((i) => i.id === note.interruptionId);
+      setInterruptionIdx(idx);
+    } else {
+      setInterruptionIdx(-1);
+    }
+    setQuestion(note.question);
+    setRoom(note.room);
+    setSaveMessage('Restored saved state from Field notes.');
+  }, []);
+
+  const handleDeleteNote = useCallback(
+    (id: string) => {
+      const next = notes.filter((n) => n.id !== id);
+      setNotes(next);
+      saveFieldNotes(next, typeof window !== 'undefined' ? window.localStorage : null);
+    },
+    [notes],
+  );
 
   return (
-    <div className="obs-root" data-theme={theme}>
-      <a href="#obs-main" className="obs-skip">
+    <div className="mono-root" data-theme={theme}>
+      <a href="#mono-main" className="mono-skip">
         Skip to observatory
       </a>
 
-      <header className="obs-top">
-        <div className="obs-top__left">
-          <Link to="/" className="obs-brand">
-            toni<span className="obs-brand__dot">.</span>ltd
-          </Link>
-          <span className="obs-slash" aria-hidden="true">
+      <header className="mono-header">
+        <div className="mono-header__brand">
+          <Link to="/" className="mono-brand-link">
+            <b>toni.ltd</b>
+          </Link>{' '}
+          <span className="mono-slash" aria-hidden="true">
             /
-          </span>
-          <h1 className="obs-page-title">observatory</h1>
-          <span className="obs-proto-pill">prototype</span>
+          </span>{' '}
+          <i>Observatory</i>
         </div>
 
-        <div className="obs-top__controls">
-          <div className="obs-basis-dial" role="group" aria-label="Representational basis">
-            {BASES.map((b) => (
-              <button
-                key={b.id}
-                type="button"
-                className={`obs-seg${basis === b.id ? ' obs-seg--active' : ''}`}
-                aria-pressed={basis === b.id}
-                onClick={() => handleBasisChange(b.id)}
-                title={`${b.subtitle} (${b.keyHint})`}
-              >
-                {b.label}
-              </button>
-            ))}
-          </div>
-
+        <div className="mono-header__right">
+          <span className="mono-days">
+            {elapsedDays} {elapsedDays === 1 ? 'day' : 'days'} since last escalation
+          </span>
           <button
             type="button"
-            className={`obs-action-btn${perturbOpen || perturbation ? ' obs-action-btn--active' : ''}`}
-            aria-expanded={perturbOpen}
-            onClick={() => setPerturbOpen((v) => !v)}
+            className="mono-header__btn"
+            onClick={() => setNotesOpen(true)}
           >
-            Perturb
+            Field notes{notes.length > 0 ? ` (${notes.length})` : ''} ↗
           </button>
-
           <button
             type="button"
-            className="obs-action-btn obs-action-btn--encounter"
-            onClick={openNextEncounter}
-          >
-            {unseenCount > 0 && <span className="obs-pulse-dot" aria-hidden="true" />}
-            Encounter
-            <span className="obs-count">{unseenCount > 0 ? unseenCount : '↻'}</span>
-          </button>
-
-          <button
-            type="button"
-            className="obs-theme-btn"
+            className="mono-polarity-btn"
             onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
             aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} polarity`}
             title={`Switch to ${theme === 'light' ? 'dark' : 'light'} polarity`}
@@ -275,212 +279,140 @@ export default function ObservatoryPage() {
         </div>
       </header>
 
-      <main id="obs-main" className="obs-main">
-        {/* Compact dismissible Re-entry Orientation Whisper */}
-        {showBrief ? (
-          <section className="obs-whisper" aria-label="Re-entry bearings">
-            <div className="obs-whisper__grid">
-              <div>
-                <span className="obs-kicker">Gravity · why you started</span>
-                <p>
-                  Separate owned understanding from fluent AI lookup —{' '}
-                  <em>what remains when the source is closed</em>.
-                </p>
-              </div>
-              <div>
-                <span className="obs-kicker">Displacement · Sep 13</span>
-                <p>
-                  Round 001 withdrew the unified Geometry theory. Five scoped inquiry guards and
-                  narrow capability dissociation survived.
-                </p>
-              </div>
-              <div>
-                <span className="obs-kicker">Expansion · open horizon</span>
-                <p>
-                  Three September escalations plus live attraction to consciousness — scrub time,
-                  flip bases, or perturb without altering memory.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              className="obs-whisper__hide"
-              onClick={() => setShowBrief(false)}
-              aria-label="Hide orientation whisper"
-            >
-              Hide
-            </button>
-          </section>
-        ) : (
-          <div className="obs-whisper-collapsed">
-            <button type="button" className="obs-link-btn" onClick={() => setShowBrief(true)}>
-              Show re-entry bearings
-            </button>
-          </div>
+      <main id="mono-main" className="mono-main">
+        <h1 className="mono-title">The Living Observatory</h1>
+
+        {room === 'blink' && (
+          <BlinkPlate
+            plateA={plateA}
+            plateB={plateB}
+            unsealed={unsealed}
+            predictions={predictions}
+            onChangePair={(a, b) => {
+              setPlateA(a);
+              setPlateB(b);
+            }}
+            onSetPrediction={(slot, mark) =>
+              setPredictions((prev) => ({
+                ...prev,
+                [slot]: prev[slot] === mark ? undefined : mark,
+              }))
+            }
+            onUnseal={() => setUnsealed(true)}
+            onJumpToProbe={() => setRoom('probe')}
+            onJumpToObject={() => {
+              setUnsealed(true);
+              setRoom('object');
+            }}
+          />
         )}
 
-        {/* Temporal Replay Scrubber (Dream-RSI: history as executable replay) */}
-        <section className="obs-replay-bar" aria-label="Temporal replay epochs">
-          <div className="obs-epochs" role="tablist" aria-label="Replay epochs">
-            {EPOCHS.map((ep) => {
-              const isActive = ep.id === epoch;
-              return (
-                <button
-                  key={ep.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  className={`obs-epoch-btn${isActive ? ' obs-epoch-btn--active' : ''}`}
-                  onClick={() => handleEpochChange(ep.id)}
-                >
-                  <span className="obs-epoch-btn__code">{ep.code}</span>
-                  <span className="obs-epoch-btn__label">{ep.label}</span>
-                  <span className="obs-epoch-btn__span">{ep.span}</span>
-                </button>
-              );
-            })}
-          </div>
-          <div className="obs-replay-meta">
-            <span className="obs-kicker">
-              {currentEpochMeta.force} · {currentBasisMeta.inspiration}
-            </span>
-            <p className="obs-replay-summary">{currentEpochMeta.summary}</p>
-          </div>
-        </section>
-
-        {/* Primary Optical Field + Floating Specimen Drawer */}
-        <div className="obs-workspace">
-          <ObservatoryField
-            nodes={visibleNodes}
-            edges={visibleEdges}
-            positions={positions}
-            epoch={epoch}
-            basis={basis}
-            selectedId={selectedId}
-            highlightedIds={highlightedIds}
-            activeGuards={activeGuards}
-            guardEvals={guardEvals}
-            perturbation={perturbation}
-            onSelectNode={(id) => {
-              setSelectedId((prev) => (prev === id ? null : id));
-              setHighlightedIds(new Set());
-            }}
-            onSelectPerturbation={() => setPerturbOpen(true)}
+        {room === 'probe' && (
+          <ProbePlate
+            probeId={probeId}
+            bits={bits}
+            sensorOn={sensorOn}
+            actuatorOn={actuatorOn}
+            rodSplit={rodSplit}
+            activeGuard={activeGuard}
+            onChangeProbe={setProbeId}
+            onChangeBits={setBits}
+            onToggleSensor={() => setSensorOn((v) => !v)}
+            onToggleActuator={() => setActuatorOn((v) => !v)}
+            onToggleRodSplit={() => setRodSplit((v) => !v)}
+            onSelectGuard={setActiveGuard}
+            onJumpToObject={() => setRoom('object')}
           />
+        )}
 
-          {selectedNode && (
-            <SpecimenDrawer
-              node={selectedNode}
-              epoch={epoch}
-              activeGuards={activeGuards}
-              guardEval={guardEvals[selectedNode.id]}
-              onClose={() => setSelectedId(null)}
-              onPerturbFromNode={handlePerturbFromNode}
-            />
-          )}
-        </div>
+        {room === 'object' && (
+          <NewObjectPlate
+            objectText={objectText}
+            instrumentId={instrumentId}
+            circledReadingIdx={
+              circledByLens[instrumentId] !== undefined && circledByLens[instrumentId] >= 0
+                ? circledByLens[instrumentId]
+                : null
+            }
+            crossing={activeCrossing}
+            carried={activeCarried}
+            interruption={activeInterruption}
+            question={question}
+            probeId={probeId}
+            bits={bits}
+            saveMessage={saveMessage}
+            onChangeObjectText={setObjectText}
+            onSelectInstrument={setInstrumentId}
+            onToggleCircleReading={(idx) =>
+              setCircledByLens((prev) => ({
+                ...prev,
+                [instrumentId]: prev[instrumentId] === idx ? -1 : idx,
+              }))
+            }
+            onNextCrossing={handleNextCrossing}
+            onNextInterruption={handleNextInterruption}
+            onAlignInterruption={handleAlignInterruption}
+            onChangeQuestion={setQuestion}
+            onKeepNote={handleKeepNote}
+          />
+        )}
 
-        {/* Executable Commitment Guards Rail (Buehler: prior discoveries alter what becomes visible) */}
-        <section className="obs-guards-bar" aria-label="Executable commitment guards">
-          <div className="obs-guards-bar__head">
-            <div className="obs-guards-bar__title">
-              <span className="obs-kicker">Executable Commitment Guards (Round 001 Toolkit)</span>
-              <span className="obs-guards-bar__hint">
-                Toggle guards to evaluate historical memory and constrain perturbations
-              </span>
-            </div>
-            {activeGuards.length > 0 && (
-              <button
-                type="button"
-                className="obs-link-btn"
-                onClick={() => {
-                  setActiveGuards([]);
-                  setLiveStatus('Cleared all active commitment guards.');
-                }}
-              >
-                Clear ({activeGuards.length})
-              </button>
-            )}
-          </div>
+        {/* Codex-style 3-column hairline monograph navigation */}
+        <nav className="mono-nav" aria-label="Observatory plates">
+          <button
+            type="button"
+            aria-current={room === 'blink' ? 'step' : undefined}
+            onClick={() => setRoom('blink')}
+          >
+            <span className="mono-nav__num">I.</span> Blink Comparator
+          </button>
+          <button
+            type="button"
+            aria-current={room === 'probe' ? 'step' : undefined}
+            onClick={() => setRoom('probe')}
+          >
+            <span className="mono-nav__num">II.</span> Enacted Probe
+          </button>
+          <button
+            type="button"
+            aria-current={room === 'object' ? 'step' : undefined}
+            onClick={() => {
+              setUnsealed(true);
+              setRoom('object');
+            }}
+          >
+            <span className="mono-nav__num">III.</span> The New Object
+          </button>
+        </nav>
 
-          <div className="obs-guards-list" role="group" aria-label="Commitment guard filters">
-            {COMMITMENT_GUARDS.map((guard) => {
-              const on = activeGuards.includes(guard.id);
-              return (
-                <button
-                  key={guard.id}
-                  type="button"
-                  className={`obs-guard-chip${on ? ' obs-guard-chip--on' : ''}`}
-                  aria-pressed={on}
-                  onClick={() => toggleGuard(guard.id)}
-                  title={guard.rule}
-                >
-                  <span className="obs-guard-chip__code">{guard.code}</span>
-                  <span>{guard.shortLabel}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Perturbation Chamber */}
-        <PerturbBar
-          open={perturbOpen}
-          result={perturbation}
-          activePresetId={perturbPresetId}
-          draftText={perturbText}
-          onDraftChange={setPerturbText}
-          onRunPreset={handleRunPreset}
-          onRunCustom={handleRunCustomPerturb}
-          onClear={handleClearPerturb}
-          onClose={() => setPerturbOpen(false)}
-          onInspectNode={(id) => setSelectedId(id)}
-        />
-
-        {/* Quiet Epistemic Legend & Departure Footer */}
-        <footer className="obs-footer">
-          <div className="obs-legend" aria-label="Epistemic layer legend">
-            <span className="obs-legend__item">
-              <span className="obs-swatch obs-swatch--memory" aria-hidden="true" />
-              Memory (immutable)
+        <footer className="mono-colophon">
+          <div className="mono-ink-key" aria-label="Ink register legend">
+            <span>
+              <b className="mono-key-dot mono-key-dot--memory" aria-hidden="true" /> Memory (immutable)
             </span>
-            <span className="obs-legend__item">
-              <span className="obs-swatch obs-swatch--commitment" aria-hidden="true" />
-              Commitment (earned)
+            <span>
+              <b className="mono-key-dot mono-key-dot--commitment" aria-hidden="true" /> Commitment (earned)
             </span>
-            <span className="obs-legend__item">
-              <span className="obs-swatch obs-swatch--withdrawn" aria-hidden="true" />
-              Withdrawn (preserved)
+            <span>
+              <b className="mono-key-dot mono-key-dot--withdrawn" aria-hidden="true" /> Withdrawn / active sensor
             </span>
-            <span className="obs-legend__item">
-              <span className="obs-swatch obs-swatch--possibility" aria-hidden="true" />
-              Possibility (speculative)
+            <span>
+              <b className="mono-key-dot mono-key-dot--possibility" aria-hidden="true" /> Possibility (speculative)
             </span>
           </div>
-
-          <div className="obs-footer__right">
-            <span className="obs-shortcuts" aria-hidden="true">
-              1–4 epochs · T/O/D basis · P perturb · E encounter
-            </span>
-            <Link to="/" className="obs-link-btn">
-              Production home (/) →
-            </Link>
-          </div>
+          <Link to="/" className="mono-colophon__back">
+            Production home (/) →
+          </Link>
         </footer>
       </main>
 
-      <EncounterSheet
-        encounter={activeEncounter}
-        seenCount={seenEncounters.size}
-        totalCount={ENCOUNTERS.length}
-        onClose={() => setActiveEncounter(null)}
-        onNext={openNextEncounter}
-        onAlignField={handleAlignToEncounter}
+      <FieldNotesDialog
+        open={notesOpen}
+        notes={notes}
+        onClose={() => setNotesOpen(false)}
+        onReopen={handleReopenNote}
+        onDelete={handleDeleteNote}
       />
-
-      <div className="obs-sr-only" role="status" aria-live="polite">
-        {liveStatus}
-      </div>
     </div>
   );
 }
