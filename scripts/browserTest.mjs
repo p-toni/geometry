@@ -136,7 +136,7 @@ const encounterHrefs = evaljs(
 assert(
   'home links each encounter to its page',
   encounterHrefs ===
-    '/encounters/beyond-sight/ /encounters/four-points-of-light/ /encounters/the-shadow-of-a-structure/',
+    '/encounters/beyond-sight/?return=/ /encounters/four-points-of-light/?return=/ /encounters/the-shadow-of-a-structure/?return=/',
   encounterHrefs,
 );
 assert(
@@ -167,6 +167,77 @@ assert(
   'cold /work has no dialog',
   /false/i.test(evaljs("String(Boolean(document.querySelector('dialog')?.open))")),
 );
+
+/* —— 2b. the sky is live, and says what it is —— */
+
+goto('/');
+ab('wait 800');
+assert(
+  'four points are drawn live',
+  evaljs("String(Boolean(document.querySelector('.cosmic-moons--live[data-live]')))") === 'true',
+);
+assert(
+  'the shadow is computed live',
+  evaljs("String(Boolean(document.querySelector('.cosmic-diffraction--live[data-live]')))") === 'true',
+);
+for (const [place, marker] of [
+  ['star', /artist.s impression/i],
+  ['moons', /jupiter and its moons at .*computed/i],
+  ['diffraction', /calculated .* not a photograph/i],
+]) {
+  const note = evaljs(
+    `document.getElementById(document.querySelector('.cosmic-label--${place}').getAttribute('aria-describedby'))?.textContent || ''`,
+  );
+  assert(`${place} label describes its light`, marker.test(note), note);
+}
+
+/* —— 2c. an encounter: in, paused, out, and back to the same place —— */
+
+ab('eval "localStorage.clear(); sessionStorage.clear()"');
+goto('/encounters/four-points-of-light/?return=/');
+ab('wait 1500');
+assert(
+  'encounter exposes its interface',
+  evaljs("String(window.encounter?.slug)") === 'four-points-of-light' &&
+    Number(evaljs('String(window.encounter.duration)')) > 0,
+);
+evaljs('window.encounter.seek(30)');
+ab('wait 2500');
+evaljs('window.encounter.pause()');
+const visitField = (field) =>
+  evaljs(`String(JSON.parse(localStorage.getItem('toni.encounters.four-points-of-light') || '{}').${field})`);
+assert(
+  'a pause records the place',
+  Number(visitField('t')) >= 29 && visitField('ended') === 'false',
+  `t=${visitField('t')} ended=${visitField('ended')}`,
+);
+ab('press Escape');
+ab('wait 1500');
+assert('Escape returns to the given path', new URL(ab('get url')).pathname === '/', ab('get url'));
+goto('/encounters/four-points-of-light/');
+ab('wait 800');
+assert('an unfinished visit resumes at its scene', Number(evaljs('String(window.encounter.t)')) >= 25);
+assert(
+  'without ?return, leaving goes to the catalogue',
+  evaljs("document.querySelector('.hud-leave').getAttribute('href')") === '/encounters',
+);
+goto('/encounters/the-shadow-of-a-structure/?t=10&paused');
+ab('wait 1200');
+assert(
+  'Encounter III never asks for the uncleared print',
+  evaljs("String(performance.getEntriesByType('resource').some(e => /photo51-print/.test(e.name)))") === 'false',
+);
+assert(
+  'Encounter III says its opening panel is calculated',
+  /not the photograph/i.test(evaljs("document.getElementById('tag-film').textContent")),
+);
+goto('/encounters/the-shadow-of-a-structure/?return=//evil.example');
+ab('wait 800');
+assert(
+  'return never leaves the site',
+  evaljs("document.querySelector('.hud-leave').getAttribute('href')") === '/encounters',
+);
+ab('eval "localStorage.clear()"');
 
 /* —— 3. every interior page has a way home —— */
 
