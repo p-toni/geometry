@@ -602,6 +602,71 @@ html.cosmic-sky {
   border-color: rgba(241, 237, 232, 0.6);
 }
 
+/* —— the live four points: a canvas in the still's place, the same size and blend —— */
+.cosmic-moons--live {
+  aspect-ratio: 532 / 200;
+  opacity: 0;
+}
+
+.cosmic-moons--live[data-live] {
+  opacity: 0.95;
+}
+
+/* —— attention: a label, hovered or focused, lets its light come a little clearer, and the
+   four points say what they are. Nothing moves on its own. —— */
+.cosmic-star,
+.cosmic-moons,
+.cosmic-diffraction {
+  transition: filter 600ms ease, opacity 600ms ease;
+}
+
+.cosmic-sky:has(.cosmic-label--star:is(:hover, :focus-visible)) .cosmic-star {
+  filter: brightness(1.08) contrast(1.12);
+}
+
+.cosmic-sky:has(.cosmic-label--moons:is(:hover, :focus-visible)) .cosmic-moons {
+  filter: brightness(1.1) saturate(0.8) contrast(1.04);
+}
+
+.cosmic-note {
+  position: absolute;
+  max-width: 26em;
+  font-family: var(--ui);
+  font-size: clamp(8.5px, calc(0.62 * var(--u)), 10px);
+  letter-spacing: 0.14em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: rgba(196, 190, 185, 0.62);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 400ms ease;
+}
+
+.cosmic-note--moons {
+  top: calc(49.5% + 2.1em + 16px);
+  left: 53.4%;
+}
+
+.cosmic-label--moons:is(:hover, :focus-visible) ~ .cosmic-note--moons {
+  opacity: 1;
+}
+
+@media (min-aspect-ratio: 16/10) and (min-width: 821px) {
+  .cosmic-note--moons {
+    top: calc(49.5% + 2.1em + 18px);
+  }
+}
+
+@media (max-width: 760px) {
+  .cosmic-note--moons {
+    left: auto;
+    right: 6%;
+    top: calc(60% + 26px);
+    max-width: 70%;
+    text-align: right;
+  }
+}
+
 /* Leaving for an encounter: the sky goes dark around the chosen point of light, which fades
    last and swells a little, as if approached. The study opens on the same darkness. */
 @media (prefers-reduced-motion: no-preference) {

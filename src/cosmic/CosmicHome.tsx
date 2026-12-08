@@ -9,6 +9,7 @@ import {
   rememberDeparture,
   takeDeparture,
 } from './departure';
+import { LiveMoons, type MoonsNow } from './LiveMoons';
 import { HOME_ENCOUNTERS, type HomeEncounter, type SkyPlace } from './selection';
 import background from './art/background.webp';
 import diffraction from './art/diffraction.webp';
@@ -95,6 +96,15 @@ function useDepartures() {
   return { departing, depart, register };
 }
 
+/** What the four points are, said plainly for anyone who looks closer. */
+function moonsNote(now: MoonsNow | null): string {
+  if (!now) return 'Jupiter and its four large moons';
+  const time = now.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const spacing = now.layout.eased ? 'spacing eased where two would merge' : 'spacing to scale';
+  const hidden = now.layout.hidden.length ? ` · ${now.layout.hidden.join(' and ')} at the disc` : '';
+  return `Jupiter and its moons at ${time}, computed · ${spacing}${hidden}`;
+}
+
 function ThesisBelow() {
   const [first, ...rest] = CURRENT_THESIS;
   return (
@@ -129,6 +139,7 @@ function ThesisBelow() {
 export function CosmicHome() {
   useSkyGround();
   const { departing, depart, register } = useDepartures();
+  const [moonsNow, setMoonsNow] = useState<MoonsNow | null>(null);
   return (
     <div className="cosmic" data-departing={departing ?? undefined}>
       <main>
@@ -145,7 +156,7 @@ export function CosmicHome() {
             fetchPriority="high"
           />
           <img className="cosmic-art cosmic-star" src={star} alt="" />
-          <img className="cosmic-art cosmic-moons" src={moons} alt="" />
+          <LiveMoons art={moons} onNow={setMoonsNow} />
           <img className="cosmic-art cosmic-diffraction" src={diffraction} alt="" />
 
           <header className="cosmic-topbar">
@@ -185,11 +196,16 @@ export function CosmicHome() {
               onClick={(event) => depart(event, e)}
               onPointerEnter={() => prefetchEncounter(e.href)}
               onFocus={() => prefetchEncounter(e.href)}
+              aria-describedby={e.place === 'moons' ? 'cosmic-note-moons' : undefined}
             >
               {e.title}
               <span className="cosmic-dash" aria-hidden="true" />
             </a>
           ))}
+
+          <span id="cosmic-note-moons" className="cosmic-note cosmic-note--moons">
+            {moonsNote(moonsNow)}
+          </span>
 
           <a className="cosmic-scroll" href="#thesis">
             <span className="cosmic-scroll__mark" aria-hidden="true" />
