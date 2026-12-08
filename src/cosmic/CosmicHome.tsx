@@ -106,6 +106,16 @@ function moonsNote(now: MoonsNow | null): string {
   return `Jupiter and its moons at ${time}, computed · ${spacing}${hidden}`;
 }
 
+/** What each light is, for anyone who looks closer: computed, or an artist's impression. */
+const NOTES: Record<Exclude<SkyPlace, 'moons'>, string> = {
+  star: 'The guest star of 1054, whose remnant is the Crab Nebula · artist’s impression',
+  diffraction: 'Calculated from a model helix, ten units to a turn · not a photograph',
+};
+
+function noteFor(place: SkyPlace, moonsNow: MoonsNow | null): string {
+  return place === 'moons' ? moonsNote(moonsNow) : NOTES[place];
+}
+
 function ThesisBelow() {
   const [first, ...rest] = CURRENT_THESIS;
   return (
@@ -197,16 +207,18 @@ export function CosmicHome() {
               onClick={(event) => depart(event, e)}
               onPointerEnter={() => prefetchEncounter(e.href)}
               onFocus={() => prefetchEncounter(e.href)}
-              aria-describedby={e.place === 'moons' ? 'cosmic-note-moons' : undefined}
+              aria-describedby={`cosmic-note-${e.place}`}
             >
               {e.title}
               <span className="cosmic-dash" aria-hidden="true" />
             </a>
           ))}
 
-          <span id="cosmic-note-moons" className="cosmic-note cosmic-note--moons">
-            {moonsNote(moonsNow)}
-          </span>
+          {HOME_ENCOUNTERS.map((e) => (
+            <span key={e.place} id={`cosmic-note-${e.place}`} className={`cosmic-note cosmic-note--${e.place}`}>
+              {noteFor(e.place, moonsNow)}
+            </span>
+          ))}
 
           <a className="cosmic-scroll" href="#thesis">
             <span className="cosmic-scroll__mark" aria-hidden="true" />
