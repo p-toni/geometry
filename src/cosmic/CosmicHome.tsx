@@ -9,10 +9,11 @@ import {
   rememberDeparture,
   takeDeparture,
 } from './departure';
+import { LiveDiffraction } from './LiveDiffraction';
 import { LiveMoons, type MoonsNow } from './LiveMoons';
 import { HOME_ENCOUNTERS, type HomeEncounter, type SkyPlace } from './selection';
 import background from './art/background.webp';
-import diffraction from './art/diffraction.webp';
+import diffractionStill from './art/diffraction-computed.webp';
 import moons from './art/moons.webp';
 import nebula from './art/nebula.webp';
 import nebulaSmall from './art/nebula-1000.webp';
@@ -157,7 +158,7 @@ export function CosmicHome() {
           />
           <img className="cosmic-art cosmic-star" src={star} alt="" />
           <LiveMoons art={moons} onNow={setMoonsNow} />
-          <img className="cosmic-art cosmic-diffraction" src={diffraction} alt="" />
+          <LiveDiffraction still={diffractionStill} />
 
           <header className="cosmic-topbar">
             <Link className="cosmic-wordmark" to="/" aria-current="page">
