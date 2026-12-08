@@ -45,6 +45,13 @@ const CAPTIONS = [
   { at: 76, until: 86.5, kind: 'slate', text: 'XMM-Newton · ultraviolet' },
   { at: 88, until: 112, kind: 'slate', text: 'Chandra X-ray Observatory · X-rays' },
   { at: 41, until: 112, kind: 'note', text: 'Brightness: measured<br>Colour: assigned by us' },
+  // Credits, as the 2017 release and the 2008 Chandra image give them; visible while each image is.
+  { at: 38, until: 50.5, kind: 'credit', text: 'NASA/STScI · A. Loll et al.' },
+  { at: 52, until: 62.5, kind: 'credit', text: 'NASA/JPL-Caltech · T. Temim et al.' },
+  { at: 64, until: 74.5, kind: 'credit', text: 'G. Dubner et al. · NRAO/AUI/NSF · <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener" target="_blank">CC BY 4.0</a>' },
+  { at: 76, until: 86.5, kind: 'credit', text: 'ESA/XMM-Newton' },
+  { at: 88, until: 112, kind: 'credit', text: 'NASA/CXC/SAO · F. Seward et al.' },
+  { at: 113, until: 9999, kind: 'credit', text: 'G. Dubner et al.; NRAO/AUI/NSF; A. Loll et al.; T. Temim et al.; F. Seward et al.; Chandra/CXC; Spitzer/JPL-Caltech; XMM-Newton/ESA; Hubble/STScI.<br>Registered, recoloured and blended for this page. Radio: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener" target="_blank">CC BY 4.0</a>.' },
   { at: 100.5, until: 111, kind: 'line', text: 'At its centre the collapsed core of the star seen in 1054<br>still turns, thirty times a second.' },
   { at: 113, until: 127, kind: 'slate', text: 'All five at once · colours as assigned by NASA' },
   { at: 113, until: 127, kind: 'note', text: 'VLA · Spitzer · Hubble<br>XMM-Newton · Chandra' },

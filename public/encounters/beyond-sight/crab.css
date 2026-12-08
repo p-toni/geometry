@@ -37,3 +37,13 @@
 body.daylight .cap-line { text-shadow: 0 0 18px rgba(190, 210, 240, 0.45); }
 body.daylight { --dim: rgba(13, 20, 32, 0.6); }
 .cap { transition: color 1.2s ease; }
+
+/* Image credits: small, under the slate, for as long as the image they credit is on screen. */
+.cap-credit {
+  left: clamp(18px, 3.2vw, 40px); top: calc(clamp(18px, 3.2vw, 36px) + 22px); max-width: min(52ch, 62vw);
+  font: 400 10px/1.5 Aileron, sans-serif; letter-spacing: 0.06em; color: var(--dim);
+}
+.cap-credit a { color: inherit; pointer-events: auto; }
+@media (max-width: 640px) {
+  .cap-credit { top: 90px; max-width: calc(100vw - 36px); }
+}
