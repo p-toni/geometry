@@ -1,0 +1,49 @@
+@font-face { font-family: Aileron; src: url(/fonts/Aileron-Light.woff2) format('woff2'); font-weight: 300; font-display: swap; }
+@font-face { font-family: Aileron; src: url(/fonts/Aileron-Regular.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Aileron; src: url(/fonts/Aileron-SemiBold.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: Junicode; src: url(/fonts/JunicodeVF-Roman.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: Junicode; src: url(/fonts/JunicodeVF-Italic.woff2) format('woff2'); font-style: italic; font-weight: 300 700; font-display: swap; }
+@font-face { font-family: Mono; src: url(/fonts/JetBrainsMono-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+
+:root {
+  --ink: #ece8df;
+  --dim: rgba(236, 232, 223, 0.55);
+  --ground: #000;
+  --hud-font: Aileron, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--ground); color: var(--ink); overflow: hidden; }
+body { -webkit-font-smoothing: antialiased; font-family: var(--hud-font); }
+canvas.stage { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; }
+
+.captions { position: fixed; inset: 0; pointer-events: none; }
+.cap { position: absolute; margin: 0; visibility: hidden; will-change: opacity; }
+
+.hud {
+  position: fixed; left: 0; right: 0; bottom: 0; padding: 18px clamp(16px, 3vw, 32px) 16px;
+  display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 18px;
+  font: 400 12px/1 var(--hud-font); letter-spacing: 0.04em; color: var(--dim);
+  transition: opacity 900ms ease; z-index: 5;
+}
+body.hud-asleep .hud { opacity: 0; }
+body.hud-asleep { cursor: none; }
+.hud a, .hud button { color: inherit; font: inherit; background: none; border: 0; cursor: pointer; padding: 8px 4px; }
+.hud a { text-decoration: none; }
+.hud a:hover, .hud button:hover { color: var(--ink); }
+.hud a:focus-visible, .hud button:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+.hud-bar { position: relative; height: 22px; cursor: pointer; }
+.hud-bar::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: currentColor; opacity: 0.3; }
+.hud-fill { position: absolute; left: 0; top: 50%; height: 1px; background: var(--ink); opacity: 0.8; pointer-events: none; }
+.hud-tick { position: absolute !important; top: 50%; width: 15px; height: 22px; transform: translate(-50%, -50%); padding: 0 !important; }
+.hud-tick::after { content: ''; position: absolute; left: 7px; top: 7px; width: 1px; height: 8px; background: currentColor; }
+.hud-tick.past::after { background: var(--ink); }
+.hud-controls { display: flex; gap: 6px; }
+.hud-play { min-width: 4.5em; }
+.hud-extra:empty { display: none; }
+
+@media (max-width: 640px) {
+  .hud { grid-template-columns: auto 1fr auto; gap: 10px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .hud-bar { grid-column: 1 / -1; order: -1; }
+  .hud-extra { grid-column: 3; }
+}

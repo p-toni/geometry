@@ -31,6 +31,13 @@
 /vendor/*
   Cache-Control: public, max-age=604800
 
+# The encounters are plain files with stable names, like /vendor and /visuals.
+/encounters/vendor/*
+  Cache-Control: public, max-age=604800
+
+/encounters/media/*
+  Cache-Control: public, max-age=2592000
+
 # The shell must revalidate, or a deploy never reaches anyone holding a warm cache.
 /
   Cache-Control: public, max-age=0, must-revalidate

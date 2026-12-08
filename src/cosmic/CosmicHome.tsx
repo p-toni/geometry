@@ -1,8 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { CURRENT_THESIS } from '../home/data';
 import { SITE_NAV } from '../site/nav';
-import { HOME_ENCOUNTERS } from './selection';
+import {
+  departureHref,
+  isPlainClick,
+  prefetchEncounter,
+  rememberDeparture,
+  takeDeparture,
+} from './departure';
+import { HOME_ENCOUNTERS, type HomeEncounter, type SkyPlace } from './selection';
 import background from './art/background.webp';
 import diffraction from './art/diffraction.webp';
 import moons from './art/moons.webp';
@@ -38,6 +45,56 @@ function useSkyGround() {
   }, []);
 }
 
+// Long enough for the sky to go dark around the chosen light; short enough not to be a loader.
+const DEPARTURE_MS = 520;
+
+function prefersReducedMotion(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/**
+ * Leaving for an encounter: the sky darkens toward the chosen point, then the study's own
+ * page loads — dark too, so the light carries across. Coming back restores place and focus.
+ */
+function useDepartures() {
+  const [departing, setDeparting] = useState<SkyPlace | null>(null);
+  const labels = useRef(new Map<string, HTMLAnchorElement>());
+
+  useEffect(() => {
+    const back = takeDeparture();
+    if (back) {
+      window.scrollTo(0, back.scrollY);
+      labels.current.get(back.slug)?.focus({ preventScroll: true });
+    }
+    // Back/forward cache restores the page as it was left: mid-departure, sky dark.
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setDeparting(null);
+    };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, []);
+
+  const depart = (e: MouseEvent<HTMLAnchorElement>, encounter: HomeEncounter) => {
+    if (!isPlainClick(e)) return;
+    e.preventDefault();
+    rememberDeparture(encounter.slug);
+    const href = e.currentTarget.href;
+    if (prefersReducedMotion()) {
+      window.location.assign(href);
+      return;
+    }
+    setDeparting(encounter.place);
+    window.setTimeout(() => window.location.assign(href), DEPARTURE_MS);
+  };
+
+  const register = (slug: string) => (node: HTMLAnchorElement | null) => {
+    if (node) labels.current.set(slug, node);
+    else labels.current.delete(slug);
+  };
+
+  return { departing, depart, register };
+}
+
 function ThesisBelow() {
   const [first, ...rest] = CURRENT_THESIS;
   return (
@@ -71,8 +128,9 @@ function ThesisBelow() {
  */
 export function CosmicHome() {
   useSkyGround();
+  const { departing, depart, register } = useDepartures();
   return (
-    <div className="cosmic">
+    <div className="cosmic" data-departing={departing ?? undefined}>
       <main>
         <section id="sky" className="cosmic-sky" aria-label="toni.ltd">
           <div className="cosmic-background" style={{ backgroundImage: `url(${background})` }} aria-hidden="true" />
@@ -119,7 +177,15 @@ export function CosmicHome() {
 
           {HOME_ENCOUNTERS.map((e) => (
             // A study is its own static page, not a route of this app: a plain link loads it.
-            <a key={e.slug} className={`cosmic-label cosmic-label--${e.place}`} href={e.href}>
+            <a
+              key={e.slug}
+              ref={register(e.slug)}
+              className={`cosmic-label cosmic-label--${e.place}`}
+              href={departureHref(e.href)}
+              onClick={(event) => depart(event, e)}
+              onPointerEnter={() => prefetchEncounter(e.href)}
+              onFocus={() => prefetchEncounter(e.href)}
+            >
               {e.title}
               <span className="cosmic-dash" aria-hidden="true" />
             </a>

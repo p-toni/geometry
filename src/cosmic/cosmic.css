@@ -601,3 +601,27 @@ html.cosmic-sky {
   color: var(--paper);
   border-color: rgba(241, 237, 232, 0.6);
 }
+
+/* Leaving for an encounter: the sky goes dark around the chosen point of light, which fades
+   last and swells a little, as if approached. The study opens on the same darkness. */
+@media (prefers-reduced-motion: no-preference) {
+  .cosmic-sky > * {
+    transition:
+      opacity 420ms cubic-bezier(0.4, 0, 0.2, 1),
+      scale 520ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .cosmic[data-departing] .cosmic-sky > * {
+    opacity: 0;
+  }
+
+  .cosmic[data-departing='star'] .cosmic-sky > .cosmic-star,
+  .cosmic[data-departing='moons'] .cosmic-sky > .cosmic-moons,
+  .cosmic[data-departing='diffraction'] .cosmic-sky > .cosmic-diffraction {
+    opacity: 0;
+    scale: 1.08;
+    transition-duration: 520ms;
+    transition-delay: 0ms, 0ms;
+    transition-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
+  }
+}
