@@ -11,9 +11,14 @@
 <link rel="stylesheet" href="../lib/stage.css">
 <link rel="stylesheet" href="galileo.css">
 <script type="importmap">{ "imports": { "three": "../vendor/three.module.js" } }</script>
-<script type="module" src="galileo.js"></script>
+<link rel="modulepreload" href="galileo.js">
+<script type="module">
+  import { start } from '../lib/boot.js';
+  start(() => import('./galileo.js'));
+</script>
 </head>
 <body>
+<h1 class="sr-only">Four points of light</h1>
 <canvas class="stage" aria-label="Galileo's observations of Jupiter, January 1610"></canvas>
 <div id="labels" aria-hidden="true"></div>
 <div id="clock" aria-hidden="true"></div>

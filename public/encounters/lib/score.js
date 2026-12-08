@@ -49,10 +49,15 @@ function slugOf(pathname) {
 }
 
 /** Where leaving goes. Only a path on this site: never another origin, never `//host`. */
-function returnPath(params) {
+export function returnPath(params) {
   const asked = params.get('return');
   if (asked && asked.startsWith('/') && !asked.startsWith('//')) return asked;
   return '/encounters';
+}
+
+/** The way out names where it goes: the home, or the encounters. */
+export function leaveText(back) {
+  return back === '/' ? '← toni.ltd' : '← Encounters';
 }
 
 function readVisit(key) {
@@ -75,7 +80,7 @@ function writeVisit(key, visit) {
 
 function buildHud(cues, end, labels, back) {
   const hud = el('div', 'hud', document.body);
-  const leave = el('a', 'hud-leave', hud, back === '/' ? '← toni.ltd' : '← Encounters');
+  const leave = el('a', 'hud-leave', hud, leaveText(back));
   leave.href = back;
   const bar = el('div', 'hud-bar', hud);
   const fill = el('div', 'hud-fill', bar);

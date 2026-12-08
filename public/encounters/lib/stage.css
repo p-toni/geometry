@@ -47,3 +47,18 @@ body.hud-asleep { cursor: none; }
   .hud-bar { grid-column: 1 / -1; order: -1; }
   .hud-extra { grid-column: 3; }
 }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Without WebGL: the encounter's still page, in the stage's own type. */
+body.is-unavailable { overflow: auto; }
+.unavailable {
+  min-height: 100%; max-width: 34rem; margin: 0 auto; padding: 48px 24px;
+  display: grid; align-content: center; justify-items: start; gap: 18px;
+}
+.unavailable h1 { margin: 0; font: italic 300 clamp(30px, 4.4vw, 44px)/1.12 Junicode, Georgia, serif; }
+.unavailable p { margin: 0; font: 300 17px/1.55 Junicode, Georgia, serif; }
+.unavailable .unavailable-note { font: 300 14px/1.55 var(--hud-font); color: var(--dim); }
+.unavailable a { color: var(--dim); font: 400 12px/1 var(--hud-font); letter-spacing: 0.04em; text-decoration: none; padding: 8px 0; }
+.unavailable a:hover { color: var(--ink); }
+.unavailable a:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }

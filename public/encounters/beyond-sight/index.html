@@ -11,9 +11,14 @@
 <link rel="stylesheet" href="../lib/stage.css">
 <link rel="stylesheet" href="crab.css">
 <script type="importmap">{ "imports": { "three": "../vendor/three.module.js" } }</script>
-<script type="module" src="crab.js"></script>
+<link rel="modulepreload" href="crab.js">
+<script type="module">
+  import { start } from '../lib/boot.js';
+  start(() => import('./crab.js'));
+</script>
 </head>
 <body>
+<h1 class="sr-only">Beyond sight</h1>
 <canvas class="stage" aria-label="The Crab Nebula seen across the electromagnetic spectrum"></canvas>
 <svg id="ruler" aria-hidden="true"></svg>
 <div id="counter" aria-hidden="true"></div>
