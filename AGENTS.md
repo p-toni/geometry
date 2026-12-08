@@ -104,6 +104,8 @@ Touch `content/` or `src/` only when explicitly working on publication; publicat
 
 The site is a thesis you can operate, fed by a Markdown content pool. A build step compiles content into `public/pool.json` and `src/pool/generated.ts`.
 
+The entrance is the cosmic home (`src/cosmic/`): one composition whose three points of light open the encounters. The homepage selection is `src/cosmic/selection.ts`; the encounters are static pages under `public/encounters/` and talk to the site only through the interface in `public/encounters/lib/score.js`. Interior pages (`src/site/`) use a restrained editorial layout. Read `docs/cosmic-home.md` before changing the home: it keeps the routes, what is observed vs computed vs imagined, the encounter interface, rights and rollback.
+
 ### Workflow
 
 ```bash
