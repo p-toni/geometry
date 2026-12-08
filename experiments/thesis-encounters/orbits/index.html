@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05060b">
+<title>toni.ltd</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="orbits.css">
+<script type="module" src="orbits.js"></script>
+</head>
+<body>
+<p class="mark-site">toni.ltd</p>
+
+<div class="scene">
+  <canvas class="layer" id="behind" aria-hidden="true"></canvas>
+  <main class="thesis">
+    <div class="column">
+      <ol class="lines">
+        <li class="line">A bounded learner cannot carry the whole world.</li>
+        <li class="line">It discovers structure.</li>
+        <li class="line">Compression allows it to carry more.</li>
+        <li class="line">Representation allows it to see differently.</li>
+        <li class="line">Construction allows it to reach further.</li>
+        <li class="line">Contact with reality transforms both its understanding and its instruments.</li>
+        <li class="line">What it understands changes what it can discover next.</li>
+      </ol>
+      <p class="purpose">We understand not simply to know, but to become capable of discovering what we cannot yet imagine.</p>
+    </div>
+  </main>
+  <canvas class="layer" id="before" aria-hidden="true"></canvas>
+</div>
+
+<nav class="bodies" aria-label="Encounters">
+  <button class="body" data-enc="crab" type="button" aria-label="Beyond sight: the Crab, 1054. Encounter one.">
+    <span class="label"><span class="label-title">Beyond sight</span><span class="label-sub">1054 · the guest star in Taurus</span></span>
+  </button>
+  <button class="body" data-enc="galileo" type="button" aria-label="Four points of light: Jupiter's moons, January 1610. Encounter two.">
+    <span class="label"><span class="label-title">Four points of light</span><span class="label-sub">Padua, January 1610 · the moons as they are now</span></span>
+  </button>
+  <button class="body" data-enc="photo51" type="button" aria-label="The shadow of a structure: a diffraction pattern, May 1952. Encounter three.">
+    <span class="label"><span class="label-title">The shadow of a structure</span><span class="label-sub">King's College London, May 1952 · calculated here</span></span>
+  </button>
+</nav>
+
+<button class="forget" type="button" hidden>Forget the orbits</button>
+
+<canvas id="veil" aria-hidden="true"></canvas>
+<iframe id="encounter" title="Encounter" tabindex="-1"></iframe>
+</body>
+</html>
