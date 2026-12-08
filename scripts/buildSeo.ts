@@ -2,7 +2,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ROOM_PATHS, nodePath } from '../src/lib/legacyRoutes.ts';
+import { ENCOUNTERS, encounterPath } from '../src/site/encounters.ts';
+import { SITE_PATHS, nodePath } from '../src/lib/legacyRoutes.ts';
 import type { Pool, PoolNode } from '../src/pool/types.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -102,7 +103,8 @@ for (const node of nodes) {
 
 const urls = [
   `${siteUrl}/`,
-  ...Object.values(ROOM_PATHS).map((path) => `${siteUrl}${path}/`),
+  ...SITE_PATHS.map((path) => `${siteUrl}${path}/`),
+  ...ENCOUNTERS.map((e) => `${siteUrl}${encounterPath(e.slug)}`),
   ...nodes.map((node) => canonicalFor(node)),
 ];
 

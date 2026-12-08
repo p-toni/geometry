@@ -5,13 +5,11 @@ import { describe, expect, it } from 'vitest';
 import { generatedPool } from '../pool/generated';
 import {
   RETIRED_READ_IDS,
-  ROOM_PATHS,
+  SITE_PATHS,
   nodePath,
   playPath,
   readPath,
   resolveReadId,
-  roomFromPathname,
-  roomPath,
   workPath,
 } from './legacyRoutes';
 
@@ -55,26 +53,18 @@ describe('legacyRoutes', () => {
       expect(nodePath(node)).toBe(`/play/${node.id}`);
       expect(nodePath(node)).not.toMatch(/^\/read\//);
     }
-    expect(roomFromPathname('/play/lanterns')).toBe('play');
   });
 
-  it('addresses each home room, with / as essays', () => {
-    expect(roomPath('essays')).toBe('/essays');
-    expect(roomPath('hello')).toBe('/hi');
-    expect(roomFromPathname('/')).toBe('essays');
-    expect(roomFromPathname('/essays')).toBe('essays');
-    expect(roomFromPathname('/play')).toBe('play');
-    expect(roomFromPathname('/hi')).toBe('hello');
-    expect(roomFromPathname('/work')).toBe('work');
-    expect(roomFromPathname('/work/geometry')).toBe('work');
-    expect(Object.values(ROOM_PATHS)).toEqual([
-      '/who',
-      '/essays',
-      '/work',
-      '/play',
-      '/now',
-      '/hi',
-    ]);
+  it('never shadows an interior page with a redirect', () => {
+    const redirects = readFileSync(join(root, 'public/_redirects'), 'utf8')
+      .split('\n')
+      .map((line) => line.trim().split(/\s+/))
+      .filter(([from, , status]) => from && !from.startsWith('#') && status !== '200');
+    for (const path of SITE_PATHS) {
+      for (const [from] of redirects) {
+        expect(from === path || from === `${path}/`, `${from} redirects ${path}`).toBe(false);
+      }
+    }
   });
 
   it('301s every work /read/:id onto /work/:id', () => {

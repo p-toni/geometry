@@ -1,0 +1,603 @@
+/* toni.ltd — the entrance. Ported from the approved Stage 1 fidelity study
+   (experiments/cosmic-home, fb7a620); its values are the composition and change only
+   against the reference. Every rule is scoped to `.cosmic`: the interior keeps its own
+   paper ground and nothing here reaches it. Fonts come from design/fonts.css. */
+
+html.cosmic-sky,
+html.cosmic-sky body {
+  background: #070709;
+  color-scheme: dark;
+}
+
+.cosmic {
+  --sky: #070709;
+  --paper: #f1ede8;
+  --muted: #b0a6a0;
+  --rule: rgba(235, 229, 222, 0.72);
+  --serif: 'Junicode VF', Baskerville, 'EB Garamond', Georgia, serif;
+  --ui: 'Aileron', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background: var(--sky);
+  color: var(--paper);
+  font-family: var(--serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+html.cosmic-sky {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.cosmic-sky {
+    scroll-behavior: auto;
+  }
+}
+
+.cosmic ::selection {
+  background: rgba(210, 224, 240, 0.2);
+}
+
+/* Zero specificity, so each link's own colour in the composition wins. */
+:where(.cosmic a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cosmic a:focus-visible {
+  outline: 1px solid var(--paper);
+  outline-offset: 7px;
+}
+
+.cosmic-sky {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 100svh;
+  min-height: 600px;
+  --u: min(1vw, 1.3333svh, 17px);
+  background: var(--sky);
+}
+
+.cosmic-background {
+  position: absolute;
+  inset: 0;
+  z-index: -4;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.cosmic-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(56% 52% at 86% 78%, rgba(164, 118, 86, 0.085) 0%, rgba(110, 126, 146, 0.035) 45%, rgba(0, 0, 0, 0) 76%),
+    radial-gradient(28% 28% at 95% 50%, rgba(145, 134, 126, 0.04) 0%, rgba(0, 0, 0, 0) 72%),
+    radial-gradient(circle at 29.75% 65.2%, rgba(154, 170, 188, 0.035) 0%, rgba(0, 0, 0, 0) 18%);
+}
+
+.cosmic-art {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  height: auto;
+  max-width: none;
+}
+
+.cosmic-nebula-glow {
+  z-index: -2;
+  right: 0;
+  bottom: 0;
+  width: min(82vw, 109.33svh);
+  mix-blend-mode: screen;
+  opacity: 0.14;
+  filter: blur(36px) sepia(0.18) saturate(1.05) brightness(0.96);
+}
+
+.cosmic-nebula {
+  z-index: -2;
+  right: 0;
+  bottom: 0;
+  width: min(82vw, 109.33svh);
+  mix-blend-mode: screen;
+  opacity: 0.94;
+  filter: sepia(0.08) brightness(0.98) contrast(1.03);
+}
+
+.cosmic-star {
+  z-index: -1;
+  width: calc(39 * var(--u));
+  left: 81.08%;
+  top: 24.22%;
+  transform: translate(-51.5%, -49.6%);
+  mix-blend-mode: screen;
+  opacity: 0.96;
+  filter: brightness(0.95) contrast(1.06);
+}
+
+.cosmic-moons {
+  z-index: -1;
+  width: calc(26 * var(--u));
+  left: 55.62%;
+  top: 45.53%;
+  transform: translate(-48.5%, -50%);
+  mix-blend-mode: screen;
+  opacity: 0.95;
+  filter: brightness(0.98) saturate(0.76) contrast(1.02);
+}
+
+.cosmic-diffraction {
+  z-index: -1;
+  width: calc(44.5 * var(--u));
+  left: 29.75%;
+  top: 65.2%;
+  transform: translate(-50%, -49.5%);
+  mix-blend-mode: screen;
+  opacity: 0.92;
+  filter: blur(0.45px) brightness(1.03) contrast(1.02);
+}
+
+.cosmic-topbar {
+  position: absolute;
+  left: 4.35%;
+  right: 3.8%;
+  top: 3.55%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cosmic-wordmark {
+  font-family: var(--serif);
+  font-weight: 340;
+  font-stretch: 82%;
+  font-size: clamp(26px, calc(2.65 * var(--u)), 44px);
+  letter-spacing: -0.025em;
+  line-height: 1;
+  color: #f4f0eb;
+}
+
+.cosmic-nav {
+  display: flex;
+  align-items: center;
+  gap: calc(3.3 * var(--u));
+  font-family: var(--serif);
+  font-weight: 400;
+  font-stretch: 96%;
+  font-size: clamp(13.5px, calc(1.24 * var(--u)), 20px);
+  letter-spacing: 0.02em;
+  color: rgba(218, 213, 208, 0.84);
+}
+
+/* The links keep the drawn size; the box around them is the 24px a finger needs (WCAG 2.5.8). */
+.cosmic-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  transition: color 220ms ease;
+}
+
+.cosmic-nav a:hover {
+  color: var(--paper);
+}
+
+.cosmic-statement {
+  position: absolute;
+  left: 4.4%;
+  top: 18.6%;
+  max-width: 45%;
+}
+
+.cosmic-statement h1 {
+  font-family: var(--serif);
+  font-weight: 350;
+  font-stretch: 90%;
+  font-size: clamp(28px, calc(2.9 * var(--u)), 52px);
+  line-height: 1.21;
+  letter-spacing: -0.004em;
+  margin: 0;
+  color: #f2eee9;
+  text-wrap: nowrap;
+}
+
+.cosmic-rule {
+  width: clamp(24px, calc(2.05 * var(--u)), 34px);
+  height: 1px;
+  background: var(--rule);
+  margin: calc(2.55 * var(--u)) 0 calc(2.1 * var(--u));
+}
+
+.cosmic-subthesis {
+  display: inline-block;
+  font-family: var(--serif);
+  font-weight: 370;
+  font-stretch: 92%;
+  font-style: italic;
+  font-size: clamp(16.5px, calc(1.5 * var(--u)), 24px);
+  line-height: 1.29;
+  letter-spacing: 0.012em;
+  color: var(--muted);
+  margin: 0;
+  transition: color 220ms ease;
+}
+
+.cosmic-subthesis:hover {
+  color: var(--paper);
+}
+
+.cosmic-label {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(0.62 * var(--u));
+  min-height: 24px;
+  white-space: nowrap;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-stretch: 96%;
+  font-style: italic;
+  font-size: clamp(12px, calc(1.12 * var(--u)), 18.5px);
+  letter-spacing: 0.022em;
+  color: rgba(212, 206, 200, 0.86);
+  margin: 0;
+  line-height: 1.2;
+  text-shadow: 0 1px 14px rgba(7, 7, 9, 0.72);
+  transition: color 220ms ease;
+}
+
+.cosmic-label:hover {
+  color: var(--paper);
+}
+
+.cosmic-dash {
+  display: inline-block;
+  width: clamp(12px, calc(1.08 * var(--u)), 17px);
+  height: 1px;
+  background: rgba(196, 189, 183, 0.62);
+  transform: translateY(0.08em);
+}
+
+/* min-height: 24px centres the text in a taller box; the top offsets subtract the
+   difference so each label's text sits where the composition puts it. */
+.cosmic-label--star {
+  top: calc(29.85% - max(0px, (24px - 1.2em) / 2));
+  left: min(85.2%, calc(100% - 10.5 * var(--u)));
+}
+
+.cosmic-label--moons {
+  top: calc(49.5% - max(0px, (24px - 1.2em) / 2));
+  left: 53.4%;
+}
+
+.cosmic-label--diffraction {
+  top: calc(73.75% - max(0px, (24px - 1.2em) / 2));
+  left: 16.1%;
+}
+
+.cosmic-scroll {
+  position: absolute;
+  left: 4.58%;
+  bottom: 5.55%;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: calc(2.3 * var(--u));
+  color: rgba(194, 189, 184, 0.84);
+  font: 400 clamp(9px, calc(0.65 * var(--u)), 10.5px) / 1 var(--ui);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  transition: color 220ms ease;
+}
+
+.cosmic-scroll:hover {
+  color: var(--paper);
+}
+
+.cosmic-scroll__mark {
+  height: calc(4.05 * var(--u));
+  min-height: 44px;
+  width: 14px;
+  display: block;
+  position: relative;
+}
+
+.cosmic-scroll__mark::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 6px;
+  width: 1px;
+  height: 60%;
+  background: rgba(154, 147, 143, 0.72);
+}
+
+.cosmic-scroll__mark::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 2.5px;
+  width: 8px;
+  height: 8px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.cosmic-credit {
+  position: absolute;
+  right: 4.35%;
+  bottom: 5.55%;
+  margin: 0;
+  text-align: right;
+  font: 400 clamp(8.5px, calc(0.67 * var(--u)), 10.5px) / 1 var(--ui);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(196, 190, 185, 0.82);
+}
+
+.cosmic-credit__slash {
+  opacity: 0.6;
+  margin-inline: 0.2em;
+}
+
+.cosmic-credit__note {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  white-space: nowrap;
+  font-size: clamp(7.5px, calc(0.5 * var(--u)), 8.5px);
+  letter-spacing: 0.2em;
+  color: rgba(196, 190, 185, 0.62);
+}
+
+.cosmic-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Widescreen desktop (16:10, 16:9) */
+@media (min-aspect-ratio: 16/10) and (min-width: 821px) {
+  .cosmic-nebula,
+  .cosmic-nebula-glow {
+    width: min(76vw, 106svh);
+    bottom: -4%;
+  }
+
+  .cosmic-diffraction {
+    top: 66%;
+  }
+
+  .cosmic-label--diffraction {
+    top: calc(75.5% - max(0px, (24px - 1.2em) / 2));
+  }
+}
+
+/* Compact desktop / tablet */
+@media (max-width: 1024px) and (min-width: 761px) {
+  .cosmic-statement {
+    max-width: 52%;
+  }
+
+  .cosmic-br {
+    display: none;
+  }
+
+  .cosmic-statement h1 {
+    text-wrap: balance;
+    font-size: clamp(28px, 4vw, 44px);
+  }
+}
+
+/* Phone / narrow mobile: its own composition, not the desktop scaled down. */
+@media (max-width: 760px) {
+  .cosmic-sky {
+    height: 100svh;
+    min-height: 680px;
+    --u: 1vw;
+  }
+
+  .cosmic-topbar {
+    left: 6%;
+    right: 6%;
+    top: max(20px, env(safe-area-inset-top, 20px));
+  }
+
+  .cosmic-wordmark {
+    font-size: 26px;
+    font-stretch: 86%;
+  }
+
+  .cosmic-nav {
+    gap: 14px;
+    font-size: 13px;
+  }
+
+  .cosmic-statement {
+    left: 6%;
+    right: 6%;
+    top: 23.5%;
+    max-width: none;
+  }
+
+  .cosmic-br {
+    display: none;
+  }
+
+  .cosmic-statement h1 {
+    font-size: clamp(27px, 7.5vw, 37px);
+    line-height: 1.19;
+    text-wrap: balance;
+  }
+
+  .cosmic-rule {
+    width: 24px;
+    margin: 20px 0 14px;
+  }
+
+  .cosmic-subthesis {
+    font-size: clamp(16.5px, 4.5vw, 20px);
+    line-height: 1.28;
+  }
+
+  .cosmic-star {
+    width: 48%;
+    left: 82%;
+    top: 14.5%;
+  }
+
+  .cosmic-label--star {
+    left: auto;
+    right: 6%;
+    top: calc(19.2% - max(0px, (24px - 1.2em) / 2));
+  }
+
+  .cosmic-moons {
+    width: 44%;
+    left: 68%;
+    top: 56%;
+  }
+
+  .cosmic-label--moons {
+    left: auto;
+    right: 6%;
+    top: calc(60% - max(0px, (24px - 1.2em) / 2));
+  }
+
+  .cosmic-diffraction {
+    width: 68%;
+    left: 28%;
+    top: 73.5%;
+  }
+
+  .cosmic-label--diffraction {
+    left: 6%;
+    top: calc(80.5% - max(0px, (24px - 1.2em) / 2));
+  }
+
+  .cosmic-nebula,
+  .cosmic-nebula-glow {
+    width: 132%;
+    right: -12%;
+    bottom: 0;
+  }
+
+  .cosmic-label {
+    font-size: 13px;
+    gap: 7px;
+  }
+
+  .cosmic-dash {
+    width: 12px;
+  }
+
+  .cosmic-scroll {
+    left: 6%;
+    bottom: max(30px, env(safe-area-inset-bottom, 30px));
+    gap: 14px;
+    font-size: 9px;
+  }
+
+  .cosmic-scroll__mark {
+    height: 40px;
+    min-height: 40px;
+  }
+
+  .cosmic-credit {
+    right: 6%;
+    bottom: max(30px, env(safe-area-inset-bottom, 30px));
+    font-size: 8.5px;
+  }
+
+  .cosmic-credit__note {
+    font-size: 7px;
+    top: calc(100% + 5px);
+  }
+}
+
+/* Below the fold: the current thesis, in the same dark sky. */
+.cosmic-thesis {
+  position: relative;
+  background:
+    radial-gradient(60% 180px at 78% 0%, rgba(140, 102, 74, 0.06) 0%, rgba(0, 0, 0, 0) 100%),
+    var(--sky);
+  padding: clamp(96px, 14svh, 160px) clamp(24px, 6vw, 64px) clamp(110px, 15svh, 170px);
+}
+
+.cosmic-thesis__inner {
+  max-width: 680px;
+  margin-inline: auto;
+}
+
+.cosmic-eyebrow {
+  font: 400 10px / 1 var(--ui);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #968f8a;
+  margin: 0;
+}
+
+.cosmic-thesis__rule {
+  width: 28px;
+  height: 1px;
+  background: rgba(235, 229, 222, 0.45);
+  margin: 24px 0 32px;
+}
+
+.cosmic-thesis h2 {
+  font-family: var(--serif);
+  font-weight: 340;
+  font-stretch: 94%;
+  font-size: clamp(26px, 3.2vw, 40px);
+  line-height: 1.24;
+  color: var(--paper);
+  margin: 0 0 28px;
+}
+
+.cosmic-thesis__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72em;
+}
+
+.cosmic-thesis__body p {
+  font-family: var(--serif);
+  font-weight: 360;
+  font-size: clamp(19px, 2.05vw, 25px);
+  line-height: 1.5;
+  color: rgba(226, 220, 213, 0.8);
+  margin: 0;
+}
+
+.cosmic-thesis__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 36px;
+  margin: 52px 0 0;
+}
+
+.cosmic-quiet-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 400 10px / 1 var(--ui);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #9c9590;
+  padding-block: 8px 5px;
+  border-bottom: 1px solid rgba(182, 174, 168, 0.25);
+  transition: color 200ms ease, border-color 200ms ease;
+}
+
+.cosmic-quiet-link:hover {
+  color: var(--paper);
+  border-color: rgba(241, 237, 232, 0.6);
+}

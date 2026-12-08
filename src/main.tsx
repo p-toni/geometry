@@ -1,18 +1,20 @@
 import { createRoot } from 'react-dom/client';
 import App from './App';
-import { loadHomeVendors } from './home/loadVendors';
 import './index.css';
 
 const rootNode = document.getElementById('root');
 if (!rootNode) {
   throw new Error('Root element #root not found');
 }
-const container: HTMLElement = rootNode;
 
-// Pre-set the ground before React mounts, or a remembered dark theme opens on white.
-// NextHome owns the class thereafter and reads the same key.
+// Pre-set the ground before React mounts, or the page opens on the wrong colour for a frame:
+// the home is night sky; the interior is paper, or ink if the reader chose dark.
+// CosmicHome and SiteFrame own these classes thereafter.
+const path = window.location.pathname;
 const SYSTEM_ROUTE = /^\/(essay-system|read)(\/|$)/;
-if (!SYSTEM_ROUTE.test(window.location.pathname)) {
+if (path === '/') {
+  document.documentElement.classList.add('cosmic-sky');
+} else if (!SYSTEM_ROUTE.test(path)) {
   try {
     const saved = window.localStorage.getItem('nx-theme');
     const dark =
@@ -24,13 +26,4 @@ if (!SYSTEM_ROUTE.test(window.location.pathname)) {
   }
 }
 
-async function boot() {
-  try {
-    await loadHomeVendors();
-  } catch {
-    // thinking-orb / signal-mark optional if scripts fail
-  }
-  createRoot(container).render(<App />);
-}
-
-void boot();
+createRoot(rootNode).render(<App />);

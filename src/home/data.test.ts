@@ -142,7 +142,7 @@ describe('home data', () => {
     expect(CURRENT_THESIS_DATE).toBe('December 2026');
     expect(CURRENT_THESIS_STATUS).toMatch(/provisional/i);
     expect(CURRENT_THESIS_STATUS).toMatch(/not a validated universal theory/i);
-    expect(CURRENT_THESIS.map((p) => p.full)).toEqual([
+    expect(CURRENT_THESIS).toEqual([
       'A bounded learner cannot carry the whole world.',
       'It discovers structure.',
       'Compression allows it to carry more.',

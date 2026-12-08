@@ -252,15 +252,6 @@ export function writingNode(id: string): PoolNode | null {
   return node;
 }
 
-export type ThesisProposition = {
-  /** Full proposition sentence. */
-  full: string;
-  /** Compact clause register for the compression dial. */
-  line: string;
-  /** Single-word compression. */
-  word: string;
-};
-
 export type HistoricalThesisLine = {
   text: string;
   mark: 'enclosure' | 'search' | 'mirror' | 'compress' | 'project' | 'answer';
@@ -274,43 +265,15 @@ export const CURRENT_THESIS_DATE = 'December 2026';
 export const CURRENT_THESIS_STATUS =
   'A provisional intellectual position, not a validated universal theory.';
 
-export const CURRENT_THESIS: readonly ThesisProposition[] = [
-  {
-    full: 'A bounded learner cannot carry the whole world.',
-    line: 'Bounded.',
-    word: 'Bounded',
-  },
-  {
-    full: 'It discovers structure.',
-    line: 'discovers structure.',
-    word: 'Structure',
-  },
-  {
-    full: 'Compression allows it to carry more.',
-    line: 'compresses to carry more.',
-    word: 'Compression',
-  },
-  {
-    full: 'Representation allows it to see differently.',
-    line: 'represents to see differently.',
-    word: 'Representation',
-  },
-  {
-    full: 'Construction allows it to reach further.',
-    line: 'constructs to reach further.',
-    word: 'Construction',
-  },
-  {
-    full: 'Contact with reality transforms both its understanding and its instruments.',
-    line: 'meets reality and changes.',
-    word: 'Contact',
-  },
-  {
-    full: 'What it understands changes what it can discover next.',
-    line: 'changes what it can discover next.',
-    word: 'Discovery',
-  },
-] as const;
+export const CURRENT_THESIS: readonly string[] = [
+  'A bounded learner cannot carry the whole world.',
+  'It discovers structure.',
+  'Compression allows it to carry more.',
+  'Representation allows it to see differently.',
+  'Construction allows it to reach further.',
+  'Contact with reality transforms both its understanding and its instruments.',
+  'What it understands changes what it can discover next.',
+];
 
 export const HISTORICAL_THESIS = {
   label: 'Previous thesis · August 2026',

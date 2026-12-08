@@ -5,7 +5,7 @@ import { ACCENT, ACCENT_DARK, MARK, PAPER } from './swatches';
 
 const read = (rel: string) => readFileSync(resolve(process.cwd(), rel), 'utf8');
 const tokens = read('src/design/tokens.css');
-const next = read('src/home/next/next.css');
+const next = read('src/site/site.css');
 
 /** Last declaration of `name` in `css` — later scopes win, as they do in the cascade. */
 function token(css: string, name: string): string {
@@ -25,10 +25,10 @@ function resolveToken(css: string, name: string): string {
   return token(css, alias[1]!);
 }
 
-/** The token the home's focus ring is actually drawn with, whatever it is today. */
+/** The token the interior's focus ring is actually drawn with, whatever it is today. */
 function focusRingToken(): string {
   const rule = /:focus-visible\s*\{[^}]*?outline:[^;]*?var\(--([a-z0-9-]+)\)/i.exec(next);
-  if (!rule) throw new Error('no :focus-visible outline using a token in next.css');
+  if (!rule) throw new Error('no :focus-visible outline using a token in site.css');
   return rule[1]!;
 }
 

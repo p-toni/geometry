@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * UI smoke test via agent-browser CLI, against the six-doors home and the reader.
+ * UI smoke test via agent-browser CLI: the cosmic home, the interior pages and the reader.
  * Run: pnpm dev, then pnpm test:browser
  */
 import { execSync } from 'node:child_process';
@@ -108,34 +108,55 @@ const consoleErrors = ab('console')
 assert('console clean', consoleErrors.length === 0, consoleErrors.join(' | ').slice(0, 200));
 shot('01-home.png');
 
-/* —— 2. six doors, each opening its own room —— */
+/* —— 2. the home's four doors, its three encounters and its thesis —— */
 
 const DOORS = [
-  ['WHO', /bounded learner|ape_toni/i, '/who'],
-  ['ESSAYS', /the container|the cut/i, '/essays'],
-  ['WORK', /specter|authored|fiction|greenfield/i, '/work'],
-  ['PLAY', /tsubuyaki|lanterns|fold/i, '/play'],
-  ['NOW', /updated/i, '/now'],
-  ['HI', /hi@toni\.ltd/i, '/hi'],
+  ['work', /specter|authored|fiction|greenfield/i, '/work'],
+  ['encounters', /beyond sight.*four points of light.*shadow of a structure/is, '/encounters'],
+  ['writing', /the container|the cut/i, '/essays'],
+  ['about', /bounded learner|ape_toni/i, '/who'],
 ];
 
-const doorRefs = Object.entries(snap().refs).filter(
-  ([, m]) =>
-    (m.role === 'button' || m.role === 'link') &&
-    /\b(WHO|ESSAYS|WORK|PLAY|NOW|HI)$/.test(m.name ?? ''),
-);
-assert('six doors present', doorRefs.length === 6, `${doorRefs.length} doors`);
-
 for (const [label, marker, path] of DOORS) {
-  clickNamed(new RegExp(`\\b${label}$`));
-  assert(`door ${label.toLowerCase()} opens its room`, marker.test(pageText()));
+  goto('/');
+  clickNamed(new RegExp(`^${label}$`));
+  assert(`home ${label} opens its page`, marker.test(pageText()));
+  assert(`home ${label} has its route`, new URL(ab('get url')).pathname === path, ab('get url'));
   assert(
-    `door ${label.toLowerCase()} has a route`,
-    new URL(ab('get url')).pathname === path,
-    ab('get url'),
+    `${label} page marks its door`,
+    evaljs("document.querySelector('.site-nav [data-active]')?.textContent || ''") === label,
   );
 }
 shot('02-doors.png');
+
+goto('/');
+const encounterHrefs = evaljs(
+  "[...document.querySelectorAll('.cosmic-label')].map(a => a.getAttribute('href')).join(' ')",
+);
+assert(
+  'home links each encounter to its page',
+  encounterHrefs ===
+    '/encounters/beyond-sight/ /encounters/four-points-of-light/ /encounters/the-shadow-of-a-structure/',
+  encounterHrefs,
+);
+assert(
+  'home carries the full thesis below the fold',
+  /what it understands changes what it can discover next/i.test(pageText()),
+);
+clickNamed(/^a bounded learner cannot carry/i);
+assert('the opening line leads to /thesis', new URL(ab('get url')).pathname === '/thesis', ab('get url'));
+const thesisText = pageText();
+assert('thesis page holds the current thesis', /contact with reality transforms/i.test(thesisText));
+assert('thesis page keeps the August thesis', /previous thesis · august 2026/i.test(thesisText));
+
+for (const [path, marker] of [
+  ['/now', /updated/i],
+  ['/hi', /hi@toni\.ltd/i],
+]) {
+  goto('/who');
+  clickNamed(new RegExp(path === '/now' ? '^now$' : '^say hi$'));
+  assert(`about reaches ${path}`, new URL(ab('get url')).pathname === path && marker.test(pageText()));
+}
 
 goto('/play');
 assert('cold /play opens play', /lanterns|fold|tsubuyaki/i.test(pageText()));
@@ -147,30 +168,17 @@ assert(
   /false/i.test(evaljs("String(Boolean(document.querySelector('dialog')?.open))")),
 );
 
-/* —— 3. the compression dial walks full → line → word —— */
+/* —— 3. every interior page has a way home —— */
 
-goto('/');
-const dialState = () => evaljs("document.querySelector('.nx-dial__state')?.textContent?.trim() || ''");
-assert('dial starts full', dialState() === 'full', dialState());
-assert(
-  'expand disabled at full',
-  /true/i.test(evaljs("String(document.querySelector('.nx-dial button:last-of-type')?.disabled)")),
-);
-clickNamed('Compress the argument');
-assert('compress → line', dialState() === 'line', dialState());
-clickNamed('Compress the argument');
-assert('compress → word', dialState() === 'word', dialState());
-assert(
-  'compress disabled at word',
-  /true/i.test(evaljs("String(document.querySelector('.nx-dial button:first-of-type')?.disabled)")),
-);
-clickNamed('Expand the argument');
-assert('expand → line', dialState() === 'line', dialState());
-shot('03-dial.png');
+for (const path of ['/work', '/essays', '/encounters', '/play', '/who', '/now', '/hi', '/thesis']) {
+  goto(path);
+  clickNamed(/^toni\.ltd, home$/i);
+  assert(`${path} leads home`, new URL(ab('get url')).pathname === '/', ab('get url'));
+}
 
-/* —— 4. the theme toggle flips the ground and remembers it —— */
+/* —— 4. the interior's theme toggle flips the ground and remembers it —— */
 
-goto('/');
+goto('/work');
 const isDark = () => /true/i.test(evaljs("String(document.documentElement.classList.contains('nx-dark'))"));
 const before = isDark();
 clickNamed(/Switch to (light|dark)/);
@@ -191,7 +199,7 @@ clickNamed(/Switch to (light|dark)/);
    asserts the driver: the route swaps without a document load, and glimm's WebGL
    canvas appears while it does. Both were silently absent once. */
 
-goto('/');
+goto('/essays');
 evaljs(
   "window.__spa = 'alive'; window.__sawCanvas = 0;" +
     'new MutationObserver(() => { const n = document.querySelectorAll(\'canvas\').length;' +
@@ -203,7 +211,7 @@ assert('essay card opens reader', ab('get url').includes('/read/the-container'),
 assert('essay open is client-side', evaljs('String(window.__spa)') === 'alive');
 assert('sweep canvas plays on entry', Number(evaljs('String(window.__sawCanvas)')) > 0);
 
-/* the band runs the other way on the way out, and the home opens at the argument */
+/* the band runs the other way on the way out, and the home opens at the sky */
 evaljs("window.__spaBack = 'alive'; window.__sawBack = 0; window.scrollTo(0, 600);");
 evaljs(
   'new MutationObserver(() => { const n = document.querySelectorAll(\'canvas\').length;' +
@@ -231,7 +239,7 @@ assert('sweep canvas plays essay → essay', Number(evaljs('String(window.__sawO
 assert('next essay opens at top', evaljs('String(window.scrollY)') === '0', evaljs('String(window.scrollY)'));
 
 /* a modified click stays the browser's business */
-goto('/');
+goto('/essays');
 const modified = evaljs(
   "(() => { const a = document.querySelector('.nxp-featured');" +
     " const e = new MouseEvent('click', { bubbles: true, cancelable: true, metaKey: true, button: 0 });" +
@@ -260,9 +268,8 @@ assert('legacy /full redirects', !ab('get url').includes('/full'), ab('get url')
 goto('/no-such-page');
 assert('unknown route falls home', new URL(ab('get url')).pathname === '/', ab('get url'));
 
-/* work items are a home modal at /work/:id, not the reader */
-goto('/');
-clickNamed('\\bWORK$');
+/* work items are a modal over /work, at /work/:id, not the reader */
+goto('/work');
 clickNamed('Open specter');
 assert('work plate opens the item', ab('get url').includes('/work/specter'), ab('get url'));
 assert(
@@ -272,10 +279,7 @@ assert(
 assert('work dialog carries the spec', /approval is valid|evidence needs somewhere/i.test(pageText()));
 clickNamed(/^close$/i);
 assert('closing work returns to /work', new URL(ab('get url')).pathname === '/work', ab('get url'));
-assert(
-  'work door stays open after close',
-  /specter/i.test(pageText()),
-);
+assert('work page stays after close', /specter/i.test(pageText()));
 goto('/read/geometry');
 assert(
   'work /read/:id redirects to /work',
@@ -289,7 +293,7 @@ assert(
     /wing/i.test(pageText()),
 );
 
-/* play sketches are a home modal at /play/:id, not the reader */
+/* play sketches are a modal over /play, at /play/:id, not the reader */
 goto('/play');
 clickNamed(/SKETCH lanterns/i);
 assert('play row opens the item', ab('get url').includes('/play/lanterns'), ab('get url'));
@@ -303,10 +307,7 @@ assert(
 );
 clickNamed(/^close$/i);
 assert('closing play returns to /play', new URL(ab('get url')).pathname === '/play', ab('get url'));
-assert(
-  'play door stays open after close',
-  /lanterns|fold|tsubuyaki/i.test(pageText()),
-);
+assert('play page stays after close', /lanterns|fold|tsubuyaki/i.test(pageText()));
 goto('/play/fold');
 assert(
   'play url opens the item cold',
@@ -319,6 +320,8 @@ assert(
 ab('set viewport 390 844');
 for (const [label, path] of [
   ['home', '/'],
+  ['work', '/work'],
+  ['thesis', '/thesis'],
   ['reader', '/read/the-cut'],
 ]) {
   goto(path);
