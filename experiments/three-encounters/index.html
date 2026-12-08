@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000">
+<title>Encounters with reality · toni.ltd</title>
+<style>
+  @font-face { font-family: Aileron; src: url(fonts/Aileron-Light.woff2) format('woff2'); font-weight: 300; font-display: swap; }
+  @font-face { font-family: Aileron; src: url(fonts/Aileron-Regular.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: Junicode; src: url(fonts/JunicodeVF-Italic.woff2) format('woff2'); font-style: italic; font-weight: 300 700; font-display: swap; }
+  @font-face { font-family: Mono; src: url(fonts/JetBrainsMono-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+
+  :root { --ink: #ece8df; --dim: rgba(236, 232, 223, 0.5); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #000; color: var(--ink); }
+  body {
+    min-height: 100svh; display: grid; align-content: center;
+    padding: clamp(28px, 7vh, 80px) clamp(20px, 6vw, 96px);
+    font: 400 13px/1.5 Mono, ui-monospace, monospace; -webkit-font-smoothing: antialiased;
+  }
+  header { margin-bottom: clamp(36px, 8vh, 88px); color: var(--dim); letter-spacing: 0.06em; text-transform: uppercase; font-size: 11px; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(28px, 6vh, 64px); }
+  a { color: inherit; text-decoration: none; display: grid; grid-template-columns: 3.2em 1fr; align-items: baseline; }
+  .n { color: var(--dim); font-size: 11px; letter-spacing: 0.08em; }
+  .t { display: block; font-size: clamp(30px, 5.4vw, 64px); line-height: 1.05; transition: opacity 0.4s ease; }
+  .s { display: block; margin-top: 0.8em; color: var(--dim); max-width: 38em; }
+  a:hover .t, a:focus-visible .t { opacity: 0.72; }
+  a:focus-visible { outline: 1px solid var(--dim); outline-offset: 10px; }
+  .crab .t { font: 300 clamp(30px, 5.4vw, 64px)/1.05 Aileron, system-ui, sans-serif; letter-spacing: -0.01em; }
+  .galileo .t { font: italic 400 clamp(32px, 5.8vw, 70px)/1.05 Junicode, Georgia, serif; }
+  .photo51 .t { font: 400 clamp(26px, 4.6vw, 54px)/1.1 Mono, ui-monospace, monospace; letter-spacing: -0.03em; }
+  footer { margin-top: clamp(36px, 8vh, 88px); color: var(--dim); font-size: 11px; max-width: 44em; }
+</style>
+</head>
+<body>
+<header>Encounters with reality · three studies</header>
+<ol>
+  <li class="crab"><a href="crab/"><span class="n">I</span><span><span class="t">Beyond sight</span><span class="s">The Crab Nebula, from the guest star of 1054 across the spectrum. Real observations; colour assigned. 2 min 20 s · sound optional.</span></span></a></li>
+  <li class="galileo"><a href="galileo/"><span class="n">II</span><span><span class="t">Four points of light</span><span class="s">Galileo's telescope and the nights of January 1610, from the eyepiece to the orbits. Moon positions computed for each night. 2 min 42 s.</span></span></a></li>
+  <li class="photo51"><a href="photo51/"><span class="n">III</span><span><span class="t">The shadow of a structure</span><span class="s">Photograph 51, and how a coil of atoms scatters X-rays into a cross. The diffraction is calculated live. 2 min 22 s.</span></span></a></li>
+</ol>
+<footer>Space plays and pauses · ← → move between scenes · Esc returns here. Studies, not the production site.</footer>
+</body>
+</html>
