@@ -32,3 +32,6 @@ _to_delete/
 *.sln
 *.sw?
 tasks/
+
+# wrangler pages dev state
+.wrangler/

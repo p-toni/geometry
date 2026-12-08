@@ -16,6 +16,7 @@ import background from './art/background.webp';
 import diffractionStill from './art/diffraction-computed.webp';
 import moons from './art/moons.webp';
 import nebula from './art/nebula.webp';
+import nebulaGlow from './art/nebula-glow.webp';
 import nebulaSmall from './art/nebula-1000.webp';
 import star from './art/star.webp';
 import './cosmic.css';
@@ -157,7 +158,7 @@ export function CosmicHome() {
         <section id="sky" className="cosmic-sky" aria-label="toni.ltd">
           <div className="cosmic-background" style={{ backgroundImage: `url(${background})` }} aria-hidden="true" />
           <div className="cosmic-atmosphere" aria-hidden="true" />
-          <img className="cosmic-art cosmic-nebula-glow" src={nebulaSmall} alt="" aria-hidden="true" />
+          <img className="cosmic-art cosmic-nebula-glow" src={nebulaGlow} alt="" aria-hidden="true" />
           <img
             className="cosmic-art cosmic-nebula"
             src={nebula}
