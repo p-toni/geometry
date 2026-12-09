@@ -31,8 +31,10 @@ const CAPTIONS = [
   { at: -1, until: 12, kind: 'slate', text: 'Padua, January 1610 · the first hour of the night' },
   { at: 5, until: 11.5, kind: 'line', text: 'Among the stars, one light that does not twinkle.' },
   { at: 14, until: 24.5, kind: 'line', text: 'Two lenses, at either end of a tube.' },
-  { at: 28, until: 37.5, kind: 'line', text: 'Beside the planet, three small stars in a straight line.' },
-  { at: 39, until: 46.5, kind: 'line', text: 'All three are west of Jupiter.' },
+  { at: 30, until: 37.5, kind: 'line', text: 'Beside the planet, three small stars in a line.' },
+  { at: 35.5, until: 105.5, kind: 'slate', text: 'Reconstructed from Galileo’s record' },
+  { at: 39.5, until: 43, kind: 'line', text: 'All three west. Closer together.' },
+  { at: 43, until: 47, kind: 'line', text: 'If Jupiter alone had moved, the stars would still be as far apart.' },
   { at: 47.5, until: 51.5, kind: 'line', text: 'Clouds.' },
   { at: 53, until: 59.5, kind: 'line', text: 'Only two. Both to the east.' },
   { at: 61, until: 67.5, kind: 'line', text: 'Two again, at new distances.' },
@@ -40,7 +42,8 @@ const CAPTIONS = [
   { at: 76.5, until: 83.5, kind: 'line', text: 'Four.' },
   { at: 84.5, until: 86.8, kind: 'line', text: 'Clouds.' },
   { at: 88, until: 95.5, kind: 'line', text: 'All four to the west, in a line.' },
-  { at: 97, until: 105.5, kind: 'line', text: 'Follow one light across the nights.' },
+  { at: 97, until: 101.5, kind: 'line', text: 'Follow one light across the nights.' },
+  { at: 105.5, until: 145.5, kind: 'slate', text: 'Computed paths' },
   { at: 107, until: 117.5, kind: 'line', text: 'Look from above.' },
   { at: 119, until: 131.5, kind: 'line', text: 'Four moons, each on its own circle around Jupiter.' },
   { at: 133, until: 145.5, kind: 'quote', text: '“…three stars in the heavens moving about Jupiter, as Venus and Mercury round the sun.”<small>Galileo, Sidereus Nuncius, 1610 · his conclusion of 11 January</small>' },
@@ -506,9 +509,10 @@ const track = Array.from({ length: SAMPLES }, (_, i) => {
   return { tau, pos: moons(JD0 + tau) };
 });
 const curveMat = ribbonMat('#2e1e12', 1.3);
+const leadMat = ribbonMat('#2e1e12', 1.3);
 const axisMat = ribbonMat('#2e1e12', 1.2);
-const curves = [0, 1, 2, 3].map(() => {
-  const r = makeRibbon(SAMPLES, curveMat);
+const curves = [curveMat, curveMat, curveMat, leadMat].map((material) => {
+  const r = makeRibbon(SAMPLES, material);
   record.add(r.mesh);
   return r;
 });
@@ -631,14 +635,13 @@ function eyepieceState(t) {
 
 function updateEyepiece(t) {
   const dpr = view.dpr;
-  const open = 1;
-  const toDesk = smooth(28.5, 31.5, t);
+  const toDesk = smooth(31, 34, t);
   const c = new THREE.Vector2(
     THREE.MathUtils.lerp(view.W / 2, view.eye.x, toDesk),
     THREE.MathUtils.lerp(view.H / 2, view.eye.y, toDesk),
   );
   const rFull = Math.min(view.W, view.H) * 0.42;
-  const r = THREE.MathUtils.lerp(rFull * open, view.eye.r, toDesk);
+  const r = THREE.MathUtils.lerp(rFull, view.eye.r, toDesk);
   eyeU.uC.value.set(c.x * dpr, (view.H - c.y) * dpr);
   eyeU.uR.value = r * dpr;
   const jr = (r / FIELD_RJ) * dpr;
@@ -657,24 +660,32 @@ function updateRecord(t) {
   const lift = smooth(107, 113.5, t);
   const flatten = smooth(119.5, 127, t);
   const tScale = 1 - flatten;
-  const drawn = smooth(97.5, 105, t) * (8 / SPAN_DAYS) + smooth(110, 117, t) * (1 - 8 / SPAN_DAYS);
+  const observed = 8 / SPAN_DAYS;
+  const extension = smooth(110, 117, t) * (1 - observed);
+  const lead = smooth(97.5, 101.5, t) * observed;
+  const others = smooth(102, 106.5, t) * observed;
   const glow = smooth(106, 110.5, t);
   const sz = SX * lift;
   for (let k = 0; k < 4; k++) {
     curves[k].set(track.map(({ tau, pos }) => [pos[k].x * SX, yOf(tau) * tScale, pos[k].z * sz]));
   }
   axis.set(track.map(({ tau }) => [0, yOf(tau) * tScale, 0]));
-  curveMat.uniforms.uProgress.value = drawn;
-  axisMat.uniforms.uProgress.value = drawn;
+  leadMat.uniforms.uProgress.value = lead + extension;
+  curveMat.uniforms.uProgress.value = others + extension;
+  axisMat.uniforms.uProgress.value = lead + extension;
   const ink = new THREE.Color('#2e1e12');
   const light = new THREE.Color('#f2d9a8');
-  curveMat.uniforms.uColor.value.copy(ink).lerp(light, glow);
-  axisMat.uniforms.uColor.value.copy(ink).lerp(light, glow);
-  curveMat.uniforms.uOpacity.value = smooth(96.5, 98, t) * (0.9 - 0.45 * smooth(128, 134, t));
-  axisMat.uniforms.uOpacity.value = smooth(96.5, 98, t) * 0.45 * (1 - smooth(116, 120, t));
+  for (const mat of [leadMat, curveMat, axisMat]) {
+    mat.uniforms.uColor.value.copy(ink).lerp(light, glow);
+  }
+  const opacity = 0.9 - 0.45 * smooth(128, 134, t);
+  leadMat.uniforms.uOpacity.value = smooth(97.5, 98.5, t) * opacity;
+  curveMat.uniforms.uOpacity.value = smooth(102, 103.5, t) * opacity;
+  axisMat.uniforms.uOpacity.value = smooth(97.5, 98.5, t) * 0.45 * (1 - smooth(116, 120, t));
+  leadMat.uniforms.uWidth.value = THREE.MathUtils.lerp(2.4, 2.2, smooth(102, 106.5, t));
   curveMat.uniforms.uWidth.value = THREE.MathUtils.lerp(1.8, 2.2, glow);
 
-  paper.material.opacity = smooth(27.5, 30, t) * (1 - smooth(106, 110, t));
+  paper.material.opacity = smooth(34, 36, t) * (1 - smooth(106, 110, t));
   drawPaper(t);
 
   const tauNow = 8 + Math.max(0, t - 121) * 0.9;
@@ -750,7 +761,7 @@ createScore({
   labels: LABELS,
   render(t) {
     skyU.uTime.value = t;
-    const room = smooth(26, 30, t) * (1 - smooth(104, 110, t));
+    const room = smooth(32.5, 36, t) * (1 - smooth(104, 110, t));
     skyU.uRoom.value = room;
     const span = THREE.MathUtils.lerp(34, 26, smooth(0, 12, t));
     starU.uDegPerPx.value = span / Math.sqrt(view.W * view.H * view.dpr * view.dpr);

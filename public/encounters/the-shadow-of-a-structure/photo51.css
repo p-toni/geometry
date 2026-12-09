@@ -12,21 +12,17 @@
   text-shadow: 0 0 16px rgba(11, 11, 11, 0.95), 0 0 3px rgba(11, 11, 11, 0.9);
 }
 .cap-title {
-  left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; width: 90vw;
-  font: 300 clamp(30px, 5vw, 64px)/1.08 Aileron, system-ui, sans-serif; letter-spacing: -0.02em;
+  left: 50%; bottom: clamp(76px, 13vh, 124px); transform: translateX(-50%); text-align: center; width: 90vw;
+  font: 300 clamp(24px, 4vw, 48px)/1.08 Aileron, system-ui, sans-serif; letter-spacing: -0.02em;
   text-shadow: 0 0 40px #0b0b0b, 0 0 12px #0b0b0b;
 }
-.cap-title small {
-  display: block; margin: 1.6em auto 0; max-width: 34em;
-  font: 400 clamp(13px, 1.2vw, 15px)/1.6 Mono, ui-monospace, monospace; letter-spacing: -0.01em; opacity: 0.85;
-}
-
-#tags { position: fixed; inset: 0; pointer-events: none; }
-#tags span {
-  position: absolute; transform: translate(-50%, 0); white-space: nowrap; opacity: 0;
-  font: 400 10px/1.4 Mono, ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim);
+#fourth-guide {
+  position: fixed; width: 20px; height: 12px; pointer-events: none; opacity: 0;
+  transform: translate(-50%, -50%);
+  border-inline: 1px solid #d4b690;
+  filter: drop-shadow(0 0 3px #0b0b0b);
 }
 
 @media (max-width: 640px) {
-  .cap-line { bottom: 120px; }
+  .cap-line, .cap-title { bottom: 112px; }
 }

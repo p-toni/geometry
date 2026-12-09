@@ -18,39 +18,37 @@ const BANDS = [
 ];
 const EYE = { lo: Math.log10(380e-9), hi: Math.log10(750e-9) };
 
-// Develop-in / develop-out windows for each band, seconds.
+// The three wide exposures share a single camera pose.
 const WINDOWS = {
-  optical: [33.5, 41, 50, 54], infrared: [50, 54, 61, 66],
-  xray: [62, 67, 75, 81], chandra: [75, 81, 89, 94],
+  optical: [22, 29, 38, 41], infrared: [38, 41, 49, 52],
+  xray: [49, 52, 62, 66], chandra: [62, 66, 73, 79],
 };
-const COMPOSITE_IN = [89, 96];
+const COMPOSITE_IN = [73, 79];
 
-const END = 114;
-const CUES = [0, 12, 23, 35, 43, 56, 69, 83, 97, 109];
+const END = 94;
+const CUES = [0, 8, 15, 23, 29, 41, 52, 66, 79, 87];
 const LABELS = ['Taurus', '1054', 'Gone', 'Telescope', 'Visible', 'Infrared', 'X-ray', 'Core', 'Together', 'End'];
 
 const CAPTIONS = [
-  { at: -1, until: 10.6, kind: 'slate', text: 'Taurus · imagined sky' },
-  { at: 10.6, until: 13.6, kind: 'slate', text: '4 July 1054 · before dawn' },
-  { at: 14.2, until: 20.6, kind: 'slate', text: 'July 1054 · in daylight' },
-  { at: 13, until: 19.8, kind: 'line', text: 'A new star. For twenty-three days it could be seen in daylight.' },
-  { at: 20.6, until: 30.5, kind: 'slate', text: '1054 – 1056' },
-  { at: 22, until: 30, kind: 'line', text: 'It stayed in the night sky for six hundred and fifty-three days.<br>Then the eye lost it.' },
-  { at: 32.5, until: 41, kind: 'line', text: 'Nine centuries later, through a telescope: what it left behind.' },
-  { at: 38, until: 50.5, kind: 'slate', text: 'Hubble Space Telescope · visible light' },
-  { at: 52, until: 62.5, kind: 'slate', text: 'Spitzer Space Telescope · infrared' },
-  { at: 64, until: 91, kind: 'slate', text: 'Chandra X-ray Observatory · X-rays' },
-  { at: 41, until: 104, kind: 'note', text: 'Assigned colour' },
-  // Credits, as the 2017 release and the 2008 Chandra image give them; visible while each image is.
-  { at: 38, until: 50.5, kind: 'credit', text: 'NASA/STScI · A. Loll et al.' },
-  { at: 52, until: 62.5, kind: 'credit', text: 'NASA/JPL-Caltech · T. Temim et al.' },
-  { at: 64, until: 91, kind: 'credit', text: 'NASA/CXC/SAO · F. Seward et al.' },
-  { at: 113, until: 9999, kind: 'credit', text: 'G. Dubner et al.; NRAO/AUI/NSF; A. Loll et al.; T. Temim et al.; F. Seward et al.; Chandra/CXC; Spitzer/JPL-Caltech; XMM-Newton/ESA; Hubble/STScI.<br>Registered, recoloured and blended for this page. Radio: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener" target="_blank">CC BY 4.0</a>.' },
-  { at: 81, until: 90, kind: 'line', text: 'At its centre the collapsed core of the star seen in 1054<br>still turns, thirty times a second.' },
-  { at: 95, until: 108, kind: 'slate', text: 'Three bands · one field' },
-  { at: 98, until: 107.5, kind: 'line', text: 'The outer filaments and the bright core occupy the same sky.' },
-  { at: 92, until: 9999, kind: 'credit', text: 'NASA/STScI · A. Loll et al. / JPL-Caltech · T. Temim et al. / NASA/CXC/SAO · F. Seward et al.<br>Registered bands blended and recoloured for this study.' },
-  { at: 108, until: 9999, kind: 'title', text: 'Beyond sight', fade: 2 },
+  { at: -1, until: 6.6, kind: 'slate', text: 'Taurus · imagined sky' },
+  { at: 6.6, until: 9.6, kind: 'slate', text: '4 July 1054 · before dawn' },
+  { at: 9.6, until: 15, kind: 'slate', text: 'July 1054 · in daylight' },
+  { at: 8.5, until: 14.5, kind: 'line', text: 'A new star. For twenty-three days it could be seen in daylight.' },
+  { at: 15, until: 22, kind: 'slate', text: '1054–1056' },
+  { at: 15.5, until: 22, kind: 'line', text: 'For 653 days it stayed in the night sky. Then the eye lost it.' },
+  { at: 25, until: 30, kind: 'line', text: 'Nine centuries later, in the same patch of sky.' },
+  { at: 32, until: 38, kind: 'line', text: 'Watch the filaments around the rim.' },
+  { at: 28, until: 39.5, kind: 'slate', text: 'Hubble Space Telescope · visible light' },
+  { at: 39.5, until: 50.5, kind: 'slate', text: 'Spitzer Space Telescope · infrared' },
+  { at: 50.5, until: 76, kind: 'slate', text: 'Chandra X-ray Observatory · X-rays' },
+  { at: 28, until: 86.5, kind: 'note', text: 'Assigned colour' },
+  { at: 28, until: 39.5, kind: 'credit', text: 'NASA/STScI · A. Loll et al.' },
+  { at: 39.5, until: 50.5, kind: 'credit', text: 'NASA/JPL-Caltech · T. Temim et al.' },
+  { at: 50.5, until: 76, kind: 'credit', text: 'NASA/CXC/SAO · F. Seward et al.' },
+  { at: 66, until: 73, kind: 'line', text: 'At the centre, the collapsed core still turns thirty times a second.' },
+  { at: 76, until: 9999, kind: 'slate', text: 'Three bands · one field' },
+  { at: 76, until: 9999, kind: 'credit', text: 'NASA/STScI · A. Loll et al. / NASA/JPL-Caltech · T. Temim et al. / NASA/CXC/SAO · F. Seward et al.<br>Registered, recoloured and blended for this study.' },
+  { at: 87, until: 9999, kind: 'title', text: 'Beyond sight', fade: 2 },
 ];
 
 // ---------- renderer ----------
@@ -95,10 +93,7 @@ const bandSampling = BANDS.map((b, i) => {
   return `
     if (w${i} > 0.002) {
       float I = pow(texture(t${i}, ${uv}).r, g${i}.x) * g${i}.y * ${inside};
-      float Ib = textureLod(t${i}, ${uv}, 4.5).r * ${inside};
-      float thr = 1.05 - 1.25 * w${i};
-      float dev = smoothstep(thr - 0.12, thr + 0.05, Ib + 0.04) * smoothstep(0.0, 0.3, w${i});
-      tele += k${i}.rgb * I * dev;
+      tele += k${i}.rgb * I * w${i};
       glow += k${i}.rgb * textureLod(t${i}, ${uv}, 5.5).r * ${inside} * w${i};
     }`;
 }).join('\n');
@@ -313,13 +308,14 @@ const rulerParts = (() => {
 })();
 
 function drawRuler(t, weights) {
-  const opacity = smooth(44, 47, t) * (1 - smooth(107, 109, t));
+  const opacity = smooth(34, 37, t) * (1 - smooth(84, 87, t));
   ruler.style.opacity = opacity.toFixed(3);
   if (opacity <= 0) return;
-  const W = ruler.getBoundingClientRect().width;
+  const W = ruler.clientWidth;
+  if (!W) return;
   // the domain grows as the instruments go further from the eye
   const reach = [
-    [44, -6.9, -5.6], [55, -6.9, -4.7], [69, -10.4, -4.7], [97, -10.4, -4.7],
+    [34, -6.9, -5.6], [41, -6.9, -4.7], [52, -10.4, -4.7],
   ];
   let lo = reach[0][1];
   let hi = reach[0][2];
@@ -344,7 +340,7 @@ function drawRuler(t, weights) {
   rulerParts.vis.setAttribute('x', vx.toFixed(1));
   rulerParts.vis.setAttribute('width', vw.toFixed(1));
   rulerParts.eyeLabel.setAttribute('x', (vx + vw / 2).toFixed(1));
-  const all = smooth(92, 96, t);
+  const all = smooth(...COMPOSITE_IN, t);
   let cLo = 0;
   let cHi = 0;
   let sum = 0;
@@ -401,26 +397,25 @@ const counter = document.getElementById('counter');
 const lerp = THREE.MathUtils.lerp;
 const WIDE = new THREE.Vector2(11.5, 0.3);
 
-function cameraAt(t) {
+function cameraAt(t, aspect) {
   // span = degrees across the geometric mean of the viewport's sides
-  let span = lerp(31, 29, smooth(0, 10, t));
+  let span = lerp(31, 29, smooth(0, 6, t));
   const c = WIDE.clone();
-  const settle = smooth(10, 16, t);
+  const settle = smooth(6, 11, t);
   span = lerp(span, 18, settle);
   c.lerp(new THREE.Vector2(3.5, -0.8), settle);
-  const dive = smooth(31, 39.5, t);
-  span = Math.exp(lerp(Math.log(span), Math.log(0.125), dive));
+  const dive = smooth(22, 29, t);
+  const field = 0.125 * Math.max(1, 0.81 / Math.sqrt(aspect));
+  span = Math.exp(lerp(Math.log(span), Math.log(field), dive));
   c.multiplyScalar(1 - dive);
-  span *= 1 - 0.1 * smooth(40, 98, t);
-  const core = smooth(76, 85, t) * (1 - smooth(89, 96, t));
+  const core = smooth(61, 66, t) * (1 - smooth(...COMPOSITE_IN, t));
   span = Math.exp(lerp(Math.log(span), Math.log(0.034), core));
-  span = lerp(span, 0.135, smooth(90, 97, t) * 0.6);
   return { c, span };
 }
 
 function guestAt(t) {
-  const rise = smooth(11, 12.6, t);
-  const fade = smooth(20, 28.5, t);
+  const rise = smooth(7, 8.6, t);
+  const fade = smooth(14.5, 20.5, t);
   return rise * Math.pow(1 - fade, 1.6);
 }
 
@@ -452,36 +447,36 @@ const score = createScore({
     else audio.ctx.suspend();
   },
   render(t) {
-    const { c, span } = cameraAt(t);
     const res = uniforms.uRes.value;
+    const { c, span } = cameraAt(t, res.x / res.y);
     uniforms.uCenter.value.copy(c);
     uniforms.uDegPerPx.value = span / Math.sqrt(res.x * res.y);
     uniforms.uTime.value = t;
 
-    const day = smooth(13, 16, t) * (1 - smooth(18.5, 21, t));
+    const day = smooth(8.5, 11, t) * (1 - smooth(13.5, 16, t));
     uniforms.uDay.value = day;
     document.body.style.setProperty('--ink', day > 0.45 ? '#0d1420' : '#eeebe4');
     document.body.classList.toggle('daylight', day > 0.45);
-    uniforms.uSky.value.set(0.01, 0.006, 0.0).multiplyScalar(smooth(10.5, 13, t) * (1 - day));
-    starUniforms.uVis.value = (0.7 + 0.3 * smooth(1, 6, t)) * (1 - day * 0.985) * (1 - smooth(36, 40, t));
+    uniforms.uSky.value.set(0.01, 0.006, 0.0).multiplyScalar(smooth(6.5, 9, t) * (1 - day));
+    starUniforms.uVis.value = (0.7 + 0.3 * smooth(1, 6, t)) * (1 - day * 0.985) * (1 - smooth(24, 29, t));
     starUniforms.uGuest.value = guestAt(t);
 
     const diag = Math.hypot(res.x, res.y) * 0.5;
-    uniforms.uAperture.value = smooth(34.5, 40.5, t) ** 1.6 * diag * 1.02;
+    uniforms.uAperture.value = smooth(23, 29, t) ** 1.6 * diag * 1.02;
 
-    const composite = smooth(...COMPOSITE_IN, t) * (1 - 0.45 * smooth(107, 112, t));
+    const composite = smooth(...COMPOSITE_IN, t);
     const weights = BANDS.map((b, i) => {
-      const w = Math.max(weightOf(b.key, t), b.key === 'chandra' ? 0 : composite * 0.74);
+      const w = Math.max(weightOf(b.key, t), b.key === 'chandra' ? 0 : composite * 0.59);
       uniforms[`w${i}`].value = w;
       return w;
     });
     drawRuler(t, weights);
 
-    const counting = windowed(t, 20.6, 30.4, 0.8);
+    const counting = windowed(t, 15, 22, 0.8);
     counter.style.opacity = counting.toFixed(3);
-    if (counting > 0) counter.textContent = `day ${String(Math.round(lerp(23, 653, smooth(21, 28.5, t)))).padStart(3, '0')}`;
+    if (counting > 0) counter.textContent = `day ${String(Math.round(lerp(23, 653, smooth(15.5, 20.5, t)))).padStart(3, '0')}`;
 
-    if (audio) audio.gain.gain.setTargetAtTime(windowed(t, 78, 105, 2.5) * 0.45, audio.ctx.currentTime, 0.1);
+    if (audio) audio.gain.gain.setTargetAtTime(windowed(t, 64, 86, 2.5) * 0.45, audio.ctx.currentTime, 0.1);
     renderer.render(scene, camera);
   },
 });

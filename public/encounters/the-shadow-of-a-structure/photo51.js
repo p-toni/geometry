@@ -15,26 +15,24 @@ const RT = 512;
 
 const PRINT_RECORD = 'https://digital.sciencehistory.org/works/mjir8wn';
 
-const END = 142;
-const CUES = [0, 15, 23, 29, 39, 51, 65, 72, 80, 90, 101, 114, 127];
-const LABELS = ['The cross', 'Scattered light', 'A model', 'One atom', 'A column', 'A coil', 'Two strands', 'Three-eighths', 'Bases', 'Film', 'Model and pattern', 'What it fixed', 'End'];
+const END = 122;
+const CUES = [0, 15, 25, 35, 49, 57, 72, 83, 93, 106, 117];
+const LABELS = ['The cross', 'One atom', 'A column', 'A coil', 'Two strands', 'Half a turn', 'Three-eighths', 'Bases', 'On film', 'The record', 'End'];
 
 const CAPTIONS = [
-  { at: -1, until: 22.5, kind: 'slate', text: 'Calculated X-ray diffraction' },
-  { at: 5, until: 14, kind: 'line', text: 'Start with the dark gaps between the arms.' },
-  { at: 15.5, until: 22.5, kind: 'line', text: 'The cross is a record of where X-rays scattered.' },
-  { at: 24, until: 28.5, kind: 'line', text: 'Begin with one scatterer.' },
-  { at: 29, until: 114, kind: 'slate', text: 'Point scatterers · Cu Kα, 1.54&nbsp;Å' },
-  { at: 30, until: 38.5, kind: 'line', text: 'One atom scatters in every direction.' },
-  { at: 40, until: 50.5, kind: 'line', text: 'A column of them, evenly spaced: the light gathers into lines.' },
-  { at: 52, until: 64.5, kind: 'line', text: 'Twist the column into a coil, and the lines break into a cross.' },
-  { at: 66, until: 71.5, kind: 'line', text: 'A second strand, half a turn along: every other line cancels.' },
-  { at: 72.5, until: 79.5, kind: 'line', text: 'Move it to three-eighths of a turn. The lines return, but the fourth stays dark.' },
-  { at: 81, until: 89.5, kind: 'line', text: 'Bases stacked inside, ten to a turn: dark bars at the top and bottom.' },
-  { at: 91, until: 100.5, kind: 'line', text: 'Add water, disorder and silver grain.' },
-  { at: 102, until: 113.5, kind: 'line', text: 'The cross returns. The fourth line stays dark.' },
-  { at: 115, until: 126.5, kind: 'line', text: 'In 1952, Rosalind Franklin and Raymond Gosling recorded diffraction from a DNA fibre. Its pattern helped constrain the structure.' },
-  { at: 128, until: 9999, kind: 'title', text: 'The shadow of a structure<small>A structure leaves a pattern in the light it scatters.</small>', fade: 2 },
+  { at: -1, until: 11, kind: 'slate', text: 'Calculated diffraction · simulated film' },
+  { at: 3, until: 9.5, kind: 'line', text: 'Look between the arms of the cross.' },
+  { at: 11, until: 86, kind: 'slate', text: 'Point scatterers · Cu Kα, 1.54&nbsp;Å' },
+  { at: 13, until: 18, kind: 'line', text: 'One atom scatters in every direction.' },
+  { at: 22, until: 27, kind: 'line', text: 'A column of them. The light gathers into lines.' },
+  { at: 32, until: 39, kind: 'line', text: 'Twist the column into a coil. The lines break into a cross.' },
+  { at: 54, until: 62, kind: 'line', text: 'Two strands, half a turn apart. Watch the fourth mark.' },
+  { at: 65, until: 70, kind: 'line', text: 'Turn the second strand back by an eighth.' },
+  { at: 71, until: 76, kind: 'line', text: 'Three-eighths of a turn apart. The fourth mark nearly disappears.' },
+  { at: 80, until: 86, kind: 'line', text: 'Inside the coil, a stack of bases. The bars at the ends come into view.' },
+  { at: 86, until: 9999, kind: 'slate', text: 'Calculated diffraction · simulated film' },
+  { at: 100, until: 112, kind: 'line', text: 'Franklin and Gosling’s 1952 exposure also lacked the fourth mark.' },
+  { at: 114, until: 9999, kind: 'title', text: 'The shadow of a structure', fade: 2 },
 ];
 
 // ---------- renderer ----------
@@ -319,7 +317,7 @@ layout();
 function panels(split) {
   const { W, H } = view;
   const land = W / H > 1.05;
-  const full = { x: W / 2, y: H * 0.46, s: Math.min(W, H * 0.82) * 0.46 };
+  const full = { x: W / 2, y: H * 0.425, s: Math.min(W * 0.45, H * 0.30) };
   let film;
   let mol;
   if (land) {
@@ -327,32 +325,39 @@ function panels(split) {
     film = { x: W * 0.7, y: H * 0.45, s };
     mol = { x: W * 0.28, y: H * 0.45, h: H * 0.72 };
   } else {
-    // two stacked panels, each with a tag beneath, clear of the slate and the caption
-    const s = Math.min(W * 0.33, H * 0.15);
-    film = { x: W * 0.5, y: H * 0.53, s };
-    mol = { x: W * 0.5, y: H * 0.22, h: H * 0.32 };
+    const s = Math.min(W * 0.47, H * 0.21);
+    film = { x: W * 0.5, y: H * 0.56, s };
+    mol = { x: W * 0.5, y: H * 0.22, h: H * 0.29 };
   }
   const lerp = THREE.MathUtils.lerp;
   return {
     film: { x: lerp(full.x, film.x, split), y: lerp(full.y, film.y, split), s: lerp(full.s, film.s, split) },
     mol,
-    land,
   };
 }
 
-const tags = { model: document.getElementById('tag-model'), film: document.getElementById('tag-film') };
+const fourthGuide = document.getElementById('fourth-guide');
+
+function placeFourthGuide(panel, opacity) {
+  // The fourth layer is at qz = 4 * 2π / pitch. Intersect it with the
+  // flat film at the bright part of the upper-right arm of the half-turn pattern.
+  const x = 0.135;
+  const qzOverK = 4 * LAMBDA / PITCH;
+  const y = qzOverK * Math.sqrt((1 + x * x) / (1 - qzOverK ** 2));
+  fourthGuide.style.left = `${panel.x + panel.s * x / FILM}px`;
+  fourthGuide.style.top = `${panel.y - panel.s * y / FILM}px`;
+  fourthGuide.style.opacity = opacity.toFixed(3);
+}
 
 // ---------- the score ----------
-const OPENING_END = 25.5; // without the print: the calculated film fades out by here, the model fades in after
-function story(real) {
-  // Without the print, the opening shows what the finished model calculates, on film.
-  const t = real < OPENING_END ? 100 : real;
-  S.n = THREE.MathUtils.lerp(1, N, smooth(40, 47, t));
-  S.rP = 9 * smooth(52, 60, t);
+const OPENING_END = 12;
+function story(t) {
+  S.n = THREE.MathUtils.lerp(1, N, smooth(18, 24, t));
+  S.rP = 9 * smooth(27, 36, t);
   S.wA = 1;
-  S.wB = smooth(65.5, 68, t);
-  S.offset = THREE.MathUtils.lerp(0.5, 0.375, smooth(72, 76.5, t));
-  S.wBase = smooth(80.5, 85, t);
+  S.wB = smooth(46, 53, t);
+  S.offset = THREE.MathUtils.lerp(0.5, 0.375, smooth(63, 69, t));
+  S.wBase = smooth(76, 80, t);
 }
 
 const score = createScore({
@@ -361,18 +366,20 @@ const score = createScore({
   captions: CAPTIONS,
   labels: LABELS,
   render(t) {
-    story(t);
+    const opening = t < OPENING_END;
+    story(opening ? END : t);
     updatePhysics();
-    updateMolecule(t);
+    if (!opening) updateMolecule(t);
     filmU.uTime.value = t;
 
-    // the photograph first, alone; then the calculation takes the panel
-    const split = smooth(23, 28.5, t);
+    // Open and close on the same simulated exposure. The comparison in between
+    // holds the camera and the intensity mapping steady as the second strand turns.
+    const split = smooth(OPENING_END, 16, t) * (1 - smooth(92, 100, t));
     const P = panels(split);
     const dpr = view.dpr;
     filmU.uRect.value.set(P.film.x * dpr, (view.H - P.film.y) * dpr, P.film.s * dpr, 0);
-    filmU.uAlpha.value = t < OPENING_END ? 1 - smooth(23, OPENING_END, t) : smooth(OPENING_END, 28, t);
-    const film = t < OPENING_END ? 1 : smooth(91, 97, t);
+    filmU.uAlpha.value = opening ? 1 - smooth(9, OPENING_END, t) : smooth(OPENING_END, 15, t);
+    const film = opening ? 1 : smooth(86, 92, t);
     filmU.uPhoto.value = film;
     filmU.uDisorder.value = 0.09 * film;
     filmU.uWater.value = film;
@@ -381,9 +388,7 @@ const score = createScore({
     renderer.clear();
 
     // the molecule, framed in its panel
-    const dim = 1 - 0.7 * smooth(127.5, 131, t);
-    filmU.uAlpha.value *= dim;
-    const molOn = smooth(27, 31, t) * dim;
+    const molOn = smooth(12, 16, t) * (1 - smooth(92, 98, t));
     groups.forEach((g) => { g.mesh.material.opacity *= molOn; });
     backbone.forEach((l) => { l.material.opacity *= molOn; });
     const height = (N * PITCH) / PER_TURN * SCALE * 1.18;
@@ -394,14 +399,7 @@ const score = createScore({
     if (molOn > 0.001) renderer.render(molScene, molCam);
     renderer.render(flat, flatCam);
 
-    if (t < OPENING_END) {
-      tags.film.textContent = 'Model intensity';
-      tags.film.style.left = `${P.film.x}px`;
-      tags.film.style.top = `${Math.max(8, P.film.y - P.film.s - 22)}px`;
-      tags.film.style.opacity = filmU.uAlpha.value.toFixed(3);
-    } else {
-      tags.model.style.opacity = tags.film.style.opacity = '0';
-    }
+    placeFourthGuide(P.film, smooth(54, 55, t) * (1 - smooth(74, 76, t)));
   },
 });
 

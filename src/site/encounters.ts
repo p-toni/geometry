@@ -19,7 +19,7 @@ export const ENCOUNTERS: readonly Encounter[] = [
     title: 'Beyond sight',
     summary:
       'The guest star of 1054 disappears. Three telescopes look where it was.',
-    length: '1 min 54 s · sound optional',
+    length: '1 min 34 s · sound optional',
   },
   {
     slug: 'four-points-of-light',
@@ -35,7 +35,7 @@ export const ENCOUNTERS: readonly Encounter[] = [
     title: 'The shadow of a structure',
     summary:
       'A column twists into a coil. Watch where its scattered light goes.',
-    length: '2 min 22 s',
+    length: '2 min 2 s',
   },
 ];
 

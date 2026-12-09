@@ -14,7 +14,7 @@
   font: 400 11px/1.4 Aileron, sans-serif; letter-spacing: 0.08em; color: var(--dim);
 }
 .cap-title {
-  left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; width: 90vw;
+  right: clamp(18px, 3.2vw, 40px); top: clamp(24px, 4vw, 48px); text-align: right;
   font: 300 clamp(34px, 6vw, 76px)/1.05 Aileron, sans-serif; letter-spacing: -0.01em;
   text-shadow: 0 0 40px #000;
 }
@@ -30,8 +30,9 @@
 }
 
 @media (max-width: 640px) {
-  .cap-line { bottom: 184px; }
-  #ruler { bottom: 104px; }
+  .cap-line { bottom: 112px; }
+  .cap-title { top: auto; bottom: 120px; }
+  #ruler { display: none; }
   .cap-note { left: 18px; right: auto; top: 50px; text-align: left; }
 }
 body.daylight .cap-line { text-shadow: 0 0 18px rgba(190, 210, 240, 0.45); }
