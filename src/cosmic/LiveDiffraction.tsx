@@ -38,8 +38,12 @@ export function LiveDiffraction({ still }: { still: string }) {
     let painter: DiffractionPainter | null = null;
     let painted = { w: 0, h: 0 };
     let timer = 0;
+    let generation = 0;
+    let visible = false;
+    let lost = false;
 
     const paint = async () => {
+      if (!visible || document.hidden || lost) return;
       const size = backingSize(node);
       if (!size) return;
       const changed = Math.abs(size.w - painted.w) / Math.max(1, painted.w);
@@ -48,8 +52,10 @@ export function LiveDiffraction({ still }: { still: string }) {
       node.height = size.h;
       painted = size;
       try {
+        const id = ++generation;
         painter ??= createDiffraction(node);
         await painter.paint();
+        if (generation !== id) return;
         copyGlow(node, bloom);
         setLive(true);
       } catch {
@@ -60,7 +66,27 @@ export function LiveDiffraction({ still }: { still: string }) {
       }
     };
 
-    void paint();
+    const onLoss = (event: Event) => {
+      event.preventDefault();
+      lost = true;
+      generation += 1;
+      painter?.dispose();
+      painter = null;
+      setLive(false);
+    };
+    const onRestore = () => {
+      lost = false;
+      void paint();
+    };
+    const onVisibility = () => { if (!document.hidden) void paint(); };
+    const intersection = new IntersectionObserver(([entry]) => {
+      visible = Boolean(entry?.isIntersecting);
+      if (visible) void paint();
+    });
+    intersection.observe(node);
+    node.addEventListener('webglcontextlost', onLoss);
+    node.addEventListener('webglcontextrestored', onRestore);
+    document.addEventListener('visibilitychange', onVisibility);
     const resize = new ResizeObserver(() => {
       window.clearTimeout(timer);
       timer = window.setTimeout(() => void paint(), 250);
@@ -68,7 +94,12 @@ export function LiveDiffraction({ still }: { still: string }) {
     resize.observe(node);
     return () => {
       window.clearTimeout(timer);
+      generation += 1;
       resize.disconnect();
+      intersection.disconnect();
+      node.removeEventListener('webglcontextlost', onLoss);
+      node.removeEventListener('webglcontextrestored', onRestore);
+      document.removeEventListener('visibilitychange', onVisibility);
       painter?.dispose();
     };
   }, []);

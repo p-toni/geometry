@@ -12,9 +12,10 @@ function webglAvailable() {
   }
 }
 
-function unavailable(error) {
+function unavailable(error, retryAt) {
   if (error) console.warn('encounter: could not start, showing the still page instead.', error);
-  for (const node of document.querySelectorAll('canvas.stage, .hud, .captions')) node.remove();
+  if (document.querySelector('.unavailable')) return;
+  for (const node of document.querySelectorAll('canvas.stage, .hud, .captions')) node.hidden = true;
   const back = returnPath(new URLSearchParams(location.search));
   const page = document.createElement('main');
   page.className = 'unavailable';
@@ -25,12 +26,20 @@ function unavailable(error) {
   const note = document.createElement('p');
   note.className = 'unavailable-note';
   note.textContent =
-    'This encounter is drawn live with WebGL, which this browser has not made available. ' +
-    'Everything else on toni.ltd works without it.';
+    'Live rendering is unavailable in this tab.';
   const leave = document.createElement('a');
   leave.href = back;
   leave.textContent = leaveText(back);
   page.append(...[title, lede, note, leave].filter(Boolean));
+  if (retryAt !== undefined) {
+    const retry = document.createElement('a');
+    const url = new URL(location.href);
+    url.searchParams.set('t', String(retryAt));
+    url.searchParams.set('paused', '');
+    retry.href = url.href;
+    retry.textContent = 'Resume this scene ↗';
+    page.append(retry);
+  }
   document.body.classList.add('is-unavailable');
   document.body.append(page);
 }
@@ -40,5 +49,12 @@ export function start(load) {
     unavailable();
     return;
   }
-  load().catch(unavailable);
+  const canvas = document.querySelector('canvas.stage');
+  canvas?.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault();
+    window.encounter?.pause();
+    unavailable(null, window.encounter?.t ?? 0);
+    document.querySelector('.unavailable a')?.focus();
+  }, { once: true });
+  load().catch((error) => unavailable(error));
 }

@@ -1,5 +1,7 @@
+import { GlimmProvider } from 'glimm/react';
+import { GLIMM_ENTER } from '../home/glimmEnter';
 import { useEffect, useLayoutEffect, useMemo } from 'react';
-import { Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import '../design/essay-system.css';
 import { RETIRED_READ_IDS, readPath, workPath } from '../lib/legacyRoutes';
 import { generatedPool } from '../pool/generated';
@@ -26,7 +28,7 @@ function longDate(iso: string): string {
  * `/read/:id` is the canonical URL. Retired slugs and the old `/full` split
  * redirect here rather than bouncing to home.
  */
-export function EssayReader() {
+function EssayReaderContent() {
   const { id = '' } = useParams<{ id: string }>();
   const retired = RETIRED_READ_IDS[id];
   const node = generatedPool.nodes[id] ?? null;
@@ -96,6 +98,9 @@ export function EssayReader() {
         <article className="esys-specimen esys-specimen--standalone">
           <div className="esys-slug">
             <BackLink />
+            <Link className="esys-index-link" to={node.cluster === 'play' ? '/play' : '/essays'}>
+              {node.cluster === 'play' ? 'Play' : 'Writing'}
+            </Link>
             <div className="esys-hr" />
             <span>{longDate(node.date)}</span>
           </div>
@@ -161,3 +166,7 @@ export function EssayReader() {
 }
 
 export default EssayReader;
+
+export function EssayReader() {
+  return <GlimmProvider {...GLIMM_ENTER}><EssayReaderContent /></GlimmProvider>;
+}

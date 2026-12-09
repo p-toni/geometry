@@ -1,26 +1,25 @@
-import { GlimmProvider } from 'glimm/react';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { CosmicHome } from './cosmic/CosmicHome';
-import { EssayReader } from './essaySystem/EssayReader';
-import { EssaySystemPage } from './essaySystem/EssaySystemPage';
 import { LegacyReadRedirect } from './home/LegacyReadRedirect';
-import { GLIMM_ENTER } from './home/glimmEnter';
-import {
-  AboutPage,
-  EncountersPage,
-  HelloPage,
-  NowPage,
-  PlayPage,
-  ThesisPage,
-  WorkPage,
-  WritingPage,
-} from './site/pages';
+
+const rooms = () => import('./site/pages');
+const AboutPage = lazy(() => rooms().then(({ AboutPage }) => ({ default: AboutPage })));
+const EncountersPage = lazy(() => rooms().then(({ EncountersPage }) => ({ default: EncountersPage })));
+const HelloPage = lazy(() => rooms().then(({ HelloPage }) => ({ default: HelloPage })));
+const NowPage = lazy(() => rooms().then(({ NowPage }) => ({ default: NowPage })));
+const PlayPage = lazy(() => rooms().then(({ PlayPage }) => ({ default: PlayPage })));
+const ThesisPage = lazy(() => rooms().then(({ ThesisPage }) => ({ default: ThesisPage })));
+const WorkPage = lazy(() => rooms().then(({ WorkPage }) => ({ default: WorkPage })));
+const WritingPage = lazy(() => rooms().then(({ WritingPage }) => ({ default: WritingPage })));
+const EssayReader = lazy(() => import('./essaySystem/EssayReader').then(({ EssayReader }) => ({ default: EssayReader })));
+const EssaySystemPage = lazy(() => import('./essaySystem/EssaySystemPage').then(({ EssaySystemPage }) => ({ default: EssaySystemPage })));
 
 export default function App() {
   return (
     <BrowserRouter>
-      <GlimmProvider {...GLIMM_ENTER}>
+      <Suspense fallback={null}>
         {/* A throw in any route used to render a blank page. It now renders a sentence. */}
         <ErrorBoundary>
           <Routes>
@@ -42,7 +41,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </ErrorBoundary>
-      </GlimmProvider>
+      </Suspense>
     </BrowserRouter>
   );
 }

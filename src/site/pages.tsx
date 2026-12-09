@@ -37,7 +37,7 @@ export function WorkPage() {
   const close = useCallback(() => navigate('/work', { replace: true }), [navigate]);
   if (id && !item) return <Navigate to="/work" replace />;
   return (
-    <SiteFrame title="work">
+    <SiteFrame title={item?.title ?? "work"}>
       <PageTitle>work</PageTitle>
       <WorkPanel />
       {item ? <WorkModal key={item.id} item={item} onClose={close} /> : null}
@@ -61,7 +61,7 @@ export function PlayPage() {
   const close = useCallback(() => navigate('/play', { replace: true }), [navigate]);
   if (id && !item) return <Navigate to="/play" replace />;
   return (
-    <SiteFrame title="play">
+    <SiteFrame title={item?.title ?? "play"}>
       <PageTitle>play</PageTitle>
       <PlayPanel />
       {item ? <PlayModal key={item.id} item={item} onClose={close} /> : null}
@@ -71,11 +71,10 @@ export function PlayPage() {
 
 function AboutLinks() {
   return (
-    <p className="site-aside">
-      <Link to="/now">now</Link>
-      <span aria-hidden="true"> · </span>
-      <Link to="/hi">say hi</Link>
-    </p>
+    <nav aria-label="About" className="site-letters">
+      <Link to="/now">Now <span aria-hidden="true">→</span></Link>
+      <Link to="/hi">Contact <span aria-hidden="true">→</span></Link>
+    </nav>
   );
 }
 
@@ -94,6 +93,7 @@ export function NowPage() {
     <SiteFrame title="now">
       <PageTitle>now</PageTitle>
       <NowPanel />
+      <p className="site-aside"><Link to="/who">← About</Link></p>
     </SiteFrame>
   );
 }
@@ -103,6 +103,7 @@ export function HelloPage() {
     <SiteFrame title="hi">
       <PageTitle>hi</PageTitle>
       <HelloPanel />
+      <p className="site-aside"><Link to="/who">← About</Link></p>
     </SiteFrame>
   );
 }
@@ -125,7 +126,7 @@ export function EncountersPage() {
         ))}
       </ol>
       <p className="site-aside">
-        Smaller things, made to be played with: <Link to="/play">play</Link>
+        <Link to="/play">Play sketches →</Link>
       </p>
     </SiteFrame>
   );

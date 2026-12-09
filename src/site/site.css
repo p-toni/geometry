@@ -934,3 +934,69 @@ html.nx-dark .nxp-work-dialog::backdrop {
   .site-main { animation: none; }
   .site-nav__link, .nx-history__toggle { transition: none; }
 }
+
+/* Interiors read as an edition. The same measure carries the masthead and the plates. */
+.nx-root { max-width: 1110px; padding-inline: clamp(21px, 5vw, 65px); }
+.nx-brand { font-size: 29px; letter-spacing: -.04em; }
+.nx-root .nx-theme-toggle, .nx-root .nx-top__social a { min-width: 34px; min-height: 40px; }
+.nx-top__social { gap: 6px; }
+.site-nav { margin-top: 0; padding-block: 3px; }
+.site-nav__link { min-height: 40px; text-transform: none; font: 16px/1.2 var(--font-display); letter-spacing: .01em; }
+.site-main { padding-top: clamp(28px, 5.4vw, 74px); animation: none; }
+.site-title, .site-title--shown {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  text-transform: none;
+  font: 400 clamp(48px, 8vw, 96px)/.96 var(--font-display);
+  letter-spacing: -.05em;
+  color: var(--ink);
+  margin: 0 0 clamp(24px, 5vw, 54px);
+}
+.site-encounters { max-width: none; border-block: 1px solid var(--line); }
+.site-encounters a {
+  grid-template-columns: 2.3rem minmax(0, 1fr);
+  gap: 4px 18px;
+  padding: clamp(18px, 3vw, 38px) 0;
+}
+.site-encounters__n { padding-top: .4em; }
+.site-encounters__title { font-size: clamp(25px, 4.3vw, 49px); line-height: 1.04; }
+.site-encounters__summary { font-size: clamp(15px, 1.65vw, 19px); }
+.site-encounters .nx-kicker { margin-top: .5em; }
+.nxp--essays { max-width: none; grid-template-columns: minmax(240px, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); }
+.nxp-featured__plate { aspect-ratio: 16 / 11; border-radius: 0; }
+.nxp-featured__title { font-size: clamp(27px, 4vw, 44px); line-height: 1; }
+.nxp-list a { padding-block: 14px; }
+.nxp-list__title, .nxp-play__name { font-size: 21px; line-height: 1.15; }
+.nxp-list__dek, .nxp-play__dek, .nxp-featured__body p { font-size: 15px; line-height: 1.5; }
+.nxp-specs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(20px, 4vw, 54px); }
+.nxp-spec { padding-block: 26px; }
+.nxp-spec__plate { aspect-ratio: 4 / 1.3; height: auto; border-radius: 0; box-shadow: none; }
+.nxp-spec__go h3 { font-size: 27px; line-height: 1.1; }
+.nxp-spec__problem { font-size: 15px; }
+.nxp-work-sheet { border-radius: 0; }
+.nxp-work-sheet__title { font-size: clamp(32px, 5vw, 48px); }
+.nxp-work-sheet__claim p { font-size: 16px; line-height: 1.55; }
+.nxp-who__text, .nxp-now__text { font-size: clamp(25px, 3.35vw, 39px); line-height: 1.24; max-width: 32ch; }
+.site-letters { display: grid; max-width: 35rem; margin-top: 32px; border-top: 1px solid var(--line); }
+.site-letters a { display: flex; align-items: center; justify-content: space-between; min-height: 48px; border-bottom: 1px solid var(--line); font-family: var(--font-display); font-size: 22px; }
+.site-letters a:hover { color: var(--accent); }
+.site-purpose { font-size: clamp(23px, 3vw, 34px); margin-bottom: 30px; }
+.site-thesis li { font-style: normal; }
+.nx-history__toggle { min-height: 44px; }
+.nx-footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); }
+.nx-footer a { min-height: 32px; display: inline-flex; align-items: center; }
+.nx-footer a:hover { color: var(--ink); }
+
+@media (max-width: 720px) {
+  .nxp--essays, .nxp-specs { grid-template-columns: 1fr; }
+  .nxp-play__plate { display: block; width: 48px; height: 54px; }
+  .nxp-play a { grid-template-columns: 48px minmax(0, 1fr); gap: 4px 12px; }
+  .nxp-play__kind, .nxp-play__name, .nxp-play__dek { grid-column: 2; }
+  .nxp-play__plate { grid-row: span 3; }
+  .site-encounters a { grid-template-columns: 1.4rem minmax(0, 1fr); }
+  .nxp-list a { gap: 3px 9px; }
+}

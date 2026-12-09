@@ -49,7 +49,7 @@ html.cosmic-sky {
   outline-offset: 7px;
 }
 
-.cosmic-sky {
+section.cosmic-sky {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -399,7 +399,7 @@ html.cosmic-sky {
 
 /* Phone / narrow mobile: its own composition, not the desktop scaled down. */
 @media (max-width: 760px) {
-  .cosmic-sky {
+  section.cosmic-sky {
     height: 100svh;
     min-height: 680px;
     --u: 1vw;
@@ -726,27 +726,93 @@ html.cosmic-sky {
   }
 }
 
-/* Leaving for an encounter: the sky goes dark around the chosen point of light, which fades
-   last and swells a little, as if approached. The study opens on the same darkness. */
+/* Preserve the chosen light through the cut. Movement starts with the visitor. */
 @media (prefers-reduced-motion: no-preference) {
-  .cosmic-sky > * {
-    transition:
-      opacity 420ms cubic-bezier(0.4, 0, 0.2, 1),
-      scale 520ms cubic-bezier(0.4, 0, 0.2, 1),
-      filter 600ms ease;
+  .cosmic-sky .cosmic-art, .cosmic-background {
+    transition: translate 450ms cubic-bezier(.22,.65,.25,1), filter 250ms ease, opacity 250ms ease;
   }
 
-  .cosmic[data-departing] .cosmic-sky > * {
-    opacity: 0;
+  @media (hover: hover) and (pointer: fine) {
+    .cosmic-background { inset: -3px; translate: calc(var(--aim-x, 0) * 3px) calc(var(--aim-y, 0) * 3px); }
+    .cosmic-nebula, .cosmic-nebula-glow { translate: calc(var(--aim-x, 0) * -8px) calc(var(--aim-y, 0) * -5px); }
+    .cosmic-star { translate: calc(var(--aim-x, 0) * -3px) calc(var(--aim-y, 0) * -3px); }
+    .cosmic-moons, .cosmic-diffraction { translate: calc(var(--aim-x, 0) * -5px) calc(var(--aim-y, 0) * -4px); }
   }
 
-  .cosmic[data-departing='star'] .cosmic-sky > .cosmic-star,
-  .cosmic[data-departing='moons'] .cosmic-sky > .cosmic-moons,
-  .cosmic[data-departing='diffraction'] .cosmic-sky > .cosmic-diffraction {
-    opacity: 0;
-    scale: 1.08;
-    transition-duration: 520ms;
-    transition-delay: 0ms, 0ms;
-    transition-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
+  .cosmic[data-departing] .cosmic-sky :is(.cosmic-art, .cosmic-background, .cosmic-atmosphere) {
+    opacity: .08;
   }
+  .cosmic[data-departing="star"] .cosmic-sky .cosmic-star,
+  .cosmic[data-departing="moons"] .cosmic-sky .cosmic-moons,
+  .cosmic[data-departing="diffraction"] .cosmic-sky .cosmic-diffraction {
+    opacity: .98;
+    scale: 1.09;
+    transition: opacity 250ms ease, scale 250ms ease;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .cosmic-nebula, .cosmic-nebula-glow {
+      animation: sky-yield linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 70svh;
+    }
+    @keyframes sky-yield { to { transform: translateY(3.5svh); opacity: .13; } }
+  }
+}
+
+.cosmic-statement h1 {
+  font-size: clamp(28px, calc(3.05 * var(--u)), 52px);
+  font-weight: 365;
+  line-height: 1.17;
+  letter-spacing: -.014em;
+}
+.cosmic-label {
+  min-height: 44px;
+  font-size: clamp(15px, calc(1.28 * var(--u)), 20px);
+  color: #e1d9d1;
+}
+.cosmic-note { color: #c5bdb4; }
+.cosmic-dash { transition: width 200ms ease, background-color 200ms ease; }
+.cosmic-label:is(:hover, :focus-visible) .cosmic-dash { width: 1.65em; background: currentColor; }
+.cosmic-label:active { color: #fff; }
+.cosmic-sky::after {
+  content: '';
+  position: absolute;
+  inset: 86% 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--sky));
+}
+.cosmic-credit { bottom: max(5.55%, calc(env(safe-area-inset-bottom) + 22px)); }
+.cosmic-thesis { padding-block: clamp(48px, 9svh, 120px) clamp(64px, 12svh, 138px); }
+.cosmic-thesis__inner {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) minmax(0, 3fr);
+  gap: 8px clamp(38px, 8vw, 130px);
+  max-width: 1030px;
+}
+.cosmic-thesis__rule { display: none; }
+.cosmic-eyebrow { padding-top: .6em; align-self: start; border-top: 1px solid #756e65; }
+.cosmic-thesis :is(h2, .cosmic-thesis__body, .cosmic-thesis__links) { grid-column: 2; }
+.cosmic-thesis h2 { text-wrap: balance; font-size: clamp(29px, 4vw, 47px); margin-bottom: .55em; }
+.cosmic-thesis__body p:last-child { margin-top: .6em; color: var(--paper); font-style: italic; }
+
+@media (max-width: 1024px) {
+  .cosmic-statement h1 { text-wrap: balance; }
+}
+@media (max-width: 760px) {
+  section.cosmic-sky { min-height: 665px; }
+  .cosmic-nav a { min-height: 44px; }
+  .cosmic-statement { top: 24%; }
+  .cosmic-statement h1 { font-size: clamp(26px, 7.25vw, 36px); line-height: 1.2; }
+  .cosmic-label { font-size: 15.5px; }
+  .cosmic-label--star { top: calc(19.2% - 13px); }
+  .cosmic-label--moons { top: calc(60% - 13px); }
+  .cosmic-label--diffraction { top: calc(80.5% - 13px); }
+  .cosmic-thesis__inner { display: block; }
+  .cosmic-eyebrow { width: fit-content; padding-block: 10px 20px; }
+  .cosmic-thesis__links { margin-top: 26px; gap: 10px 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cosmic-dash, .cosmic-label, .cosmic-star, .cosmic-moons, .cosmic-diffraction, .cosmic-note { transition: none; }
 }

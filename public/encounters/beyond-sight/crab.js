@@ -3,7 +3,7 @@ import { createScore, smooth, windowed } from '../lib/score.js';
 import { STARS, project } from '../lib/taurus.js';
 
 // ---------- data ----------
-// The 2017 NASA multiwavelength release: five aligned panels, ~9 arcminutes across, north up.
+// The 2017 NASA multiwavelength release: registered observations, ~9 arcminutes across, north up.
 const PANEL_DEG = 9.0 / 60;
 const PULSAR_UV = new THREE.Vector2(0.498, 0.494);
 // Chandra 2008 (NASA/CXC/SAO) cropped and registered onto the panel frame by correlation.
@@ -13,8 +13,6 @@ const BANDS = [
   // log10(metres) of the instrument band, approximate; tint is our assignment, not a colour anyone saw
   { key: 'optical', file: 'crab-optical.jpg', lo: -6.35, hi: -6.17, tint: [1.0, 0.95, 0.88], gamma: 1.0, gain: 1.25 },
   { key: 'infrared', file: 'crab-infrared.jpg', lo: -5.44, hi: -5.1, tint: [1.0, 0.52, 0.2], gamma: 1.15, gain: 1.2 },
-  { key: 'radio', file: 'crab-radio.jpg', lo: -1.6, hi: -1.1, tint: [0.92, 0.14, 0.2], gamma: 1.1, gain: 1.35 },
-  { key: 'ultraviolet', file: 'crab-ultraviolet.jpg', lo: -6.7, hi: -6.52, tint: [0.56, 0.52, 1.0], gamma: 1.2, gain: 1.15 },
   { key: 'xray', file: 'crab-xray.jpg', lo: -9.9, hi: -8.3, tint: [0.62, 0.86, 1.0], gamma: 1.5, gain: 0.95 },
   { key: 'chandra', file: 'crab-xray-chandra.jpg', lo: -9.9, hi: -8.3, tint: [0.62, 0.86, 1.0], gamma: 1.7, gain: 1.5 },
 ];
@@ -22,17 +20,17 @@ const EYE = { lo: Math.log10(380e-9), hi: Math.log10(750e-9) };
 
 // Develop-in / develop-out windows for each band, seconds.
 const WINDOWS = {
-  optical: [33.5, 41, 50, 54], infrared: [51, 57, 62, 66], radio: [63, 69, 74, 78],
-  ultraviolet: [75, 81, 86, 90], xray: [87, 93, 99, 103], chandra: [97, 102.5, 112, 116.5],
+  optical: [33.5, 41, 50, 54], infrared: [50, 54, 61, 66],
+  xray: [62, 67, 75, 81], chandra: [75, 81, 89, 94],
 };
-const COMPOSITE_IN = [112, 118.5];
+const COMPOSITE_IN = [89, 96];
 
-const END = 140;
-const CUES = [0, 10.5, 20.5, 31, 41, 51, 63, 75, 87, 98, 112, 127];
-const LABELS = ['Taurus', '1054', 'Gone', 'Telescope', 'Visible', 'Infrared', 'Radio', 'Ultraviolet', 'X-ray', 'Core', 'Together', 'End'];
+const END = 114;
+const CUES = [0, 12, 23, 35, 43, 56, 69, 83, 97, 109];
+const LABELS = ['Taurus', '1054', 'Gone', 'Telescope', 'Visible', 'Infrared', 'X-ray', 'Core', 'Together', 'End'];
 
 const CAPTIONS = [
-  { at: 2.5, until: 10.6, kind: 'slate', text: 'The horns of Taurus · as the eye has them' },
+  { at: -1, until: 10.6, kind: 'slate', text: 'Taurus · imagined sky' },
   { at: 10.6, until: 13.6, kind: 'slate', text: '4 July 1054 · before dawn' },
   { at: 14.2, until: 20.6, kind: 'slate', text: 'July 1054 · in daylight' },
   { at: 13, until: 19.8, kind: 'line', text: 'A new star. For twenty-three days it could be seen in daylight.' },
@@ -41,22 +39,18 @@ const CAPTIONS = [
   { at: 32.5, until: 41, kind: 'line', text: 'Nine centuries later, through a telescope: what it left behind.' },
   { at: 38, until: 50.5, kind: 'slate', text: 'Hubble Space Telescope · visible light' },
   { at: 52, until: 62.5, kind: 'slate', text: 'Spitzer Space Telescope · infrared' },
-  { at: 64, until: 74.5, kind: 'slate', text: 'Very Large Array · radio' },
-  { at: 76, until: 86.5, kind: 'slate', text: 'XMM-Newton · ultraviolet' },
-  { at: 88, until: 112, kind: 'slate', text: 'Chandra X-ray Observatory · X-rays' },
-  { at: 41, until: 112, kind: 'note', text: 'Brightness: measured<br>Colour: assigned by us' },
+  { at: 64, until: 91, kind: 'slate', text: 'Chandra X-ray Observatory · X-rays' },
+  { at: 41, until: 104, kind: 'note', text: 'Assigned colour' },
   // Credits, as the 2017 release and the 2008 Chandra image give them; visible while each image is.
   { at: 38, until: 50.5, kind: 'credit', text: 'NASA/STScI · A. Loll et al.' },
   { at: 52, until: 62.5, kind: 'credit', text: 'NASA/JPL-Caltech · T. Temim et al.' },
-  { at: 64, until: 74.5, kind: 'credit', text: 'G. Dubner et al. · NRAO/AUI/NSF · <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener" target="_blank">CC BY 4.0</a>' },
-  { at: 76, until: 86.5, kind: 'credit', text: 'ESA/XMM-Newton' },
-  { at: 88, until: 112, kind: 'credit', text: 'NASA/CXC/SAO · F. Seward et al.' },
+  { at: 64, until: 91, kind: 'credit', text: 'NASA/CXC/SAO · F. Seward et al.' },
   { at: 113, until: 9999, kind: 'credit', text: 'G. Dubner et al.; NRAO/AUI/NSF; A. Loll et al.; T. Temim et al.; F. Seward et al.; Chandra/CXC; Spitzer/JPL-Caltech; XMM-Newton/ESA; Hubble/STScI.<br>Registered, recoloured and blended for this page. Radio: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener" target="_blank">CC BY 4.0</a>.' },
-  { at: 100.5, until: 111, kind: 'line', text: 'At its centre the collapsed core of the star seen in 1054<br>still turns, thirty times a second.' },
-  { at: 113, until: 127, kind: 'slate', text: 'All five at once · colours as assigned by NASA' },
-  { at: 113, until: 127, kind: 'note', text: 'VLA · Spitzer · Hubble<br>XMM-Newton · Chandra' },
-  { at: 115.5, until: 126.5, kind: 'line', text: 'The eye takes in wavelengths within a factor of two.<br>The light in this picture spans a factor of hundreds of millions.' },
-  { at: 128, until: 9999, kind: 'title', text: 'Beyond sight<small>It had been there all along.</small>', fade: 2 },
+  { at: 81, until: 90, kind: 'line', text: 'At its centre the collapsed core of the star seen in 1054<br>still turns, thirty times a second.' },
+  { at: 95, until: 108, kind: 'slate', text: 'Three bands · one field' },
+  { at: 98, until: 107.5, kind: 'line', text: 'The outer filaments and the bright core occupy the same sky.' },
+  { at: 92, until: 9999, kind: 'credit', text: 'NASA/STScI · A. Loll et al. / JPL-Caltech · T. Temim et al. / NASA/CXC/SAO · F. Seward et al.<br>Registered bands blended and recoloured for this study.' },
+  { at: 108, until: 9999, kind: 'title', text: 'Beyond sight', fade: 2 },
 ];
 
 // ---------- renderer ----------
@@ -87,8 +81,6 @@ const uniforms = {
   uPulsar: { value: PULSAR_UV },
   uPanelDeg: { value: PANEL_DEG },
   uChRect: { value: CHANDRA_RECT },
-  tComp: { value: loadTex('crab-composite.jpg') },
-  wComp: { value: 0 },
 };
 BANDS.forEach((b, i) => {
   uniforms[`t${i}`] = { value: loadTex(b.file) };
@@ -126,9 +118,8 @@ const quad = new THREE.Mesh(
       in vec2 vUv;
       out vec4 outColor;
       uniform vec2 uRes, uCenter, uPulsar;
-      uniform float uDegPerPx, uAperture, uDay, uTime, uPanelDeg, wComp;
+      uniform float uDegPerPx, uAperture, uDay, uTime, uPanelDeg;
       uniform vec3 uSky, uChRect;
-      uniform sampler2D tComp;
       ${BANDS.map((_, i) => `uniform sampler2D t${i}; uniform float w${i}; uniform vec4 k${i}; uniform vec2 g${i};`).join('\n')}
 
       float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -154,11 +145,6 @@ const quad = new THREE.Mesh(
         vec3 tele = vec3(0.0);
         vec3 glow = vec3(0.0);
         ${bandSampling}
-        if (wComp > 0.002) {
-          vec3 c = texture(tComp, uv).rgb * pIn;
-          tele += c * wComp * 1.05;
-          glow += textureLod(tComp, uv, 5.5).rgb * pIn * wComp * 0.6;
-        }
         tele += glow * 0.32;
         tele = 1.0 - exp(-tele * 1.35);
 
@@ -327,13 +313,13 @@ const rulerParts = (() => {
 })();
 
 function drawRuler(t, weights) {
-  const opacity = smooth(44, 47, t) * (1 - smooth(126, 128, t));
+  const opacity = smooth(44, 47, t) * (1 - smooth(107, 109, t));
   ruler.style.opacity = opacity.toFixed(3);
   if (opacity <= 0) return;
   const W = ruler.getBoundingClientRect().width;
   // the domain grows as the instruments go further from the eye
   const reach = [
-    [44, -6.9, -5.6], [55, -6.9, -4.7], [67, -7.2, -0.7], [79, -7.2, -0.7], [91, -10.4, -0.7], [118, -12, 1],
+    [44, -6.9, -5.6], [55, -6.9, -4.7], [69, -10.4, -4.7], [97, -10.4, -4.7],
   ];
   let lo = reach[0][1];
   let hi = reach[0][2];
@@ -358,7 +344,7 @@ function drawRuler(t, weights) {
   rulerParts.vis.setAttribute('x', vx.toFixed(1));
   rulerParts.vis.setAttribute('width', vw.toFixed(1));
   rulerParts.eyeLabel.setAttribute('x', (vx + vw / 2).toFixed(1));
-  const all = smooth(116, 120, t);
+  const all = smooth(92, 96, t);
   let cLo = 0;
   let cHi = 0;
   let sum = 0;
@@ -426,9 +412,9 @@ function cameraAt(t) {
   span = Math.exp(lerp(Math.log(span), Math.log(0.125), dive));
   c.multiplyScalar(1 - dive);
   span *= 1 - 0.1 * smooth(40, 98, t);
-  const core = smooth(99, 109, t) * (1 - smooth(112, 119, t));
+  const core = smooth(76, 85, t) * (1 - smooth(89, 96, t));
   span = Math.exp(lerp(Math.log(span), Math.log(0.034), core));
-  span = lerp(span, 0.135, smooth(113, 120, t) * 0.6);
+  span = lerp(span, 0.135, smooth(90, 97, t) * 0.6);
   return { c, span };
 }
 
@@ -477,25 +463,25 @@ const score = createScore({
     document.body.style.setProperty('--ink', day > 0.45 ? '#0d1420' : '#eeebe4');
     document.body.classList.toggle('daylight', day > 0.45);
     uniforms.uSky.value.set(0.01, 0.006, 0.0).multiplyScalar(smooth(10.5, 13, t) * (1 - day));
-    starUniforms.uVis.value = smooth(1, 6, t) * (1 - day * 0.985) * (1 - smooth(36, 40, t));
+    starUniforms.uVis.value = (0.7 + 0.3 * smooth(1, 6, t)) * (1 - day * 0.985) * (1 - smooth(36, 40, t));
     starUniforms.uGuest.value = guestAt(t);
 
     const diag = Math.hypot(res.x, res.y) * 0.5;
     uniforms.uAperture.value = smooth(34.5, 40.5, t) ** 1.6 * diag * 1.02;
 
+    const composite = smooth(...COMPOSITE_IN, t) * (1 - 0.45 * smooth(107, 112, t));
     const weights = BANDS.map((b, i) => {
-      const w = weightOf(b.key, t);
+      const w = Math.max(weightOf(b.key, t), b.key === 'chandra' ? 0 : composite * 0.74);
       uniforms[`w${i}`].value = w;
       return w;
     });
-    uniforms.wComp.value = smooth(...COMPOSITE_IN, t) * (1 - 0.35 * smooth(127, 131, t));
     drawRuler(t, weights);
 
     const counting = windowed(t, 20.6, 30.4, 0.8);
     counter.style.opacity = counting.toFixed(3);
     if (counting > 0) counter.textContent = `day ${String(Math.round(lerp(23, 653, smooth(21, 28.5, t)))).padStart(3, '0')}`;
 
-    if (audio) audio.gain.gain.setTargetAtTime(windowed(t, 99.5, 124, 2.5) * 0.45, audio.ctx.currentTime, 0.1);
+    if (audio) audio.gain.gain.setTargetAtTime(windowed(t, 78, 105, 2.5) * 0.45, audio.ctx.currentTime, 0.1);
     renderer.render(scene, camera);
   },
 });

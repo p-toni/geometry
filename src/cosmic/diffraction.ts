@@ -141,8 +141,12 @@ export function createDiffraction(canvas: HTMLCanvasElement): DiffractionPainter
   });
   if (!gl) throw new Error('diffraction: WebGL2 is not available');
   const prog = gl.createProgram();
-  gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, VERT));
-  gl.attachShader(prog, compile(gl, gl.FRAGMENT_SHADER, FRAG));
+  const vertex = compile(gl, gl.VERTEX_SHADER, VERT);
+  const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAG);
+  gl.attachShader(prog, vertex);
+  gl.attachShader(prog, fragment);
+  gl.deleteShader(vertex);
+  gl.deleteShader(fragment);
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
     throw new Error(`diffraction link: ${gl.getProgramInfoLog(prog) ?? 'no log'}`);
@@ -201,7 +205,8 @@ export function createDiffraction(canvas: HTMLCanvasElement): DiffractionPainter
     },
     dispose() {
       painting += 1;
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      gl.deleteBuffer(buf);
+      gl.deleteProgram(prog);
     },
   };
 }

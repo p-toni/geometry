@@ -18,15 +18,15 @@ export const ENCOUNTERS: readonly Encounter[] = [
     numeral: 'I',
     title: 'Beyond sight',
     summary:
-      'The Crab Nebula, from the guest star of 1054 across the spectrum. Real observations; colour assigned.',
-    length: '2 min 20 s · sound optional',
+      'The guest star of 1054 disappears. Three telescopes look where it was.',
+    length: '1 min 54 s · sound optional',
   },
   {
     slug: 'four-points-of-light',
     numeral: 'II',
     title: 'Four points of light',
     summary:
-      "Galileo's telescope and the nights of January 1610, from the eyepiece to the orbits. Moon positions computed for each night.",
+      "Night after night, the lights around Jupiter refuse to stay put.",
     length: '2 min 42 s',
   },
   {
@@ -34,7 +34,7 @@ export const ENCOUNTERS: readonly Encounter[] = [
     numeral: 'III',
     title: 'The shadow of a structure',
     summary:
-      'Photograph 51, and how a coil of atoms scatters X-rays into a cross. The diffraction is calculated live.',
+      'A column twists into a coil. Watch where its scattered light goes.',
     length: '2 min 22 s',
   },
 ];

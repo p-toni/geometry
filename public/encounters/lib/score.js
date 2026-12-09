@@ -49,10 +49,16 @@ function slugOf(pathname) {
 }
 
 /** Where leaving goes. Only a path on this site: never another origin, never `//host`. */
-export function returnPath(params) {
+export function returnPath(params, origin = location.origin) {
   const asked = params.get('return');
-  if (asked && asked.startsWith('/') && !asked.startsWith('//')) return asked;
-  return '/encounters';
+  if (!asked?.startsWith('/') || asked.startsWith('//')) return '/encounters';
+  try {
+    const url = new URL(asked, origin);
+    if (url.origin !== origin || url.pathname.startsWith('//')) return '/encounters';
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return '/encounters';
+  }
 }
 
 /** The way out names where it goes: the home, or the encounters. */
@@ -116,9 +122,8 @@ export function createScore({ cues, end, captions = [], labels, render, captionL
   const resumeAt = resumable ? [...cues].reverse().find((c) => c <= visit.t) ?? 0 : 0;
 
   const state = {
-    t: params.has('t') ? Number(params.get('t')) || 0 : resumeAt,
-    playing: params.get('paused') === null,
-    target: null,
+    t: params.has('t') ? Math.min(end, Math.max(0, Number(params.get('t')) || 0)) : resumeAt,
+    playing: !reduced && !params.has('paused'),
     holdAtCues: reduced,
   };
   const layer = captionLayer ?? el('div', 'captions', document.body);
@@ -153,8 +158,8 @@ export function createScore({ cues, end, captions = [], labels, render, captionL
     return earlier.length ? earlier[earlier.length - 1] : 0;
   };
   const seek = (target) => {
-    state.target = Math.min(end, Math.max(0, target));
-    state.playing = true;
+    state.t = Math.min(end, Math.max(0, target));
+    if (state.t === end) state.playing = false;
     report();
     wakeLoop();
   };
@@ -166,7 +171,12 @@ export function createScore({ cues, end, captions = [], labels, render, captionL
   };
   const leave = () => {
     save();
-    location.assign(back);
+    const referring = document.referrer ? new URL(document.referrer) : null;
+    const from = referring && referring.origin === location.origin
+      ? referring.pathname.replace(/\/$/, '') || '/'
+      : null;
+    if (history.length > 1 && from === back) history.back();
+    else location.assign(back);
   };
 
   if (resumable && resumeAt > 0) {
@@ -192,7 +202,8 @@ export function createScore({ cues, end, captions = [], labels, render, captionL
     seek(((e.clientX - r.left) / r.width) * end);
   });
   addEventListener('keydown', (e) => {
-    if (e.key === ' ') { e.preventDefault(); setPlaying(!state.playing); }
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === ' ' && !e.target.closest?.('a, button, input')) { e.preventDefault(); setPlaying(!state.playing); }
     else if (e.key === 'ArrowRight') seek(cueAfter(state.t));
     else if (e.key === 'ArrowLeft') seek(cueBefore(state.t));
     else if (e.key === 'Escape') leave();
@@ -225,19 +236,9 @@ export function createScore({ cues, end, captions = [], labels, render, captionL
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     idle += dt;
-    if (idle > 3.5 && state.playing) document.body.classList.add('hud-asleep');
+    if (idle > 3.5 && state.playing && !ui.hud.contains(document.activeElement) && matchMedia('(pointer: fine)').matches) document.body.classList.add('hud-asleep');
 
-    if (state.target !== null) {
-      const gap = state.target - state.t;
-      const step = Math.sign(gap) * Math.max(Math.abs(gap) * dt * 3.2, dt * 2);
-      if (Math.abs(step) >= Math.abs(gap)) {
-        state.t = state.target;
-        state.target = null;
-        if (state.holdAtCues) state.playing = false;
-      } else {
-        state.t += step;
-      }
-    } else if (state.playing) {
+    if (state.playing) {
       const before = state.t;
       state.t = Math.min(end, state.t + dt);
       const crossed = state.holdAtCues && cues.find((c) => c > before && c <= state.t);
@@ -259,11 +260,15 @@ export function createScore({ cues, end, captions = [], labels, render, captionL
     }
     ui.fill.style.width = `${(t / end) * 100}%`;
     ui.play.textContent = state.playing ? 'Pause' : t >= end - 0.01 ? 'Again' : 'Play';
-    ui.ticks.forEach((b, i) => b.classList.toggle('past', cues[i] <= t + 0.05));
+    ui.ticks.forEach((button, i) => {
+      button.classList.toggle('past', cues[i] <= t + 0.05);
+      if (cues[i] <= t && (cues[i + 1] ?? Infinity) > t) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
     render(t, dt, state);
 
     // Moving, seeking, or a few frames after stopping (for layouts and fades to settle): draw on.
-    const moving = state.playing || state.target !== null;
+    const moving = state.playing;
     still = moving ? 0 : still + 1;
     if (moving || still < 3) raf = requestAnimationFrame(frame);
   }

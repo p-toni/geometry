@@ -13,25 +13,18 @@ const N = 30; // three turns per molecule
 const FILM = 0.66; // film half-width, in units of the sample-to-film distance
 const RT = 512;
 
-// The archival print: beam centre and the 3.4 A meridional arcs, measured in its pixels.
-const PRINT = { w: 1580, h: 1788, cx: 765, cy: 857, arc: 527 };
-// Photograph 51 is not cleared for publication. Until it is, this encounter never requests the
-// print: the panels where it stood show the calculation, labelled as such, and the HUD links to
-// the archival record. Set true only once rights are cleared and media/photo51-print.webp is placed.
-const PRINT_CLEARED = false;
 const PRINT_RECORD = 'https://digital.sciencehistory.org/works/mjir8wn';
-const ARC_Y = Math.tan(2 * Math.asin(LAMBDA / (2 * 3.4))); // where 3.4 A lands on a flat film
 
 const END = 142;
 const CUES = [0, 15, 23, 29, 39, 51, 65, 72, 80, 90, 101, 114, 127];
-const LABELS = ['Photograph 51', 'Not an image', 'A model', 'One atom', 'A column', 'A coil', 'Two strands', 'Three-eighths', 'Bases', 'Film', PRINT_CLEARED ? 'Beside it' : 'The calculation', 'What it fixed', 'End'];
+const LABELS = ['The cross', 'Scattered light', 'A model', 'One atom', 'A column', 'A coil', 'Two strands', 'Three-eighths', 'Bases', 'Film', 'Model and pattern', 'What it fixed', 'End'];
 
 const CAPTIONS = [
-  { at: 3, until: 22.5, kind: 'slate', text: 'King’s College London · May 1952<br>Rosalind Franklin, Raymond Gosling' },
-  { at: 5, until: 14, kind: 'line', text: 'Photograph 51. Sixty-two hours of X-rays through a fibre of DNA.' },
-  { at: 15.5, until: 22.5, kind: 'line', text: 'No lens can focus X-rays into a picture of a molecule.<br>The film records only where they scattered.' },
-  { at: 24, until: 28.5, kind: 'line', text: 'To read it, build something and see what it would scatter.' },
-  { at: 29, until: 114, kind: 'slate', text: 'Calculated live · point scatterers · Cu Kα, 1.54 Å' },
+  { at: -1, until: 22.5, kind: 'slate', text: 'Calculated X-ray diffraction' },
+  { at: 5, until: 14, kind: 'line', text: 'Start with the dark gaps between the arms.' },
+  { at: 15.5, until: 22.5, kind: 'line', text: 'The cross is a record of where X-rays scattered.' },
+  { at: 24, until: 28.5, kind: 'line', text: 'Begin with one scatterer.' },
+  { at: 29, until: 114, kind: 'slate', text: 'Point scatterers · Cu Kα, 1.54&nbsp;Å' },
   { at: 30, until: 38.5, kind: 'line', text: 'One atom scatters in every direction.' },
   { at: 40, until: 50.5, kind: 'line', text: 'A column of them, evenly spaced: the light gathers into lines.' },
   { at: 52, until: 64.5, kind: 'line', text: 'Twist the column into a coil, and the lines break into a cross.' },
@@ -39,9 +32,9 @@ const CAPTIONS = [
   { at: 72.5, until: 79.5, kind: 'line', text: 'Move it to three-eighths of a turn. The lines return, but the fourth stays dark.' },
   { at: 81, until: 89.5, kind: 'line', text: 'Bases stacked inside, ten to a turn: dark bars at the top and bottom.' },
   { at: 91, until: 100.5, kind: 'line', text: 'Add water, disorder and silver grain.' },
-  { at: 102, until: 113.5, kind: 'line', text: PRINT_CLEARED ? 'The photograph, and the calculation.' : 'The model, and what it would scatter. The photograph itself is not reproduced here.' },
-  { at: 115, until: 126.5, kind: 'line', text: 'From patterns like these, Franklin read a helix, ten units to a turn,<br>and two strands three-eighths of a turn apart.' },
-  { at: 128, until: 9999, kind: 'title', text: 'The shadow of a structure<small>The photograph did not show the molecule.<br>It ruled out most of the molecules it might have been.</small>', fade: 2 },
+  { at: 102, until: 113.5, kind: 'line', text: 'The cross returns. The fourth line stays dark.' },
+  { at: 115, until: 126.5, kind: 'line', text: 'In 1952, Rosalind Franklin and Raymond Gosling recorded diffraction from a DNA fibre. Its pattern helped constrain the structure.' },
+  { at: 128, until: 9999, kind: 'title', text: 'The shadow of a structure<small>A structure leaves a pattern in the light it scatters.</small>', fade: 2 },
 ];
 
 // ---------- renderer ----------
@@ -138,25 +131,16 @@ physScene.add(physQuad);
 const physCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
 // ---------- film / display ----------
-const printTex = PRINT_CLEARED
-  ? new THREE.TextureLoader().load('../media/photo51-print.webp')
-  : new THREE.DataTexture(new Uint8Array([230, 228, 223, 255]), 1, 1);
-printTex.colorSpace = THREE.NoColorSpace;
 const filmU = {
   tI: { value: target.texture },
-  tPrint: { value: printTex },
   uRes: { value: new THREE.Vector2() },
   uRect: { value: new THREE.Vector4() }, // centre x, y, half-size (device px), unused
   uFilm: { value: FILM },
   uPhoto: { value: 0 }, // 0 luminous calculation, 1 photographic print
   uDisorder: { value: 0 },
   uWater: { value: 0 },
-  uPrint: { value: 0 }, // the archival photograph
-  uPrintRect: { value: new THREE.Vector4() },
   uAlpha: { value: 0 },
   uTime: { value: 0 },
-  uArcY: { value: ARC_Y },
-  uPrintGeo: { value: new THREE.Vector4(PRINT.cx / PRINT.w, PRINT.cy / PRINT.h, PRINT.arc / PRINT.w, PRINT.w / PRINT.h) },
   uGain: { value: 1 },
 };
 const filmQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
@@ -169,10 +153,10 @@ const filmQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderM
   fragmentShader: /* glsl */ `
     precision highp float;
     in vec2 vUv; out vec4 o;
-    uniform sampler2D tI, tPrint;
+    uniform sampler2D tI;
     uniform vec2 uRes;
-    uniform vec4 uRect, uPrintRect, uPrintGeo;
-    uniform float uFilm, uPhoto, uDisorder, uWater, uPrint, uAlpha, uTime, uArcY, uGain;
+    uniform vec4 uRect;
+    uniform float uFilm, uPhoto, uDisorder, uWater, uAlpha, uTime, uGain;
 
     float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
     float vnoise(vec2 p) {
@@ -195,12 +179,6 @@ const filmQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderM
         w += k;
       }
       return s / w;
-    }
-    vec3 photograph(vec2 X) {
-      // the archival print, scaled so its 3.4 A arcs land where the calculation puts them
-      vec2 uv = vec2(uPrintGeo.x + X.x * uPrintGeo.z / uArcY, uPrintGeo.y - X.y * uPrintGeo.z * uPrintGeo.w / uArcY);
-      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec3(0.9);
-      return texture(tPrint, vec2(uv.x, 1.0 - uv.y)).rgb;
     }
     void main() {
       vec2 px = vUv * uRes;
@@ -229,7 +207,6 @@ const filmQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderM
       printCol = mix(paper * 0.97, printCol, mix(1.0, holder, uPhoto));
 
       vec3 col = mix(calcCol, printCol, uPhoto);
-      col = mix(col, photograph(X), uPrint);
       float edge = smoothstep(1.0, 0.985, max(abs(d.x), abs(d.y)));
       o = vec4(col, uAlpha * edge);
     }`,
@@ -369,7 +346,7 @@ const tags = { model: document.getElementById('tag-model'), film: document.getEl
 const OPENING_END = 25.5; // without the print: the calculated film fades out by here, the model fades in after
 function story(real) {
   // Without the print, the opening shows what the finished model calculates, on film.
-  const t = !PRINT_CLEARED && real < OPENING_END ? 100 : real;
+  const t = real < OPENING_END ? 100 : real;
   S.n = THREE.MathUtils.lerp(1, N, smooth(40, 47, t));
   S.rP = 9 * smooth(52, 60, t);
   S.wA = 1;
@@ -394,25 +371,19 @@ const score = createScore({
     const P = panels(split);
     const dpr = view.dpr;
     filmU.uRect.value.set(P.film.x * dpr, (view.H - P.film.y) * dpr, P.film.s * dpr, 0);
-    const printShown = PRINT_CLEARED ? 1 - smooth(23, 26, t) : 0;
-    filmU.uPrint.value = printShown;
-    filmU.uAlpha.value = smooth(2.5, 6, t);
-    const film = !PRINT_CLEARED && t < OPENING_END ? 1 : smooth(91, 97, t);
+    filmU.uAlpha.value = t < OPENING_END ? 1 - smooth(23, OPENING_END, t) : smooth(OPENING_END, 28, t);
+    const film = t < OPENING_END ? 1 : smooth(91, 97, t);
     filmU.uPhoto.value = film;
     filmU.uDisorder.value = 0.09 * film;
     filmU.uWater.value = film;
-    if (!PRINT_CLEARED) {
-      filmU.uAlpha.value *= t < OPENING_END ? 1 - smooth(23, OPENING_END, t) : smooth(OPENING_END, 28, t);
-    }
     filmU.uGain.value = 1;
 
     renderer.clear();
 
     // the molecule, framed in its panel
-    const beside = PRINT_CLEARED ? smooth(101.5, 105, t) * (1 - smooth(125.5, 128.5, t)) : 0;
     const dim = 1 - 0.7 * smooth(127.5, 131, t);
     filmU.uAlpha.value *= dim;
-    const molOn = smooth(27, 31, t) * (1 - beside) * dim;
+    const molOn = smooth(27, 31, t) * dim;
     groups.forEach((g) => { g.mesh.material.opacity *= molOn; });
     backbone.forEach((l) => { l.material.opacity *= molOn; });
     const height = (N * PITCH) / PER_TURN * SCALE * 1.18;
@@ -423,44 +394,20 @@ const score = createScore({
     if (molOn > 0.001) renderer.render(molScene, molCam);
     renderer.render(flat, flatCam);
 
-    // a second panel: the archival print beside the calculation
-    if (beside > 0.001) {
-      const saved = filmU.uRect.value.clone();
-      const mx = P.land ? P.mol.x : view.W / 2;
-      const my = P.land ? P.film.y : P.film.y - 2 * P.film.s - 38;
-      filmU.uRect.value.set(mx * dpr, (view.H - my) * dpr, P.film.s * dpr, 0);
-      filmU.uPrint.value = 1;
-      filmU.uAlpha.value = beside;
-      renderer.render(flat, flatCam);
-      filmU.uRect.value.copy(saved);
-      filmU.uPrint.value = printShown;
-      tags.model.textContent = 'calculated from the model';
-      tags.film.textContent = 'Photograph 51, 1952';
-      const below = (y) => `${y + P.film.s + 12}px`;
-      tags.model.style.left = `${P.film.x}px`;
-      tags.model.style.top = below(P.film.y);
-      tags.film.style.left = `${mx}px`;
-      tags.film.style.top = below(my);
-      tags.model.style.opacity = tags.film.style.opacity = beside.toFixed(3);
-    } else if (!PRINT_CLEARED && t < OPENING_END) {
-      // The opening panel stands where the photograph would: say what it is, above it, where
-      // no caption can cover it.
-      tags.film.textContent = 'calculated from the model · not the photograph';
+    if (t < OPENING_END) {
+      tags.film.textContent = 'Model intensity';
       tags.film.style.left = `${P.film.x}px`;
       tags.film.style.top = `${Math.max(8, P.film.y - P.film.s - 22)}px`;
       tags.film.style.opacity = filmU.uAlpha.value.toFixed(3);
-      tags.model.style.opacity = '0';
     } else {
       tags.model.style.opacity = tags.film.style.opacity = '0';
     }
   },
 });
 
-if (!PRINT_CLEARED) {
-  const record = document.createElement('a');
-  record.href = PRINT_RECORD;
-  record.target = '_blank';
-  record.rel = 'noreferrer';
-  record.textContent = 'Photograph 51, at the Science History Institute ↗';
-  score.hud.extra.append(record);
-}
+const record = document.createElement('a');
+record.href = PRINT_RECORD;
+record.target = '_blank';
+record.rel = 'noreferrer';
+record.textContent = 'Archive ↗';
+score.hud.extra.append(record);

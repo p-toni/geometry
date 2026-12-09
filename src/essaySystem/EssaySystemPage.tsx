@@ -1,3 +1,5 @@
+import { GlimmProvider } from 'glimm/react';
+import { GLIMM_ENTER } from '../home/glimmEnter';
 import { useEffect, useLayoutEffect } from 'react';
 import '../design/essay-system.css';
 import { loadVendorScript } from '../home/loadVendors';
@@ -62,7 +64,7 @@ function SpecRailCards({ state }: { state: EssaySystemState }) {
  *
  * Document-scrolled. `home-mode` comes off while this route is mounted.
  */
-export function EssaySystemPage() {
+function EssaySystemPageContent() {
   const state = useEssaySystem();
 
   useLayoutEffect(() => {
@@ -149,3 +151,7 @@ export function EssaySystemPage() {
 }
 
 export default EssaySystemPage;
+
+export function EssaySystemPage() {
+  return <GlimmProvider {...GLIMM_ENTER}><EssaySystemPageContent /></GlimmProvider>;
+}

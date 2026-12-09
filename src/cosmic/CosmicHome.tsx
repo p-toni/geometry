@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { CURRENT_THESIS } from '../home/data';
+import { CURRENT_THESIS } from '../home/thesis';
 import { SITE_NAV } from '../site/nav';
 import {
   departureHref,
@@ -19,6 +19,7 @@ import nebula from './art/nebula.webp';
 import nebulaGlow from './art/nebula-glow.webp';
 import nebulaSmall from './art/nebula-1000.webp';
 import star from './art/star.webp';
+import starPhone from './art/star-440.webp';
 import './cosmic.css';
 
 const SKY = '#070709';
@@ -49,7 +50,7 @@ function useSkyGround() {
 }
 
 // Long enough for the sky to go dark around the chosen light; short enough not to be a loader.
-const DEPARTURE_MS = 520;
+const DEPARTURE_MS = 250;
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -61,25 +62,29 @@ function prefersReducedMotion(): boolean {
  */
 function useDepartures() {
   const [departing, setDeparting] = useState<SkyPlace | null>(null);
+  const timer = useRef<number>(0);
   const labels = useRef(new Map<string, HTMLAnchorElement>());
 
   useEffect(() => {
-    const back = takeDeparture();
-    if (back) {
-      window.scrollTo(0, back.scrollY);
+    const restore = () => {
+      setDeparting(null);
+      const back = takeDeparture();
+      if (!back) return;
+      window.scrollTo({ top: back.scrollY, behavior: 'instant' });
       labels.current.get(back.slug)?.focus({ preventScroll: true });
-    }
-    // Back/forward cache restores the page as it was left: mid-departure, sky dark.
-    const onShow = (e: PageTransitionEvent) => {
-      if (e.persisted) setDeparting(null);
     };
-    window.addEventListener('pageshow', onShow);
-    return () => window.removeEventListener('pageshow', onShow);
+    restore();
+    window.addEventListener('pageshow', restore);
+    return () => {
+      window.clearTimeout(timer.current);
+      window.removeEventListener('pageshow', restore);
+    };
   }, []);
 
   const depart = (e: MouseEvent<HTMLAnchorElement>, encounter: HomeEncounter) => {
     if (!isPlainClick(e)) return;
     e.preventDefault();
+    window.clearTimeout(timer.current);
     rememberDeparture(encounter.slug);
     const href = e.currentTarget.href;
     if (prefersReducedMotion()) {
@@ -87,7 +92,7 @@ function useDepartures() {
       return;
     }
     setDeparting(encounter.place);
-    window.setTimeout(() => window.location.assign(href), DEPARTURE_MS);
+    timer.current = window.setTimeout(() => window.location.assign(href), DEPARTURE_MS);
   };
 
   const register = (slug: string) => (node: HTMLAnchorElement | null) => {
@@ -115,6 +120,15 @@ const NOTES: Record<Exclude<SkyPlace, 'moons'>, string> = {
 
 function noteFor(place: SkyPlace, moonsNow: MoonsNow | null): string {
   return place === 'moons' ? moonsNote(moonsNow) : NOTES[place];
+}
+
+function aim(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType !== 'mouse' || prefersReducedMotion()) return;
+  const field = event.currentTarget;
+  if (field.dataset.leaving) return;
+  const rect = field.getBoundingClientRect();
+  field.style.setProperty('--aim-x', `${(event.clientX - rect.left - rect.width / 2) / rect.width * 2}`);
+  field.style.setProperty('--aim-y', `${(event.clientY - rect.top - rect.height / 2) / rect.height * 2}`);
 }
 
 function ThesisBelow() {
@@ -155,19 +169,32 @@ export function CosmicHome() {
   return (
     <div className="cosmic" data-departing={departing ?? undefined}>
       <main>
-        <section id="sky" className="cosmic-sky" aria-label="toni.ltd">
+        <section id="sky" className="cosmic-sky" aria-label="toni.ltd"
+          data-leaving={departing ?? undefined}
+          onPointerMove={aim}
+          onPointerLeave={(event) => {
+            event.currentTarget.style.removeProperty('--aim-x');
+            event.currentTarget.style.removeProperty('--aim-y');
+          }}
+        >
           <div className="cosmic-background" style={{ backgroundImage: `url(${background})` }} aria-hidden="true" />
           <div className="cosmic-atmosphere" aria-hidden="true" />
           <img className="cosmic-art cosmic-nebula-glow" src={nebulaGlow} alt="" aria-hidden="true" />
-          <img
+          <picture>
+            <source media="(max-width: 760px)" srcSet={nebulaSmall} />
+            <img
             className="cosmic-art cosmic-nebula"
             src={nebula}
             srcSet={NEBULA_SRCSET}
             sizes={NEBULA_SIZES}
             alt=""
-            fetchPriority="high"
+            decoding="async"
           />
-          <img className="cosmic-art cosmic-star" src={star} alt="" />
+          </picture>
+          <picture>
+            <source media="(max-width: 760px)" srcSet={starPhone} />
+            <img className="cosmic-art cosmic-star" src={star} alt="" decoding="async" />
+          </picture>
           <LiveMoons art={moons} onNow={setMoonsNow} />
           <LiveDiffraction still={diffractionStill} />
 
@@ -186,9 +213,9 @@ export function CosmicHome() {
 
           <div className="cosmic-statement">
             <h1>
-              We understand not simply to<br className="cosmic-br" /> know, but to become capable of
-              <br className="cosmic-br" /> discovering what we cannot yet
-              <br className="cosmic-br" /> imagine.
+              We understand not simply to know, <br className="cosmic-br" />
+              but to become capable of discovering <br className="cosmic-br" />
+              what we cannot yet imagine.
             </h1>
             <div className="cosmic-rule" aria-hidden="true" />
             <Link className="cosmic-subthesis" to="/thesis">
@@ -223,8 +250,7 @@ export function CosmicHome() {
 
           <a className="cosmic-scroll" href="#thesis">
             <span className="cosmic-scroll__mark" aria-hidden="true" />
-            <span>Scroll</span>
-            <span className="cosmic-sr"> to the current thesis</span>
+            <span>The thesis</span>
           </a>
           <p className="cosmic-credit">
             <span>

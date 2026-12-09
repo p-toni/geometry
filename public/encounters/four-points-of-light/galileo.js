@@ -28,23 +28,23 @@ const CUES = [0, 12, 26.5, 38, 47, 52, 60, 68, 75, 84, 87, 96, 106, 118, 132, 14
 const LABELS = ['Padua', 'The tube', '7 Jan', '8 Jan', '9 Jan', '10 Jan', '11 Jan', '12 Jan', '13 Jan', '14 Jan', '15 Jan', 'The record', 'Waves', 'Circles', 'Edge-on', 'End'];
 
 const CAPTIONS = [
-  { at: 1.5, until: 12, kind: 'slate', text: 'Padua, January 1610 · the first hour of the night' },
+  { at: -1, until: 12, kind: 'slate', text: 'Padua, January 1610 · the first hour of the night' },
   { at: 5, until: 11.5, kind: 'line', text: 'Among the stars, one light that does not twinkle.' },
   { at: 14, until: 24.5, kind: 'line', text: 'Two lenses, at either end of a tube.' },
   { at: 28, until: 37.5, kind: 'line', text: 'Beside the planet, three small stars in a straight line.' },
-  { at: 39, until: 46.5, kind: 'line', text: 'All three now to the west, as if Jupiter had moved east, against the tables.' },
+  { at: 39, until: 46.5, kind: 'line', text: 'All three are west of Jupiter.' },
   { at: 47.5, until: 51.5, kind: 'line', text: 'Clouds.' },
-  { at: 53, until: 59.5, kind: 'line', text: 'Only two, both to the east. Where is the third?' },
+  { at: 53, until: 59.5, kind: 'line', text: 'Only two. Both to the east.' },
   { at: 61, until: 67.5, kind: 'line', text: 'Two again, at new distances.' },
   { at: 69, until: 74.5, kind: 'line', text: 'Within three hours, one light becomes two.' },
   { at: 76.5, until: 83.5, kind: 'line', text: 'Four.' },
   { at: 84.5, until: 86.8, kind: 'line', text: 'Clouds.' },
   { at: 88, until: 95.5, kind: 'line', text: 'All four to the west, in a line.' },
-  { at: 97, until: 105.5, kind: 'line', text: 'Join each light from night to night.' },
-  { at: 107, until: 117.5, kind: 'line', text: 'A wave is a circle seen from the side.' },
+  { at: 97, until: 105.5, kind: 'line', text: 'Follow one light across the nights.' },
+  { at: 107, until: 117.5, kind: 'line', text: 'Look from above.' },
   { at: 119, until: 131.5, kind: 'line', text: 'Four moons, each on its own circle around Jupiter.' },
   { at: 133, until: 145.5, kind: 'quote', text: '“…three stars in the heavens moving about Jupiter, as Venus and Mercury round the sun.”<small>Galileo, Sidereus Nuncius, 1610 · his conclusion of 11 January</small>' },
-  { at: 147, until: 9999, kind: 'title', text: 'Four points of light<small>It did not prove that the Earth moves.<br>It showed that not everything moves around the Earth.</small>', fade: 2 },
+  { at: 147, until: 9999, kind: 'title', text: 'Four points of light<small>Jupiter was a centre of motion, too.</small>', fade: 2 },
 ];
 
 // ---------- renderer ----------
@@ -755,7 +755,7 @@ createScore({
     const span = THREE.MathUtils.lerp(34, 26, smooth(0, 12, t));
     starU.uDegPerPx.value = span / Math.sqrt(view.W * view.H * view.dpr * view.dpr);
     starU.uCenter.value.set(-2.5, 3.5).multiplyScalar(1 - smooth(4, 12, t));
-    starU.uVis.value = smooth(0.5, 4, t) * (1 - smooth(23, 26, t)) + 0.35 * smooth(108, 114, t);
+    starU.uVis.value = (0.62 + 0.38 * smooth(0.5, 4, t)) * (1 - smooth(23, 26, t)) + 0.35 * smooth(108, 114, t);
     starU.uJup.value = 1 - smooth(106, 110, t);
     updateEyepiece(t);
     updateRecord(t);

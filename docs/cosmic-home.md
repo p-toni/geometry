@@ -106,7 +106,8 @@ Defined in one place, `public/encounters/lib/score.js`. The home uses only this:
 
 The home links each label to `/encounters/<slug>/?return=/`. On the way out it stores the chosen
 slug and its scroll position in `sessionStorage` (`toni.home.departure`). On return it restores both
-and puts focus back on the label. Intent (pointer over or focus on a label) prefetches the
+and puts focus back on the label. Leaving returns through browser history when the
+referrer matches the return route. Direct entries use the validated return path. Intent (pointer over or focus on a label) prefetches the
 encounter's page and three.js; nothing of an encounter loads with the home itself.
 
 Encounters start through `lib/boot.js`. Without WebGL2, or if the encounter throws while starting,
@@ -116,32 +117,27 @@ drawing.
 
 ## Rights and provenance
 
-| Asset | Source | Terms (as checked) | Status |
-|---|---|---|---|
-| `src/cosmic/art/background, nebula, star, moons` | generated artist's impressions, registered to the approved composition | depends on the generator's terms | **open:** the generator and its terms must be recorded here before publication |
-| `src/cosmic/art/diffraction-computed.webp` | rendered from the model in this repository | ours | clear |
-| `media/crab-optical.jpg` | 2017 release, Hubble (A. Loll et al.) | NASA/STScI: no copyright asserted, credit requested | credited on screen |
-| `media/crab-infrared.jpg` | 2017 release, Spitzer (T. Temim et al.) | NASA/JPL-Caltech: as NASA, credit requested | credited on screen |
-| `media/crab-radio.jpg` | 2017 release, VLA (G. Dubner et al.) | NRAO media policy: CC BY 4.0, credit clearly visible; named researchers may assert ownership | credited, licence linked, changes stated; **open:** confirm with NRAO/the authors for a company site |
-| `media/crab-ultraviolet.jpg` | 2017 release, XMM-Newton | ESA: standard licence (educational or informational use) or CC BY-SA 3.0 IGO, image by image | **open:** confirm which applies to this panel, and that the use is within it |
-| `media/crab-xray.jpg`, `crab-xray-chandra.jpg` | Chandra (F. Seward et al.; 2008 image NASA/CXC/SAO) | Chandra: no copyright asserted, credit requested; non-NASA data in multiwavelength images needs its owners' terms | credited on screen |
-| `media/crab-composite.jpg` | 2017 release composite, NASA's colours | joint credit, including the third-party data above | joint credit on screen |
-| Photograph 51 print | Science History Institute holding | not cleared | **not in the repository or the build.** Encounter III shows only the calculation and links to the holding |
-| `vendor/three.*` | three.js | MIT (`vendor/three-LICENSE`) | clear |
+Toni describes toni.ltd as his personal intellectual site. The same asset list is used for
+public previews and a future production build.
 
-Sources checked on 2026-12-08:
+| Material | Source and treatment |
+|---|---|
+| Generated sky, nebula and star | The original composition was made with ChatGPT image generation. Google Nano Banana extracted independently positionable layers. The approved experiment at `fb7a620` registers them. The implementation crops, masks, blends and re-encodes the layer derivatives, including the lower-bandwidth phone variants and the social card. Toni’s production brief identifies the tools. Exact model versions and original job metadata remain unverified. |
+| Homepage moons | Meeus chapter 44 configuration rendered live. The extracted artistic moon layer remains a fallback. |
+| Diffraction | Our calculation and computed still. The photographic appearance of the calculated plate is a simulation of density and grain. |
+| Optical and infrared | Hubble/STScI and Spitzer/JPL-Caltech from the 2017 release, credited with A. Loll et al. and T. Temim et al. The bands are recoloured. |
+| X-ray | Chandra/CXC, with the 2008 NASA/CXC/SAO/F. Seward et al. close view. The images are recoloured and the close view registered to the main field. |
+| Closing view of the Crab | The credited optical, infrared and X-ray bands from the study, blended in the shader. |
+| Radio, ultraviolet and the 2017 five-band composite | Excluded from the public asset tree. NRAO’s policy asks for permission from named outside institutions. The applicable ESA permission for the XMM-Newton image remains unconfirmed. |
+| Photograph 51 | Science History Institute catalogue link. The encounter consists of its calculated pattern and molecular model. |
+| three.js | MIT. See `public/encounters/vendor/three-LICENSE`. |
 
-- NASA media guidelines: nasa.gov/nasa-brand-center/images-and-media
-- Chandra image use: chandra.harvard.edu/photo/image_use.html
-- STScI copyright: stsci.edu/copyright
-- NRAO media resources: public.nrao.edu/media-resources
-- ESA XMM-Newton conditions: cosmos.esa.int/web/xmm-newton/conditions
-- The 2017 release credit: public.nrao.edu/news/image-release-crab-nebula
+Sources include [OpenAI terms](https://openai.com/policies/terms-of-use/), [Google terms](https://policies.google.com/terms), [NASA media guidance](https://www.nasa.gov/nasa-brand-center/images-and-media/), [STScI copyright](https://www.stsci.edu/copyright), [Chandra image use](https://chandra.harvard.edu/photo/image_use.html), [NRAO media policy](https://public.nrao.edu/media-resources/), [the 2017 release](https://science.nasa.gov/asset/hubble/crab-nebula-in-multiple-wavelengths/) and [the archival entry for Photograph 51](https://digital.sciencehistory.org/works/mjir8wn).
 
 ## Rollback
 
 The production state before this replacement is tagged locally as `production/pre-cosmic-home`.
-It is the `main` commit `06c32da`, and the tag has not been pushed.
+It points to the pre-replacement `main` commit `06c32da`.
 
 To roll back:
 

@@ -1767,3 +1767,13 @@
   color: var(--meta);
   word-break: break-all;
 }
+
+.esys-index-link { white-space: nowrap; text-underline-offset: .3em; }
+.esys-index-link:hover { text-decoration: underline; }
+.esys-p {
+  font-family: var(--font-display);
+  font-size: clamp(19px, 1.55vw, 22px);
+  line-height: 1.53;
+  margin-bottom: 1.2em;
+}
+.esys-p--opens { margin-bottom: 1em; }

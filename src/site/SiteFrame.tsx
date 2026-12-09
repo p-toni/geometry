@@ -1,3 +1,5 @@
+import { GlimmProvider } from 'glimm/react';
+import { GLIMM_ENTER } from '../home/glimmEnter';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { SOCIAL } from '../home/data';
@@ -105,10 +107,11 @@ export function SiteFrame({ title, children }: { title: string; children: ReactN
         })}
       </nav>
       <main className="site-main">
-        <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>
+        <ThemeContext.Provider value={theme}><GlimmProvider {...GLIMM_ENTER}>{children}</GlimmProvider></ThemeContext.Provider>
       </main>
       <footer className="nx-footer">
-        <span>toni limited co. — website built by many intelligences</span>
+        <Link to="/">toni.ltd</Link>
+        <Link to="/thesis">Thesis and history</Link>
       </footer>
     </div>
   );
