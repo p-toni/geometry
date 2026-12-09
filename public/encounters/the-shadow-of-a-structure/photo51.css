@@ -1,0 +1,28 @@
+:root { --ink: #e9e7e2; --dim: rgba(233, 231, 226, 0.5); --ground: #0b0b0b; --hud-font: Mono, ui-monospace, monospace; }
+
+.hud { font: 400 11px/1 Mono, ui-monospace, monospace; letter-spacing: 0.02em; }
+
+.cap-slate {
+  left: clamp(18px, 3.2vw, 40px); top: clamp(16px, 3vw, 32px);
+  font: 400 11px/1.5 Mono, ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim);
+}
+.cap-line {
+  left: 50%; bottom: calc(80px + 3vh); transform: translateX(-50%); width: min(40em, 90vw); text-align: center;
+  font: 400 clamp(14px, 1.35vw, 17px)/1.6 Mono, ui-monospace, monospace; letter-spacing: -0.01em;
+  text-shadow: 0 0 16px rgba(11, 11, 11, 0.95), 0 0 3px rgba(11, 11, 11, 0.9);
+}
+.cap-title {
+  left: 50%; bottom: clamp(76px, 13vh, 124px); transform: translateX(-50%); text-align: center; width: 90vw;
+  font: 300 clamp(24px, 4vw, 48px)/1.08 Aileron, system-ui, sans-serif; letter-spacing: -0.02em;
+  text-shadow: 0 0 40px #0b0b0b, 0 0 12px #0b0b0b;
+}
+#fourth-guide {
+  position: fixed; width: 20px; height: 12px; pointer-events: none; opacity: 0;
+  transform: translate(-50%, -50%);
+  border-inline: 1px solid #d4b690;
+  filter: drop-shadow(0 0 3px #0b0b0b);
+}
+
+@media (max-width: 640px) {
+  .cap-line, .cap-title { bottom: 112px; }
+}

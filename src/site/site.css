@@ -1,6 +1,6 @@
-/* toni.ltd — /next v2 proposal: "six doors"
-   The thesis is the interface: six lines, each opening a panel.
-   Same tokens as design/tokens.css. One spatial event: the room swap. */
+/* toni.ltd — the interior: work, writing, play, about, now, hi, encounters, thesis.
+   A quiet column with the homepage's four doors and a way home. The rooms keep the
+   rendering they had under the six-door home. Same tokens as design/tokens.css. */
 
 .nx-root {
   /* plate tones — light defaults; dark scope re-declares */
@@ -11,7 +11,7 @@
   --plate-line: #d8d1c5;
   --plate-accent: #0066aa;
   min-height: 100vh;
-  max-width: 700px; /* 24px full register needs ~693px for a one-line longest sentence */
+  max-width: 700px;
   margin-inline: auto;
   padding: 0 var(--gutter) 48px;
   background: var(--paper);
@@ -56,21 +56,14 @@ html.nx-dark body {
 }
 
 .nx-root[data-theme='dark'] .nx-top__social a,
-.nx-root[data-theme='dark'] .nx-dial__state,
-.nx-root[data-theme='dark'] .nx-line__label,
+.nx-root[data-theme='dark'] .site-nav__link,
 .nx-root[data-theme='dark'] .nx-footer { color: var(--meta); }
-
-/* The brand is the page heading; it must not inherit h1 metrics. */
-.nx-root h1.nx-brand { margin: 0; font-size: inherit; font-weight: inherit; line-height: inherit; }
-
-.nx-main { display: contents; }
+.nx-root[data-theme='dark'] .site-nav__link[data-active] { color: var(--accent); }
 
 /* WCAG 2.5.8 — a control's hit area is at least 24px square, whatever the glyph.
    The icons in the header row are 15–17px drawn; the box around them is not. */
 .nx-root .nx-theme-toggle,
 .nx-root .nx-top__social a { min-width: 24px; min-height: 24px; display: inline-flex; align-items: center; justify-content: center; }
-.nx-root .nx-dial button { min-height: 24px; padding-block: 3px; }
-.nx-root .nx-footer__note a { display: inline-block; min-height: 24px; line-height: 24px; }
 .nx-root .nxp-spec__go,
 .nx-root .nxp-work-sheet__close,
 .nx-root .nxp-work-sheet__proof,
@@ -110,6 +103,7 @@ html.nx-dark body {
   font-family: var(--font-display);
   font-size: 19px;
 }
+.nx-brand:hover { color: var(--accent); }
 .nx-brand__dot { color: var(--accent); }
 .nx-top__social { display: flex; gap: 18px; }
 .nx-top__social a {
@@ -126,140 +120,291 @@ html.nx-dark body {
 }
 .nx-theme-toggle:hover { color: var(--accent); }
 
-/* —— compression dial —— */
-.nx-thesis__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding-top: clamp(48px, 9vh, 96px);
+/* —— page heading: the nav already says where you are; the heading says it to a reader —— */
+.site-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.nx-dial {
+
+/* —— the thesis page —— */
+.site-title--shown {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--meta);
+}
+.site-purpose {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(20px, 2.7vw, 26px);
+  letter-spacing: -0.025em;
+  line-height: 1.34;
+  color: var(--ink);
+  margin: 0 0 26px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line-hair);
+  max-width: 46ch;
+  text-wrap: balance;
+}
+.site-thesis {
   display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 14px 0 0;
+  list-style: none;
+  counter-reset: thesis;
+}
+.site-thesis li {
+  counter-increment: thesis;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
   align-items: baseline;
   gap: 12px;
+  padding: 2px 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(18px, 2.4vw, 24px);
+  letter-spacing: -0.028em;
+  line-height: 1.38;
+  color: var(--now);
+  text-wrap: pretty;
 }
-.nx-dial button {
+.site-thesis li::before {
+  content: counter(thesis, decimal-leading-zero);
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--meta);
+}
+.site-thesis__status {
+  margin: 16px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--secondary);
+}
+
+.nx-history {
+  margin-top: 2px;
+}
+
+.nx-history__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  cursor: pointer;
+  list-style: none;
   font-family: var(--font-mono);
   font-size: 10px;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--secondary);
-  border-bottom: 1px solid var(--link-line);
-  padding-bottom: 2px;
-  transition: color var(--motion-micro) ease, border-color var(--motion-micro) ease, opacity var(--motion-micro) ease;
-}
-.nx-dial button:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
-.nx-dial button:disabled { opacity: 0.35; cursor: default; }
-.nx-dial__state {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.09em;
   color: var(--meta);
-  min-width: 32px;
-  text-align: center;
+  border-bottom: 1px solid var(--link-line);
+  transition: color var(--motion-micro) ease, border-color var(--motion-micro) ease;
+}
+.nx-history__toggle::-webkit-details-marker {
+  display: none;
+}
+.nx-history__toggle::before {
+  content: '+';
+  font-size: 11px;
+  line-height: 1;
+}
+.nx-history[open] .nx-history__toggle::before {
+  content: '−';
+}
+.nx-history__toggle:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.nx-history__toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-/* —— the thesis lines —— */
-.nx-thesis {
+.nx-history__body {
+  margin-top: 12px;
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+
+.nx-history__note {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--secondary);
+  max-width: 58ch;
+  text-wrap: pretty;
+}
+
+.nx-history__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  padding-top: 16px;
+  gap: 4px;
 }
 
-.nx-line {
-  position: relative;
+.nx-history__item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
-  /* `.nx-root button` used to zero this; keep the stanza tight on links. */
-  padding: 0;
-  border-radius: var(--radius-sm);
-  transition: background var(--motion-micro) ease;
+  gap: 10px;
 }
 
-.nx-line__mark {
+.nx-history__mark {
   display: inline-flex;
+  opacity: 0.78;
 }
-.nx-line__text {
+
+.nx-history__text {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(17px, 2.4vw, 24px);
-  letter-spacing: -0.03em;
-  line-height: 1.4;
-  color: var(--ink);
-  transition: color var(--motion-micro) ease, padding-left var(--motion-micro) var(--ease-out);
-  animation: nx-line-in var(--ent-ms) var(--ease-out) both;
-  animation-delay: calc(var(--i) * var(--ent-stagger));
-}
-
-
-
-/* register scaling — compression sharpens, expansion breathes */
-.nx-line[data-register='full'] .nx-line__text {
-  color: var(--now);
   font-style: italic;
-}
-.nx-line[data-register='word'] .nx-line__text {
-  letter-spacing: 0.005em;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--secondary);
 }
 
-@keyframes nx-line-in {
-  from {
-    opacity: 0;
-    filter: blur(var(--ent-blur));
-    translate: 0 var(--ent-rise);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0);
-    translate: 0 0;
-  }
+.nx-history__links {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
 }
-.nx-line__label {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  translate: 0 -50%;
+
+.nx-history__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   font-family: var(--font-mono);
   font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--meta);
+  border-bottom: 1px solid var(--link-line);
+  transition: color var(--motion-micro) ease, border-color var(--motion-micro) ease;
+}
+.nx-history__links a:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* —— the four doors —— */
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  margin-top: clamp(24px, 3.8vh, 36px);
+  padding: 10px 0 8px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-hair);
+}
+
+.site-nav__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 2px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--meta);
-  opacity: 0;
-  transition: opacity var(--motion-micro) ease;
+  border-bottom: 1.5px solid transparent;
+  transition: color var(--motion-micro) ease, border-color var(--motion-micro) ease;
 }
 
-.nx-line:hover { background: var(--hover-wash); }
-.nx-line:hover .nx-line__text { color: var(--accent); }
-.nx-line:hover .nx-line__label,
-.nx-line[data-active] .nx-line__label { opacity: 1; }
-.nx-line[data-active] .nx-line__text {
-  color: var(--accent);
-  padding-left: 10px;
+.site-nav__link:hover {
+  color: var(--ink);
 }
-/* WCAG 2.2 (1.4.11) — a focus indicator needs 3:1 against what it sits on.
-   --accent-line is a decorative hairline at 1.79:1 light / 2.26:1 dark and
-   cannot carry this; --accent is 5.69:1 and 5.43:1, and matches the focus
-   rings the reader already draws. */
-.nx-line:focus-visible {
+
+.site-nav__link[data-active] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* WCAG 2.2 (1.4.11) — a focus indicator needs 3:1 against what it sits on. */
+.site-nav__link:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
 
 /* —— the room —— */
-.nx-room {
-  border-top: 1px solid var(--line);
-  margin-top: clamp(24px, 4vh, 40px);
-  padding-top: 32px;
+.site-main {
+  padding-top: 28px;
   min-height: 380px;
-  animation: nx-room-in var(--motion-sheet) var(--ease-out);
+  animation: site-main-in var(--motion-sheet) var(--ease-out);
 }
-@keyframes nx-room-in {
+@keyframes site-main-in {
   from { opacity: 0; translate: 0 10px; }
   to { opacity: 1; translate: 0 0; }
 }
+
+/* —— encounters —— */
+.site-encounters {
+  max-width: 640px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-encounters li + li { border-top: 1px solid var(--line-hair); }
+.site-encounters a {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 18px 0;
+}
+.site-encounters__n {
+  grid-row: span 3;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--meta);
+}
+.site-encounters__title {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.6vw, 24px);
+  letter-spacing: -0.02em;
+  transition: color var(--motion-micro) ease;
+}
+.site-encounters a:hover .site-encounters__title { color: var(--accent); }
+.site-encounters__summary {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--secondary);
+  text-wrap: pretty;
+}
+
+.site-aside {
+  margin: 28px 0 0;
+  font-size: 13px;
+  color: var(--secondary);
+}
+.site-aside a {
+  border-bottom: 1px solid var(--link-line);
+  padding-bottom: 2px;
+  transition: color var(--motion-micro) ease, border-color var(--motion-micro) ease;
+}
+.site-aside a:hover { color: var(--accent); border-color: var(--accent); }
 
 .nxp { max-width: 640px; }
 
@@ -723,7 +868,7 @@ html.nx-dark .nxp-work-dialog::backdrop {
   transition: color var(--motion-micro) ease, border-color var(--motion-micro) ease;
 }
 .nxp-who__links a:hover { color: var(--accent); border-color: var(--accent); }
-.nx-room .nx-kicker { display: block; }
+.site-main .nx-kicker { display: block; }
 
 .nxp-hello__cta {
   display: inline-flex;
@@ -752,19 +897,11 @@ html.nx-dark .nxp-work-dialog::backdrop {
   font-size: 11px;
   color: var(--meta);
 }
-.nx-footer__note a {
-  color: var(--secondary);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.nx-footer__note a:hover { color: var(--accent); }
 
 /* —— responsive —— */
 
 @media (max-width: 720px) {
-  .nx-line { gap: 10px; }
-  .nx-line__label { display: none; }
-  .nx-line__text { font-size: clamp(18px, 4.6vw, 22px); }
+  .site-nav { gap: 4px 14px; }
   .nxp--essays { grid-template-columns: 1fr; }
   .nxp-featured__plate { aspect-ratio: 16 / 10; }
   .nxp-play__plate { display: none; }
@@ -794,7 +931,72 @@ html.nx-dark .nxp-work-dialog::backdrop {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nx-room { animation: none; }
-  .nx-line__text { animation: none; }
-  .nx-line, .nx-line__text, .nx-line__label, .nx-line__mark { transition: none; }
+  .site-main { animation: none; }
+  .site-nav__link, .nx-history__toggle { transition: none; }
+}
+
+/* Interiors read as an edition. The same measure carries the masthead and the plates. */
+.nx-root { max-width: 1110px; padding-inline: clamp(21px, 5vw, 65px); }
+.nx-brand { font-size: 29px; letter-spacing: -.04em; }
+.nx-root .nx-theme-toggle, .nx-root .nx-top__social a { min-width: 34px; min-height: 40px; }
+.nx-top__social { gap: 6px; }
+.site-nav { margin-top: 0; padding-block: 3px; }
+.site-nav__link { min-height: 40px; text-transform: none; font: 16px/1.2 var(--font-display); letter-spacing: .01em; }
+.site-main { padding-top: clamp(28px, 5.4vw, 74px); animation: none; }
+.site-title, .site-title--shown {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  text-transform: none;
+  font: 400 clamp(48px, 8vw, 96px)/.96 var(--font-display);
+  letter-spacing: -.05em;
+  color: var(--ink);
+  margin: 0 0 clamp(24px, 5vw, 54px);
+}
+.site-encounters { max-width: none; border-block: 1px solid var(--line); }
+.site-encounters a {
+  grid-template-columns: 2.3rem minmax(0, 1fr);
+  gap: 4px 18px;
+  padding: clamp(18px, 3vw, 38px) 0;
+}
+.site-encounters__n { padding-top: .4em; }
+.site-encounters__title { font-size: clamp(25px, 4.3vw, 49px); line-height: 1.04; }
+.site-encounters__summary { font-size: clamp(15px, 1.65vw, 19px); }
+.site-encounters .nx-kicker { margin-top: .5em; }
+.nxp--essays { max-width: none; grid-template-columns: minmax(240px, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); }
+.nxp-featured__plate { aspect-ratio: 16 / 11; border-radius: 0; }
+.nxp-featured__title { font-size: clamp(27px, 4vw, 44px); line-height: 1; }
+.nxp-list a { padding-block: 14px; }
+.nxp-list__title, .nxp-play__name { font-size: 21px; line-height: 1.15; }
+.nxp-list__dek, .nxp-play__dek, .nxp-featured__body p { font-size: 15px; line-height: 1.5; }
+.nxp-specs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(20px, 4vw, 54px); }
+.nxp-spec { padding-block: 26px; }
+.nxp-spec__plate { aspect-ratio: 4 / 1.3; height: auto; border-radius: 0; box-shadow: none; }
+.nxp-spec__go h3 { font-size: 27px; line-height: 1.1; }
+.nxp-spec__problem { font-size: 15px; }
+.nxp-work-sheet { border-radius: 0; }
+.nxp-work-sheet__title { font-size: clamp(32px, 5vw, 48px); }
+.nxp-work-sheet__claim p { font-size: 16px; line-height: 1.55; }
+.nxp-who__text, .nxp-now__text { font-size: clamp(25px, 3.35vw, 39px); line-height: 1.24; max-width: 32ch; }
+.site-letters { display: grid; max-width: 35rem; margin-top: 32px; border-top: 1px solid var(--line); }
+.site-letters a { display: flex; align-items: center; justify-content: space-between; min-height: 48px; border-bottom: 1px solid var(--line); font-family: var(--font-display); font-size: 22px; }
+.site-letters a:hover { color: var(--accent); }
+.site-purpose { font-size: clamp(23px, 3vw, 34px); margin-bottom: 30px; }
+.site-thesis li { font-style: normal; }
+.nx-history__toggle { min-height: 44px; }
+.nx-footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); }
+.nx-footer a { min-height: 32px; display: inline-flex; align-items: center; }
+.nx-footer a:hover { color: var(--ink); }
+
+@media (max-width: 720px) {
+  .nxp--essays, .nxp-specs { grid-template-columns: 1fr; }
+  .nxp-play__plate { display: block; width: 48px; height: 54px; }
+  .nxp-play a { grid-template-columns: 48px minmax(0, 1fr); gap: 4px 12px; }
+  .nxp-play__kind, .nxp-play__name, .nxp-play__dek { grid-column: 2; }
+  .nxp-play__plate { grid-row: span 3; }
+  .site-encounters a { grid-template-columns: 1.4rem minmax(0, 1fr); }
+  .nxp-list a { gap: 3px 9px; }
 }

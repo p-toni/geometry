@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { ACCENT } from '../design/swatches';
+import { loadVendorScript } from './loadVendors';
 
 type SignalMarkProps = {
   kind: string;
@@ -43,6 +44,8 @@ export function SignalMark({
     if (replayOn === 'parent') el.setAttribute('replay-on', 'parent');
 
     host.replaceChildren(el);
+    // The element upgrades whenever its script arrives; until then the host is an empty square.
+    void loadVendorScript('/vendor/signal-marks.js').catch(() => undefined);
 
     return () => {
       host.replaceChildren();

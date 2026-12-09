@@ -47,9 +47,9 @@ pnpm dev          # http://localhost:5173
 ## Publication architecture
 
 - **Content:** `content/{cluster}/{id}.md`
-- **Home:** `src/home/next/NextHome.tsx`
+- **Home:** `src/cosmic/CosmicHome.tsx` (see `docs/cosmic-home.md`)
 - **Reader:** `src/essaySystem/`
-- **Routes:** `/`, `/read/:id`, `/essay-system`
+- **Routes:** `/`, `/thesis`, `/encounters`, `/work`, `/essays`, `/play`, `/who`, `/now`, `/hi`, `/read/:id`, `/essay-system`
 - **Design tokens:** `src/design/tokens.css`
 - **Pool placement:** `src/pool/field.ts`
 

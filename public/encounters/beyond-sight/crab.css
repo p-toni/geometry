@@ -1,0 +1,50 @@
+:root { --ink: #eeebe4; --dim: rgba(238, 235, 228, 0.5); }
+
+.cap-slate {
+  left: clamp(18px, 3.2vw, 40px); top: clamp(18px, 3.2vw, 36px);
+  font: 400 11px/1.4 Aileron, sans-serif; letter-spacing: 0.22em; text-transform: uppercase; color: var(--dim);
+}
+.cap-line {
+  left: 50%; bottom: calc(110px + 6vh); transform: translateX(-50%); width: min(34em, 86vw); text-align: center;
+  font: 300 clamp(17px, 1.9vw, 24px)/1.45 Aileron, sans-serif; letter-spacing: 0.01em;
+  text-shadow: 0 0 24px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.8);
+}
+.cap-note {
+  right: clamp(18px, 3.2vw, 40px); top: clamp(18px, 3.2vw, 36px); text-align: right;
+  font: 400 11px/1.4 Aileron, sans-serif; letter-spacing: 0.08em; color: var(--dim);
+}
+.cap-title {
+  right: clamp(18px, 3.2vw, 40px); top: clamp(24px, 4vw, 48px); text-align: right;
+  font: 300 clamp(34px, 6vw, 76px)/1.05 Aileron, sans-serif; letter-spacing: -0.01em;
+  text-shadow: 0 0 40px #000;
+}
+.cap-title small { display: block; margin-top: 1.1em; font-size: max(13px, 0.24em); letter-spacing: 0.04em; color: var(--ink); opacity: 0.75; }
+
+#ruler { position: fixed; left: 50%; bottom: 74px; transform: translateX(-50%); width: min(880px, 88vw); height: 64px; overflow: visible; pointer-events: none; opacity: 0; }
+#ruler text { font: 400 10px Aileron, sans-serif; letter-spacing: 0.08em; fill: rgba(238, 235, 228, 0.55); }
+#ruler .eye { fill: var(--ink); }
+
+#counter {
+  position: fixed; left: clamp(18px, 3.2vw, 40px); top: calc(clamp(18px, 3.2vw, 36px) + 22px);
+  font: 400 11px/1.4 Mono, monospace; letter-spacing: 0.1em; color: var(--dim); opacity: 0; font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .cap-line { bottom: 112px; }
+  .cap-title { top: auto; bottom: 120px; }
+  #ruler { display: none; }
+  .cap-note { left: 18px; right: auto; top: 50px; text-align: left; }
+}
+body.daylight .cap-line { text-shadow: 0 0 18px rgba(190, 210, 240, 0.45); }
+body.daylight { --dim: rgba(13, 20, 32, 0.6); }
+.cap { transition: color 1.2s ease; }
+
+/* Image credits: small, under the slate, for as long as the image they credit is on screen. */
+.cap-credit {
+  left: clamp(18px, 3.2vw, 40px); top: calc(clamp(18px, 3.2vw, 36px) + 22px); max-width: min(52ch, 62vw);
+  font: 400 10px/1.5 Aileron, sans-serif; letter-spacing: 0.06em; color: var(--dim);
+}
+.cap-credit a { color: inherit; pointer-events: auto; }
+@media (max-width: 640px) {
+  .cap-credit { top: 90px; max-width: calc(100vw - 36px); }
+}

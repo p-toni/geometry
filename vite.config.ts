@@ -1,9 +1,37 @@
 import react from '@vitejs/plugin-react';
+import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import type { Connect, Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
+/**
+ * Each encounter is a static page at `public/encounters/<slug>/index.html`. Cloudflare Pages
+ * serves a folder's index for `/encounters/<slug>/`; Vite's dev and preview servers hand that
+ * URL to the app instead. This gives them the host's behaviour, so dev matches production.
+ */
+function folderIndexes(): Plugin {
+  const serveIndex =
+    (dir: string): Connect.NextHandleFunction =>
+    (req, _res, next) => {
+      const path = req.url?.split('?')[0] ?? '';
+      if (path.endsWith('/') && path !== '/' && existsSync(resolve(dir, `.${path}index.html`))) {
+        req.url = `${path}index.html${req.url?.slice(path.length) ?? ''}`;
+      }
+      next();
+    };
+  return {
+    name: 'folder-indexes',
+    configureServer: (server) => {
+      server.middlewares.use(serveIndex(resolve(__dirname, 'public')));
+    },
+    configurePreviewServer: (server) => {
+      server.middlewares.use(serveIndex(resolve(__dirname, 'dist')));
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), folderIndexes()],
   resolve: {
     alias: { '@': resolve(__dirname, 'src') },
   },

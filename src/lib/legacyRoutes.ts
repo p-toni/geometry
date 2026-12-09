@@ -27,40 +27,27 @@ export function readPath(id: string): string {
   return `/read/${resolveReadId(id)}`;
 }
 
-/** Work items live on the home, opened as `/work/:id`. */
+/** A work item opens as a sheet over `/work`, at `/work/:id`. */
 export function workPath(id: string): string {
   return `/work/${id}`;
 }
 
-/** Play sketches live on the home, opened as `/play/:id`. */
+/** A play sketch opens as a sheet over `/play`, at `/play/:id`. */
 export function playPath(id: string): string {
   return `/play/${id}`;
 }
 
-/** Home rooms. `/` also opens essays. Closing a work spec returns to `/work`. */
-export const ROOM_PATHS = {
-  who: '/who',
-  essays: '/essays',
-  work: '/work',
-  play: '/play',
-  now: '/now',
-  hello: '/hi',
-} as const;
-
-export type RoomDoor = keyof typeof ROOM_PATHS;
-
-export function roomPath(door: RoomDoor): string {
-  return ROOM_PATHS[door];
-}
-
-export function roomFromPathname(pathname: string): RoomDoor {
-  if (pathname === '/work' || pathname.startsWith('/work/')) return 'work';
-  if (pathname === '/play' || pathname.startsWith('/play/')) return 'play';
-  for (const [door, path] of Object.entries(ROOM_PATHS) as [RoomDoor, string][]) {
-    if (pathname === path) return door;
-  }
-  return 'essays';
-}
+/** The site's own pages, besides `/` and one page per pool node. The sitemap lists them. */
+export const SITE_PATHS = [
+  '/work',
+  '/encounters',
+  '/essays',
+  '/play',
+  '/who',
+  '/now',
+  '/hi',
+  '/thesis',
+] as const;
 
 /** Canonical in-app path for a live pool node. */
 export function nodePath(node: { id: string; cluster: Cluster; kind: string }): string {
