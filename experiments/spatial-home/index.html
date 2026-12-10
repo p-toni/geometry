@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en" data-mode="sky">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06070a">
+<link rel="icon" href="data:,">
+<title>toni.ltd — Spatial Intellectual Environment</title>
+<link rel="preload" href="fonts/JunicodeVF-Roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/JunicodeVF-Italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="cosmos" aria-label="Interactive spatial cosmos for toni.ltd with three live scientific encounters and four epistemic modes of observation"></canvas>
+
+<!-- Editorial Header -->
+<header class="topbar">
+  <button type="button" class="wordmark" data-action="mode-sky" title="Return to resting sky">toni.ltd</button>
+  <nav class="topnav" aria-label="Primary">
+    <button type="button" data-action="mode-sky" class="is-active">sky</button>
+    <button type="button" data-action="mode-strata">strata</button>
+    <button type="button" data-overlay="thesis">thesis</button>
+    <button type="button" data-overlay="about">about</button>
+  </nav>
+</header>
+
+<!-- Resting Opening Purpose & Provisional Threshold -->
+<section id="statement" class="statement" aria-label="Purpose">
+  <h1>We understand not simply to<br class="desktop-br"> know, but to become capable of<br class="desktop-br"> discovering what we cannot yet<br class="desktop-br"> imagine.</h1>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="subthesis">A bounded learner cannot carry<br>the whole world.</p>
+</section>
+
+<!-- 3D-Projected Encounter Invitations (lockstep with WebGL anchors) -->
+<button type="button" id="lbl-crab" class="phenom-label" data-enter="crab">
+  <span>Beyond sight</span>
+  <span class="dash" aria-hidden="true"></span>
+  <span class="hint">Enter</span>
+</button>
+<button type="button" id="lbl-galileo" class="phenom-label" data-enter="galileo">
+  <span>Four points of light</span>
+  <span class="dash" aria-hidden="true"></span>
+  <span class="hint">Enter</span>
+</button>
+<button type="button" id="lbl-photo51" class="phenom-label" data-enter="photo51">
+  <span>The shadow of a structure</span>
+  <span class="dash" aria-hidden="true"></span>
+  <span class="hint">Enter</span>
+</button>
+
+<!-- 3D-Projected Stratum Leader Pills (4 epistemic modes of observation, visible when strata separate) -->
+<button type="button" id="stratum-pill-0" class="stratum-pill"><span class="num">I</span><span>Appearance</span></button>
+<button type="button" id="stratum-pill-1" class="stratum-pill"><span class="num">II</span><span>Record</span></button>
+<button type="button" id="stratum-pill-2" class="stratum-pill"><span class="num">III</span><span>Geometry</span></button>
+<button type="button" id="stratum-pill-3" class="stratum-pill"><span class="num">IV</span><span>Field</span></button>
+
+<!-- 3D-Projected Spectral Plate Labels (Encounter I 3D Stack) -->
+<button type="button" id="spec-lbl-radio" class="spec-label" data-crab-band="radio">VLA · Radio</button>
+<button type="button" id="spec-lbl-infrared" class="spec-label" data-crab-band="infrared">Spitzer · Infrared</button>
+<button type="button" id="spec-lbl-optical" class="spec-label" data-crab-band="optical">Hubble · Visible</button>
+<button type="button" id="spec-lbl-ultraviolet" class="spec-label" data-crab-band="ultraviolet">XMM · Ultraviolet</button>
+<button type="button" id="spec-lbl-xray" class="spec-label" data-crab-band="xray">Chandra · X-ray</button>
+
+<!-- 3D-Projected Taurus Star Labels (Encounter I Beats 1-3: Taurus / 1054 / Gone) -->
+<span id="taurus-lbl-0" class="astro-tag" aria-hidden="true">Aldebaran</span>
+<span id="taurus-lbl-1" class="astro-tag" aria-hidden="true">Elnath</span>
+<span id="taurus-lbl-2" class="astro-tag" aria-hidden="true">ζ Tau · southern horn</span>
+
+<!-- 3D-Projected Galilean Eyepiece Compass Markers (Encounter II Beats 2-7) -->
+<span id="gal-rim-east" class="rim-tag" aria-hidden="true">Ori. · East</span>
+<span id="gal-rim-west" class="rim-tag" aria-hidden="true">Occ. · West</span>
+
+<!-- Accumulating Galilean Nightly Ink Shorthand Record (Encounter II Beats 2-7) -->
+<aside id="galileo-notebook" class="galileo-notebook" hidden aria-hidden="true">
+  <p class="gal-nb-title">Ianuarius 1610</p>
+  <div class="gal-nb-axis"><span>Ori.</span><span>○</span><span>Occ.</span></div>
+  <div id="galileo-nb-rows" class="gal-nb-rows"></div>
+</aside>
+
+<!-- 3D-Projected Bragg Proof Callouts (Encounter III Beats 6-7) -->
+<span id="diff-callout-layer4" class="proof-callout" aria-hidden="true">
+  <span class="proof-line"></span>
+  <span>layer line 4 · extinguished (⅜)</span>
+</span>
+<span id="diff-callout-arc34" class="proof-callout" aria-hidden="true">
+  <span class="proof-line"></span>
+  <span>3.4 Å · stacked base arcs</span>
+</span>
+
+<!-- Stratum Isolation Annotation Card -->
+<aside id="stratum-note" class="stratum-note" hidden aria-live="polite">
+  <div class="stratum-note-top">
+    <span id="stratum-note-title" class="stratum-note-title">Stratum</span>
+    <button type="button" id="btn-stratum-clear" class="stratum-note-close">All modes</button>
+  </div>
+  <p id="stratum-note-sub" class="stratum-note-sub"></p>
+  <p id="stratum-note-desc" class="stratum-note-desc"></p>
+  <p id="stratum-note-meta" class="stratum-note-meta"></p>
+</aside>
+
+<!-- Active Encounter Top-Left Guided Narration & Story Controls -->
+<aside id="encounter-header" class="encounter-header" hidden aria-live="polite">
+  <p id="encounter-kicker" class="encounter-kicker"></p>
+  <h2 id="encounter-title" class="encounter-title"></h2>
+  <p id="story-slate" class="story-slate"></p>
+  <p id="encounter-line" class="encounter-line"></p>
+  <div id="story-bar" class="story-bar" role="group" aria-label="Guided narration controls">
+    <button type="button" id="btn-story-play" class="story-btn story-play" title="Play or pause guided narration (Space)">
+      <span class="speak-dot" aria-hidden="true"></span>
+      <span id="story-play-label">Play</span>
+    </button>
+    <button type="button" id="btn-story-prev" class="story-btn story-step" aria-label="Previous chapter" title="Previous (←)">‹</button>
+    <div id="story-dots" class="story-dots" role="tablist" aria-label="Encounter chapters"></div>
+    <button type="button" id="btn-story-next" class="story-btn story-step" aria-label="Next chapter" title="Next (→)">›</button>
+    <span id="story-counter" class="story-counter">1 / 9</span>
+    <span class="story-sep" aria-hidden="true"></span>
+    <button type="button" id="btn-story-voice" class="story-btn is-active" title="Toggle spoken TTS narration">Voice</button>
+    <div class="story-progress-track" aria-hidden="true">
+      <div id="story-progress-fill" class="story-progress-fill"></div>
+    </div>
+  </div>
+</aside>
+
+<!-- Encounter I: Logarithmic Electromagnetic Spectrum Ruler (380-750 nm eye vs. 1 pm - 1 m instruments) -->
+<svg id="em-ruler" class="em-ruler" viewBox="0 0 520 58" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+
+<!-- Quiet Resting Sky Bottom-Left Cue (echoes reference.png restraint; reveals Strata when clicked) -->
+<button type="button" id="sky-cue" class="sky-cue" data-action="mode-strata" aria-label="Separate into four modes of observation">
+  <span class="sky-cue-mark" aria-hidden="true"></span>
+  <span class="sky-cue-label">Modes of observation · S</span>
+</button>
+
+<!-- Bottom Navigation Dock (visible only in Strata mode, keeping Resting Sky unobstructed) -->
+<div id="dock-nav" class="dock" hidden role="toolbar" aria-label="Spatial environment controls">
+  <div class="dock-group">
+    <button type="button" class="pill-btn" data-action="mode-sky">← Sky</button>
+  </div>
+  <div class="slider-wrap">
+    <label for="depth-slider" class="slider-label">Depth</label>
+    <input id="depth-slider" class="hair-slider" type="range" min="0" max="100" value="0" aria-label="Strata separation depth">
+    <span id="depth-readout" class="slider-val">0%</span>
+  </div>
+  <span class="dock-sep" aria-hidden="true"></span>
+  <div class="dock-group">
+    <button type="button" class="pill-btn serif-pill" data-enter="crab">I · Beyond sight</button>
+    <button type="button" class="pill-btn serif-pill" data-enter="galileo">II · Four points</button>
+    <button type="button" class="pill-btn serif-pill" data-enter="photo51">III · Diffraction</button>
+  </div>
+  <button type="button" id="btn-reset" class="pill-btn" hidden title="Reset camera (R)">Reset</button>
+</div>
+
+<!-- Active Encounter Scientific Instrument Dock -->
+<div id="dock-encounter" class="dock" hidden role="toolbar" aria-label="Encounter scientific controls">
+  <button type="button" id="btn-return-sky" class="pill-btn">← Sky</button>
+  <span class="dock-sep" aria-hidden="true"></span>
+
+  <!-- Encounter I: Crab Multiwavelength Spectrum + 3D Stack + Pulsar Audio -->
+  <div class="enc-controls" data-for="crab" hidden>
+    <button type="button" class="pill-btn is-active" data-crab-band="all">All 5</button>
+    <button type="button" class="pill-btn" data-crab-band="radio">Radio</button>
+    <button type="button" class="pill-btn" data-crab-band="infrared">IR</button>
+    <button type="button" class="pill-btn" data-crab-band="optical">Visible</button>
+    <button type="button" class="pill-btn" data-crab-band="ultraviolet">UV</button>
+    <button type="button" class="pill-btn" data-crab-band="xray">X-ray</button>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button type="button" id="btn-crab-stack" class="pill-btn">3D Spectral Stack</button>
+    <button type="button" id="btn-crab-sound" class="pill-btn">Pulsar 33.8 ms · Sound</button>
+  </div>
+
+  <!-- Encounter II: Galileo Jan 1610 Nights / Live UTC + 3D Time-Helix & Orbit Unfolding -->
+  <div class="enc-controls" data-for="galileo" hidden>
+    <button type="button" id="btn-galileo-padua" class="pill-btn is-active">Padua 1610</button>
+    <button type="button" id="btn-galileo-live" class="pill-btn">Live UTC</button>
+    <div id="galileo-night-wrap" class="slider-wrap">
+      <button type="button" id="btn-galileo-play" class="pill-btn">Play nights</button>
+      <input id="galileo-night-slider" class="hair-slider" type="range" min="0" max="8" step="0.05" value="6" aria-label="Padua January 1610 night">
+      <span id="galileo-night-label" class="slider-val" style="min-width:64px">13 Jan 1610</span>
+    </div>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <div class="slider-wrap">
+      <label for="galileo-unfold-slider" class="slider-label">Unfold</label>
+      <input id="galileo-unfold-slider" class="hair-slider" type="range" min="0" max="100" value="0" aria-label="Unfold time helices into Keplerian orbits">
+      <span id="galileo-unfold-label" class="slider-val" style="min-width:92px">Eyepiece</span>
+    </div>
+  </div>
+
+  <!-- Encounter III: Live GPU Bessel J0 Diffraction + 3D Scatterer Helix Controls -->
+  <div class="enc-controls" data-for="photo51" hidden>
+    <button type="button" class="pill-btn" data-diff-preset="0">I Atom</button>
+    <button type="button" class="pill-btn" data-diff-preset="1">II Column</button>
+    <button type="button" class="pill-btn" data-diff-preset="2">III Helix</button>
+    <button type="button" class="pill-btn" data-diff-preset="3">IV ½ Turn</button>
+    <button type="button" class="pill-btn is-active" data-diff-preset="4">V ⅜ + Bases</button>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <div class="slider-wrap">
+      <label for="diff-offset-slider" class="slider-label">Phase</label>
+      <input id="diff-offset-slider" class="hair-slider" type="range" min="0" max="500" value="375" aria-label="Second strand helical phase offset">
+      <span id="diff-offset-val" class="slider-val" style="min-width:58px">0.375 (⅜)</span>
+    </div>
+    <div class="slider-wrap">
+      <label for="diff-radius-slider" class="slider-label">Radius</label>
+      <input id="diff-radius-slider" class="hair-slider" type="range" min="0" max="120" value="95" aria-label="Helix radius in angstroms">
+      <span id="diff-radius-val" class="slider-val" style="min-width:38px">9.5 Å</span>
+    </div>
+    <button type="button" id="btn-diff-film" class="pill-btn">Luminous Calculation</button>
+  </div>
+</div>
+
+<!-- Honest Scientific & Artistic Attribution -->
+<p class="credit">
+  <span id="credit-main">CRAB NEBULA / M1</span>
+  <span id="credit-note" class="credit-note">· PROCEDURAL 3D VOLUMETRIC IMPRESSION</span>
+</p>
+
+<!-- In-Space Translucent Glass Reading Sheet: Provisional Thesis (December 2026) -->
+<div id="overlay-thesis" class="sheet-backdrop" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="thesis-dialog-title">
+  <div class="sheet">
+    <div class="sheet-top">
+      <p class="sheet-eyebrow">Provisional thesis · December 2026</p>
+      <button type="button" class="sheet-close" data-close-overlay>Return · Esc</button>
+    </div>
+    <div class="sheet-rule" aria-hidden="true"></div>
+    <h2 id="thesis-dialog-title">A bounded learner cannot carry the whole world.</h2>
+    <div class="thesis-lines">
+      <p>It discovers structure.</p>
+      <p>Compression allows it to carry more.</p>
+      <p>Representation allows it to see differently.</p>
+      <p>Construction allows it to reach further.</p>
+      <p>Contact with reality transforms both its understanding and its instruments.</p>
+      <p>What it understands changes what it can discover next.</p>
+    </div>
+    <p class="sheet-footnote">
+      Held as a provisional intellectual position rather than a settled theory — the enduring purpose of toni.ltd remains to become capable of discovering what we cannot yet imagine.
+    </p>
+  </div>
+</div>
+
+<!-- In-Space Translucent Glass Reading Sheet: About & Scientific Integrity -->
+<div id="overlay-about" class="sheet-backdrop" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="about-dialog-title">
+  <div class="sheet">
+    <div class="sheet-top">
+      <p class="sheet-eyebrow">Spatial environment · Provenance</p>
+      <button type="button" class="sheet-close" data-close-overlay>Return · Esc</button>
+    </div>
+    <div class="sheet-rule" aria-hidden="true"></div>
+    <h2 id="about-dialog-title">Reality determines the geometry. Art direction determines how we encounter it.</h2>
+    <div class="sheet-copy">
+      <p>This environment holds toni.ltd as a single three-dimensional spatial instrument. At rest it preserves the quiet cosmic composition; unseated along depth, four epistemic modes of observation separate into <em>Appearance</em> (what meets the eye or film), <em>Record</em> (aligned wavelengths, nightly logs, and Bragg measurements), <em>Geometry</em> (three-dimensional shells, circular orbits, and a double helix), and <em>Field</em> (forty-eight J2000 stars of Taurus).</p>
+      <p>Each encounter unfolds directly inside this space with chapter-by-chapter guided narration and live interactive instruments — tracing the 1054 supernova across five aligned astronomical wavelengths, unfolding Galileo’s January 1610 observations into three-dimensional Keplerian orbits, and computing X-ray fibre diffraction live on the GPU from a rotating helical scatterer model.</p>
+    </div>
+    <div class="sheet-footnote">
+      <strong>What is measured vs. artistic / simulated:</strong> <span id="about-sky-provenance">The resting Sky reconstructs three-dimensional volumetric depth from our commissioned cosmic nebula artwork (artist’s impression) suspended inside a GPU-generated 360° star dome and live chromatic star optics.</span> Inside <em>Beyond sight</em>, brightness is measured from the 2017 NASA, ESA, NRAO/AUI/NSF &amp; G. Dubner multiwavelength panels and the 2008 NASA/CXC/SAO Chandra core (colour assigned). Inside <em>Four points of light</em>, moon coordinates are computed live via Meeus (Ch. 44). Inside <em>The shadow of a structure</em>, diffraction is calculated live via cylindrically averaged Bessel J₀ scattering (Cu Kα, 1.5418 Å); no archival Photograph 51 scan is loaded.
+    </div>
+  </div>
+</div>
+
+<script type="module" src="src/engine.js"></script>
+</body>
+</html>
