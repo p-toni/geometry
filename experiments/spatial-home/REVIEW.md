@@ -1,75 +1,86 @@
 # Independent Reviewer Context — `experiments/spatial-home/`
 
-This document gives an independent reviewer (human or AI) everything needed to evaluate the **Spatial Intellectual Environment** prototype for `toni.ltd` on its own merits — without reading the full conversation history.
+This document gives an independent reviewer (human or AI) what is needed to evaluate the **Spatial Intellectual Environment** prototype for `toni.ltd` without reading the conversation history. It describes **Iteration 2**.
 
-## 1. Purpose & Creative Brief
+> Status: experimental. Isolated from production (`src/`, `content/`, `public/`, `fieldwork/` untouched). Not proposed for production migration.
 
-This prototype explores what happens when **two references meet** inside one unified browser canvas:
+## 1. Purpose
 
-1. **The Cosmic Home aesthetic** (quiet dark-sky composition, editorial Junicode typography, three live invitations to reality).
-2. **STRATA Canvas Engine** (an environment built from independently controllable spatial strata with continuous depth separation, isolation, orbit, zoom, and pan — rather than a flat webpage with effects added afterward).
+The prototype asks what happens when two references meet in one browser canvas:
 
-### Intellectual hierarchy
+1. **The Cosmic Home artwork** — the approved quiet dark-sky composition, editorial typography and three invitations to reality.
+2. **STRATA** — an environment built from independently controllable spatial strata with continuous depth separation, isolation, orbit, zoom and pan.
+
 - **Enduring purpose (leads):** *"We understand not simply to know, but to become capable of discovering what we cannot yet imagine."*
-- **Provisional December 2026 thesis (secondary, held lightly):** Seven lines surfaced inside the translucent `thesis` glass sheet and threaded organically across the five strata (`I Language`, `II Phenomena`, `III Optics`, `IV Matter`, `V Field`).
+- **Provisional December 2026 thesis (secondary):** available in the `thesis` reading sheet. It is no longer mapped onto the strata.
 
-### Two architectural bets introduced during exploration
-1. **100% Procedural GPU-Baked WebGL2 Sky (zero static sky rasters):** Replacing static sky images (`background.webp`, `star.webp`, `nebula.webp`) with a GPU-baked `1024×512` 360° sky dome + 2,400 Gaussian 3D stars + procedural chromatic diffraction-spike star shader + GPU-baked `224×168×48 RGBA16F` 3D volumetric shock-filament Crab Nebula (+ 2,200 3D dust knots). This eliminates flat-card artifacts and viewport edge seams when orbiting or unseating Strata, while locking frame rate to 60 FPS on Retina displays.
-2. **No parallel encounter pages:** Rather than linking out to standalone fullscreen films (`experiments/three-encounters/`), all three encounters inhabit the same 3D environment with **chapter-by-chapter storytelling narration** (27 chapters total, synthesized via ElevenLabs `eleven_v4`, voice *George*) paired with **interruptible live 3D instruments**.
+## 2. What changed in Iteration 2
 
----
+Iteration 2 responds to the independent review of Iteration 1 (PR #24, first commit).
 
-## 2. How to Run & Inspect
+| Review point | Iteration 2 response |
+|---|---|
+| Procedural purity is not a goal; compare against the approved artwork | Three live sky modes: `?sky=hybrid` (default), `?sky=artwork`, `?sky=procedural`. **Hybrid** reconstructs volumetric depth directly from the approved nebula artwork with a 56-step jittered GPU raymarch (warm ionisation fronts forward, cool synchrotron webs recessed), plus 3,000 colour-sampled filament knots and a faint procedural under-glow. At rest it matches the artwork; in STRATA it opens into genuine depth. |
+| Delicate filament detail in STRATA | Nebula extrusion reduced ~30% (1.92 → 1.34 world units) and the depth kernel tightened, recovering filament detail without flattening. |
+| STRATA described the website's construction; forced thesis mappings | Strata redefined as **four modes of observation**, with no thesis sentences attached: **I · Appearance** (what meets the eye or film), **II · Record** (what instruments and patience register), **III · Geometry** (what representation reconstructs), **IV · Field** (the larger sky). Each mode shows the same three phenomena differently — e.g. Crab: 1054 guest star → five aligned wavelengths → 3D shell and pulsar axis. |
+| Encounters must keep distinct authored character | Per-encounter atmosphere: cold spectral blue (*Beyond sight*), warm Paduan brass and ink (*Four points of light*), silver-halide darkroom (*The shadow of a structure*). |
+| Reduce visible interface footprint | Resting Sky shows only wordmark, top navigation, purpose, threshold line, three invitations and a quiet `Modes of observation · S` cue. The dock appears only in STRATA and encounters. |
+| Narration was theatrical and contained overclaims | Script rewritten in an understated voice. Removed prescribed emotions and invented gestures; corrected the Crab expansion claim, qualified the X-ray optics claim, restored *"It ruled out most of the molecules it might have been."* Further corrections in §5. |
+| Mobile hid the EM ruler, Galileo notebook and diffraction evidence | All three preserved at `375×812` above a compact single-row dock. |
+| No deep links / history | `#sky`, `#strata`, `#strata/1..4`, `#crab/1..9`, `#galileo/1..10`, `#diffraction/1..8`, `#thesis`, `#about` with `pushState`/`popstate`. |
+| Hidden tab did not pause narration | `visibilitychange` pauses narration, pulsar audio and rendering. |
+| Space intercepted focused buttons | Global Space shortcut ignores focused interactive elements. |
+| Reduced motion still animated | `prefers-reduced-motion` snaps transitions, freezes ambient motion and renders on demand. |
+| Render loop ran while idle | Resting Sky sleeps at **0 FPS** after ~1.4 s idle; wakes on input, resize or asset load; live Galilean moons refresh once a minute. |
 
-Completely self-contained static directory — no build step, no external network calls at runtime, zero modifications to production (`src/`, `content/`, `public/`, `fieldwork/`):
+## 3. How to run
+
+Self-contained static directory, no build step, no runtime network calls:
 
 ```sh
-python3 -m http.server 4195 --bind 127.0.0.1 --directory experiments/spatial-home
+python3 -m http.server 4195 --bind 127.0.0.1 --directory experiments
 ```
 
-- Open **http://127.0.0.1:4195/** (default clean experience).
-- Open **http://127.0.0.1:4195/?perf** for the opt-in GPU/FPS telemetry HUD.
+- http://127.0.0.1:4195/spatial-home/ — default (hybrid sky)
+- `?sky=artwork` / `?sky=procedural` — comparison modes
+- `?perf` — GPU/FPS telemetry (shows `IDLE SLEEP · 0 FPS` at rest)
 
-### Controls
-- **Resting Sky / Strata:** `Drag` to orbit, `Shift + Drag` to pan, `Scroll` to zoom, `S` or **Depth** slider to unseat five 3D strata, `1`–`5` or click any glass slab/pill to isolate a stratum, `R` to reset camera, `Esc` to return.
-- **Inside any Encounter:** `Space` or **Play** starts/pauses narrated chapter playback; `←` / `→` or chapter dots jump directly; **Voice** toggles audio; touching any scientific control (wavelength bands, 3D Spectral Stack, pulsar sound, Padua/Live UTC, Unfold slider, Diffraction presets, Phase/Radius sliders, Silver-Halide Film) gracefully pauses auto-advance while keeping full interactive control.
+**Controls.** Resting Sky / STRATA: drag to orbit, Shift-drag to pan, scroll to zoom, `S` or the cue to separate the four modes, `1`–`4` or a pill to isolate a mode, `R` to reset, `Esc` to return. Encounters: `Space` or **Play**, `←`/`→` or chapter dots, **Voice** toggles audio; touching any instrument pauses auto-advance.
 
----
+## 4. Evidence
 
-## 3. What Each Native Encounter Contains
+Screenshots for this iteration are in [`review/iteration-2/`](review/iteration-2/): three-way sky comparison at rest and in STRATA, each isolated mode, key encounter chapters, and mobile (`375×812`) evidence. Full-length screen recordings of the three encounter journeys and a STRATA tour were produced locally and shared with the project owner (not committed, for size).
 
-| Encounter | Chapters | Visual & Computational Choreography | Scientific Integrity |
-|---|---|---|---|
-| **I · Beyond sight** | 9 (`crab-01`..`09`) | Real J2000 Taurus starfield (`Aldebaran`, `Elnath`, `ζ Tau`) → 4 July 1054 daylight supernova flare → empty sky → opening telescope aperture bloom across Hubble Visible, Spitzer IR, VLA Radio, XMM-Newton UV, 2008 Chandra pulsar core (with hairline wavefront ripples + optional 33.8 ms Web Audio pulse), and 3D Spectral Stack + logarithmic EM ruler (`1 pm … 1 m` vs. `the eye`). | Measured brightness from 2017 NASA/ESA/NRAO/G. Dubner panels + 2008 Chandra core; colour explicitly credited as assigned. Opening Crab volume explicitly credited as procedural artistic impression. |
-| **II · Four points of light** | 10 (`galileo-01`..`10`) | Wide Padua night sky → glides into brass Galilean eyepiece (`Ori. · East` / `Occ. · West`) across Jan 7–15, 1610 (with clouds on Jan 9 & 14) while accumulating a live right-side `Ianuarius 1610` nightly ink shorthand record → lifts smoothly into 3D sinusoidal time-helices → tilts overhead into concentric circular orbits. Also switches to **Live UTC** at any moment. | Positions computed live from Meeus (Ch. 44) Galilean satellite theory (`lib/jovian.js`), both for Padua `17:00 UT` and live UTC. |
-| **III · The shadow of a structure** | 8 (`diff-01`..`08`) | Beat 1 hides the 3D helix and presents the unexplained Silver-Halide shadow alone (no spoiler) → Beat 2 opens the 3D scatterer builder beside the film (`1 atom` → `column` → `coil / X-cross` → `½ turn` → `⅜ turn` extinguishing layer line 4 with Bragg-computed hairline callout → `stacked bases` with `3.4 Å` arc callout → `silver-halide film`). | 100% live GPU cylindrically averaged Bessel $J_0$ diffraction (`Cu Kα 1.5418 Å`). **No archival Photograph 51 scan is included or loaded anywhere.** |
+Verification (headless Chrome, Apple M4 Metal, `1440×900 @ 2×` and `375×812 @ 2×`): `pnpm lint` 0 warnings / 0 errors; 0 console errors; 0 failed requests; Resting Sky idles at 0 FPS.
 
----
+## 5. Narration
 
-## 4. Measured Performance & Verification
+Text lives in [`src/encounters-script.js`](src/encounters-script.js). Targeted corrections applied after the Iteration 2 script review:
 
-Measured locally in headless Chromium (`1440×900` @ `2×` DPR = `2880×1800` backing buffer) on macOS Apple M4 Metal:
-- **Resting Sky (`?perf`):** **60 FPS** (`p50 16.7ms / p95 18.2ms`, `64 draws`, **`7.5ms`** one-time startup GPU bake of `224×168×48 RGBA16F` 3D volume + `1024×512` sky dome).
-- **3D Strata (`?perf`):** **60 FPS** (`p50 16.7ms / p95 18.0ms`, `71 draws`).
-- **RAF hygiene:** Pauses `requestAnimationFrame` on `document.hidden`; hoisted scratch vectors & cached DOM widths (zero layout reads in RAF); diffraction GPU integral recomputes only when structure parameters change; next-beat audio preloads during playback.
-- **Checks passed:** `pnpm lint` (`oxlint`, 0 warnings, 0 errors); 0 console errors and 0 failed network requests (`manifest.json` + MP3 clips HTTP 200); visual checks on `1440×900` across Resting Sky, Strata, and all three encounters, plus `375×812` Resting Sky layout.
+- **SN 1054:** the guest star is attributed to Song court records near Tianguan (ζ Tauri) rather than to a specific act by Yang Weide; the contested "653 nights" figure is replaced by "nearly two years, until April 1056".
+- **Radio band:** the 2017 Dubner et al. VLA image is at 3 GHz (≈10 cm), not 20 cm; ratio to visible light corrected to "some two hundred thousand times"; removed the inaccurate "thermal gas shell" claim (radio traces synchrotron emission filling the nebula). EM-ruler bands for radio, UV (XMM-OM 291 nm) and X-ray (Chandra 0.5–8 keV) corrected to match.
+- **X-ray core:** "vanishes completely" softened to "the filamentary cage falls away".
+- **Galileo, 8 Jan:** removed the invented expectation; uses his own words ("led by I know not what fate"). **13 Jan:** "very nearly on one straight line" (he noted the western three were not exactly aligned).
+- **Diffraction:** fourth layer line "almost absent" rather than "missing"; "fibre tilt" → molecular misalignment; the computed pattern "comes to resemble" the B-form photograph rather than "converges on" it.
+- Final sentences of all three encounters preserved.
 
-### Not yet tested / known gaps before any production promotion
-1. **Real mobile devices & non-Chrome browsers:** Not tested on physical iOS Safari / Android (notably `WebGL3DRenderTarget` + `UnsignedByteType` fallback path and iOS audio autoplay/unlock), Firefox, or low-end integrated GPUs.
-2. **WebGL fallback & context loss:** No static non-WebGL fallback page or `webglcontextlost` recovery yet.
-3. **Accessibility:** Basic focus rings, keyboard shortcuts, and `prefers-reduced-motion` damping exist, but a full screen-reader and mobile touch-gesture audit has not been run.
-4. **Asset weight:** Directory is ~13 MB total (~8.6 MB for 27 MP3 clips at 128 kbps + ~2.1 MB unminified vendored Three.js + ~1.8 MB NASA JPEGs). Audio loads lazily per beat + next-beat preload, so initial Sky transfer excludes MP3s, but production would want minified Three.js and 64–96 kbps Opus/MP3 or CDN hosting.
-5. **Media & audio rights confirmation before publication:**
-   - Confirm commercial/publication licensing for NRAO/G. Dubner (CC BY 4.0) and ESA/XMM-Newton Crab panels on `toni.ltd` (same open item as PR #21 / #23).
-   - Confirm ElevenLabs `eleven_v4` commercial/web-publication rights for the generating account tier (audio generated from `src/encounters-script.js` via `scripts/generate-tts.mjs`).
-   - Photograph 51 copyright risk is **fully resolved** (never included or loaded).
+### Audio status — not yet regenerated
 
----
+The studio narration has **not** been regenerated for Iteration 2, and the player does not use the Iteration 1 clips (`audio/manifest.json` is empty, so narration falls back to the browser voice or timed reading of the corrected text). Reasons:
 
-## 5. Decisions & Questions for the Independent Reviewer
+1. **Publication rights.** The ElevenLabs account that generated the Iteration 1 clips is on the **Free** plan. ElevenLabs' terms limit free-plan output to non-commercial use and require attribution ("elevenlabs.io") when published. Commercial/web-publication rights require a paid plan, and only apply to audio generated while subscribed.
+2. **Quota.** The corrected script is ~6,300 characters; the account has ~2,500 remaining this cycle.
 
-1. **Aesthetic poise vs. technical craft:** Does the 100% procedural volumetric sky preserve the stillness, depth, and wonder of the Cosmic Home direction — or does anything feel artificial or over-engineered?
-2. **Unified encounters vs. parallel pages:** Does inhabiting all three encounters inside one unbroken spatial canvas (with zoomed-in Play/TTS narration + interruptible 3D instruments) clearly beat the separate-pages model of `experiments/three-encounters/`, or did anything precious get lost?
-3. **STRATA mode:** Does separating the five conceptual strata (`Language / Phenomena / Optics / Matter / Field`) deepen the intellectual home and justify the UI footprint, or does it compete with the quiet Resting Sky?
-4. **Storytelling & visual sync:** Listen through at least one encounter with **Play** (`Space`). Do the zoomed-in stories (Kaifeng 1054, Padua 1610, King's College 1952) earn their ~2-minute pace, and do the visual reveals (Taurus labels, Padua zoom-in + nightly notebook, solo Beat-1 mystery shadow + Bragg callouts) land cleanly without clutter?
-5. **Path to production (if endorsed):** What is the minimal set of fixes (mobile/Safari verification, WebGL fallback, a11y, audio weight/licensing, routing integration with existing `/writing`, `/thesis`, `/who`) needed before promoting this as a candidate for `toni.ltd`?
+The 27 Iteration 1 MP3s remain in `audio/` from the first commit but are unreferenced. They contain the superseded theatrical script and were published without ElevenLabs attribution. Whether to delete them from the branch is an open decision for the project owner.
+
+## 6. Known gaps (unchanged unless noted)
+
+1. Not tested on physical iOS Safari / Android, Firefox or low-end GPUs.
+2. No non-WebGL fallback or `webglcontextlost` recovery.
+3. No full screen-reader or touch-gesture audit.
+4. Media rights: confirm NRAO/G. Dubner (CC BY 4.0) and ESA/XMM-Newton panel licensing for publication on `toni.ltd`. Photograph 51 is never included or loaded.
+5. Minor polish noted: the guest-star flare overlaps the "ζ Tau" label on chapter 2; on narrow phones the diffraction film's right edge is slightly cropped.
+
+## 7. For the next review
+
+Please focus on **experiencing the whole creation** rather than on new capabilities: open the Resting Sky, separate the four modes, enter each encounter from the sky, play it through (Voice muted until approved audio exists), and return. Does the environment produce more wonder than the original cosmic homepage, or mainly technical impressiveness?

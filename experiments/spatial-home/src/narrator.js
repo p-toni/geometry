@@ -294,15 +294,16 @@ export function createNarrator({ onBeatChange, onStateChange, onProgress }) {
   }
 
   return {
-    enter(encKey) {
+    enter(encKey, startIdx = 0) {
       clearAudioAndTimers();
       activeEncounter = encKey;
-      beatIdx = 0;
-      playing = false;
       const script = getScript();
-      const firstBeat = script ? script.beats[0] : null;
+      const maxIdx = script ? Math.max(0, script.beats.length - 1) : 0;
+      beatIdx = Math.max(0, Math.min(maxIdx, startIdx));
+      playing = false;
+      const initialBeat = script ? script.beats[beatIdx] : null;
       onProgress?.(0);
-      if (firstBeat) onBeatChange?.(encKey, firstBeat, 0);
+      if (initialBeat) onBeatChange?.(encKey, initialBeat, beatIdx);
       emitState();
     },
 

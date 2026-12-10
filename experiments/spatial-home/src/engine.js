@@ -7,7 +7,13 @@ import { DIFFRACTION_PRESETS, createDiffractionSystem } from './diffraction.js';
 import { ENCOUNTER_SCRIPTS } from './encounters-script.js';
 import { createNarrator } from './narrator.js';
 
-const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const urlParams = new URLSearchParams(window.location.search);
+const rawSkyParam = (urlParams.get('sky') || 'hybrid').toLowerCase();
+const SKY_MODE = ['artwork', 'procedural', 'hybrid'].includes(rawSkyParam) ? rawSkyParam : 'hybrid';
+const SHOW_PERF = urlParams.has('perf');
+
+const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+let reducedMotion = reducedMotionQuery.matches;
 
 const canvas = document.getElementById('cosmos');
 const renderer = new THREE.WebGLRenderer({
@@ -23,12 +29,13 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
 
-// Master spatial rig holding all 5 strata + encounter stages so camera & tilt choreography stay gimbal-free
+// Master spatial rig holding all 4 epistemic strata + encounter stages so camera & tilt stay gimbal-free
 const strataRig = new THREE.Group();
 strataRig.rotation.order = 'XYZ';
 scene.add(strataRig);
 
-// Five conceptual strata groups (0 = top Language, 4 = bottom Deep Field)
+// Four epistemic Modes of Observation:
+//   0 = I · Appearance | 1 = II · Record | 2 = III · Geometry | 3 = IV · Field
 const stratumGroups = STRATA_DEFS.map((def) => {
   const g = new THREE.Group();
   g.name = `stratum-${def.id}-${def.name.toLowerCase()}`;
@@ -36,24 +43,35 @@ const stratumGroups = STRATA_DEFS.map((def) => {
   return g;
 });
 
+// Idle-frame renderer wake forward declaration (wired once loop initializes)
+let wakeRenderer = () => {};
+
 const loader = new THREE.TextureLoader();
 
-// Build all 5 strata & live computational phenomena inside one unified Three.js scene
+// Build all 4 epistemic strata & live computational phenomena inside one unified Three.js scene
 const starfield = createStarfield(renderer);
 scene.add(starfield.domeGroup);
-stratumGroups[4].add(starfield.group);
+stratumGroups[3].add(starfield.group);
 
 const strataArch = createStrataArchitecture(stratumGroups);
 strataRig.add(strataArch.pillarsGroup);
 strataRig.add(strataArch.floorGridGroup);
 
-const nebulaSys = createNebulaSystem(renderer, loader, stratumGroups[3], stratumGroups[2], stratumGroups[1]);
+const nebulaSys = createNebulaSystem(
+  renderer,
+  loader,
+  stratumGroups[2],
+  stratumGroups[1],
+  stratumGroups[0],
+  SKY_MODE,
+  () => wakeRenderer(),
+);
 strataRig.add(nebulaSys.encounterGroup);
 
-const jovianSys = createJovianSystem(stratumGroups[1], stratumGroups[3]);
+const jovianSys = createJovianSystem(stratumGroups[0], stratumGroups[1], stratumGroups[2]);
 strataRig.add(jovianSys.encounterGroup);
 
-const diffSys = createDiffractionSystem(renderer, stratumGroups[1], stratumGroups[3], stratumGroups[2]);
+const diffSys = createDiffractionSystem(renderer, stratumGroups[0], stratumGroups[1], stratumGroups[2]);
 strataRig.add(diffSys.encounterGroup);
 
 const pulsarAudio = createPulsarAudio();
@@ -121,9 +139,11 @@ const elDepthSlider = document.getElementById('depth-slider');
 const elDepthReadout = document.getElementById('depth-readout');
 const elCreditMain = document.getElementById('credit-main');
 const elCreditNote = document.getElementById('credit-note');
+const elAboutSkyProv = document.getElementById('about-sky-provenance');
 const elStratumNote = document.getElementById('stratum-note');
 const elStratumNoteTitle = document.getElementById('stratum-note-title');
-const elStratumNoteThesis = document.getElementById('stratum-note-thesis');
+const elStratumNoteSub = document.getElementById('stratum-note-sub');
+const elStratumNoteDesc = document.getElementById('stratum-note-desc');
 const elStratumNoteMeta = document.getElementById('stratum-note-meta');
 const elBtnReset = document.getElementById('btn-reset');
 const elDockNav = document.getElementById('dock-nav');
@@ -143,6 +163,17 @@ const elStoryVoice = document.getElementById('btn-story-voice');
 const elStoryProgressFill = document.getElementById('story-progress-fill');
 const elEmRuler = document.getElementById('em-ruler');
 
+// Update provenance prose honestly for the active sky rendering mode
+if (elAboutSkyProv) {
+  if (SKY_MODE === 'procedural') {
+    elAboutSkyProv.textContent = 'The resting Sky is rendered 100% procedurally in WebGL2 — an infinite 360° star dome, chromatic optical star shader, and GPU-baked 3D volumetric Crab Nebula (artist’s impression).';
+  } else if (SKY_MODE === 'artwork') {
+    elAboutSkyProv.textContent = 'The resting Sky displays our commissioned cosmic nebula and optical star artwork planes (artist’s impression) suspended inside a GPU-generated 360° star dome.';
+  } else {
+    elAboutSkyProv.textContent = 'The resting Sky reconstructs continuous 3D volumetric depth directly from our commissioned cosmic nebula artwork via real-time GPU raymarching and 3,000 color-sampled filament knots (artist’s impression), inside a GPU-generated 360° star dome and chromatic optical star shader.';
+  }
+}
+
 // Projected 3D->2D HTML labels for the 3 phenomena
 const phenomLabels = {
   crab: document.getElementById('lbl-crab'),
@@ -150,7 +181,7 @@ const phenomLabels = {
   photo51: document.getElementById('lbl-photo51'),
 };
 
-// Projected 3D->2D HTML callout badges for the 5 strata
+// Projected 3D->2D HTML callout badges for the 4 epistemic strata
 const stratumPills = STRATA_DEFS.map((d) => document.getElementById(`stratum-pill-${d.id}`));
 
 // Projected 3D->2D spectral plate badges inside Encounter I
@@ -176,12 +207,59 @@ const overlays = {
 };
 
 // ---------------------------------------------------------------------------
+// URL HASH & BROWSER HISTORY DEEP LINKS (#sky, #strata/1..4, #crab/1..9, #galileo/1..10, #diffraction/1..8)
+// ---------------------------------------------------------------------------
+let suppressHashSync = false;
+
+function encounterKeyToSlug(key) {
+  return key === 'photo51' ? 'diffraction' : key;
+}
+
+function slugToEncounterKey(slug) {
+  if (slug === 'crab' || slug === 'galileo') return slug;
+  if (slug === 'diffraction' || slug === 'photo51') return 'photo51';
+  return null;
+}
+
+function computeCanonicalHash() {
+  if (app.overlay === 'thesis') return '#thesis';
+  if (app.overlay === 'about') return '#about';
+  if (app.mode === 'encounter' && app.activeEncounter) {
+    const slug = encounterKeyToSlug(app.activeEncounter);
+    const beatNum = (narrator.getState().beatIdx || 0) + 1;
+    return `#${slug}/${beatNum}`;
+  }
+  if (app.mode === 'strata') {
+    return app.isolatedIdx !== null ? `#strata/${app.isolatedIdx + 1}` : '#strata';
+  }
+  return '#sky';
+}
+
+function syncUrlHash(push = false) {
+  if (suppressHashSync) return;
+  const nextHash = computeCanonicalHash();
+  const currentHash = window.location.hash || '#sky';
+  if (nextHash === currentHash) return;
+  const nextUrl = `${window.location.pathname}${window.location.search}${nextHash}`;
+  try {
+    if (push) {
+      window.history.pushState(null, '', nextUrl);
+    } else {
+      window.history.replaceState(null, '', nextUrl);
+    }
+  } catch {
+    // Sandboxed / opaque origins may restrict history API
+  }
+}
+
+// ---------------------------------------------------------------------------
 // MODE & TRANSITION HELPERS
 // ---------------------------------------------------------------------------
 function syncUI() {
   rootEl.dataset.mode = app.mode;
   rootEl.dataset.encounter = app.activeEncounter || '';
   rootEl.dataset.overlay = app.overlay || '';
+  rootEl.dataset.skyMode = SKY_MODE;
 
   // Top nav & dock active highlights
   document.querySelectorAll('[data-action="mode-sky"]').forEach((b) => {
@@ -204,11 +282,12 @@ function syncUI() {
   }
   if (elDepthReadout) elDepthReadout.textContent = `${pct}%`;
 
-  // Stratum isolation note card
+  // Stratum isolation note card (epistemic Mode of Observation — no forced thesis mapping!)
   if (app.mode === 'strata' && app.isolatedIdx !== null) {
     const def = STRATA_DEFS[app.isolatedIdx];
-    elStratumNoteTitle.textContent = `Stratum ${def.numeral} · ${def.name}`;
-    elStratumNoteThesis.textContent = def.thesis;
+    elStratumNoteTitle.textContent = `Mode ${def.numeral} · ${def.name}`;
+    if (elStratumNoteSub) elStratumNoteSub.textContent = def.subtitle;
+    if (elStratumNoteDesc) elStratumNoteDesc.textContent = def.desc;
     elStratumNoteMeta.textContent = def.note;
     elStratumNote.hidden = false;
   } else {
@@ -228,9 +307,9 @@ function syncUI() {
     el.setAttribute('aria-hidden', open ? 'false' : 'true');
   });
 
-  // Dock swap: navigation dock vs. encounter instrument controls
+  // Quiet Resting Sky chrome: hide bottom navigation dock on Resting Sky; reveal cleanly in Strata & Encounters!
   const inEnc = app.mode === 'encounter' && app.activeEncounter;
-  elDockNav.hidden = Boolean(inEnc);
+  elDockNav.hidden = app.mode !== 'strata';
   elDockEncounter.hidden = !inEnc;
   elEncounterHeader.hidden = !inEnc;
 
@@ -240,11 +319,17 @@ function syncUI() {
   renderGalileoNotebook();
 
   // Update credit line & encounter header truthfully
+  const skyCreditTag = SKY_MODE === 'procedural'
+    ? '· PROCEDURAL 3D VOLUMETRIC IMPRESSION'
+    : SKY_MODE === 'artwork'
+      ? '· ARTIST’S IMPRESSION (FLAT ARTWORK)'
+      : '· DEPTH-RECONSTRUCTED ARTIST’S IMPRESSION';
+
   if (!inEnc) {
     elCreditMain.textContent = 'CRAB NEBULA / M1';
     elCreditNote.textContent = app.targetStrataSep > 0.25
-      ? '· PROCEDURAL 3D VOLUME · JUPITER: MEEUS CH. 44 · DIFFRACTION: LIVE GPU BESSEL J₀'
-      : '· PROCEDURAL 3D VOLUMETRIC IMPRESSION';
+      ? '· MODES OF OBSERVATION · MEEUS CH. 44 · LIVE GPU BESSEL J₀'
+      : skyCreditTag;
   } else if (app.activeEncounter === 'crab') {
     elEncounterKicker.textContent = 'ENCOUNTER I · MULTIWAVELENGTH OBSERVATION';
     elEncounterTitle.textContent = 'Beyond sight';
@@ -273,6 +358,8 @@ function syncUI() {
     || Math.abs(app.targetPanY) > 0.15
     || app.isolatedIdx !== null;
   if (elBtnReset) elBtnReset.hidden = !cameraMoved;
+
+  wakeRenderer();
 }
 
 // ---------------------------------------------------------------------------
@@ -316,6 +403,8 @@ const narrator = createNarrator({
       diffSys.applyBeat(beat.state);
       updateDiffractionReadout({ keepCaption: true });
     }
+    syncUrlHash(false);
+    wakeRenderer();
   },
   onStateChange(st) {
     if (st.encounter) buildStoryDots(st.encounter);
@@ -343,6 +432,7 @@ const narrator = createNarrator({
       dot.classList.toggle('is-done', i < st.beatIdx);
       dot.setAttribute('aria-selected', i === st.beatIdx ? 'true' : 'false');
     });
+    wakeRenderer();
   },
   onProgress(frac) {
     if (elStoryProgressFill) {
@@ -425,8 +515,9 @@ function updateEmRuler() {
 
   const key = nebulaSys.encounterState.activeBand;
   const dom = EM_DOMAINS[key] || EM_DOMAINS.all;
-  emRulerState.lo += (dom[0] - emRulerState.lo) * 0.08;
-  emRulerState.hi += (dom[1] - emRulerState.hi) * 0.08;
+  const k = reducedMotion ? 1 : 0.08;
+  emRulerState.lo += (dom[0] - emRulerState.lo) * k;
+  emRulerState.hi += (dom[1] - emRulerState.hi) * k;
 
   const pad = 16;
   const spanW = 520 - pad * 2;
@@ -470,7 +561,7 @@ function updateEmRuler() {
   }
 }
 
-function setSkyMode() {
+function setSkyMode({ pushHistory = true } = {}) {
   narrator.exit();
   pulsarAudio.stop();
   syncPulsarButton();
@@ -485,9 +576,10 @@ function setSkyMode() {
   app.targetPanX = 0;
   app.targetPanY = 0;
   syncUI();
+  syncUrlHash(pushHistory);
 }
 
-function setStrataMode(sep = 1.0) {
+function setStrataMode(sep = 1.0, { pushHistory = true, isolate = null } = {}) {
   narrator.exit();
   pulsarAudio.stop();
   syncPulsarButton();
@@ -495,16 +587,17 @@ function setStrataMode(sep = 1.0) {
   app.activeEncounter = null;
   app.overlay = null;
   app.targetStrataSep = Math.max(0, Math.min(1, sep));
-  if (sep <= 0.04) app.isolatedIdx = null;
+  app.isolatedIdx = sep <= 0.04 ? null : isolate;
   app.targetUserPitch = 0;
   app.targetUserYaw = 0;
   app.targetPanX = 0;
   app.targetPanY = 0;
   app.targetZoom = 1.0;
   syncUI();
+  syncUrlHash(pushHistory);
 }
 
-function enterEncounter(key) {
+function enterEncounter(key, { pushHistory = true, startBeat = 0 } = {}) {
   if (!['crab', 'galileo', 'photo51'].includes(key)) return;
   if (key !== 'crab') {
     pulsarAudio.stop();
@@ -520,24 +613,67 @@ function enterEncounter(key) {
   app.targetZoom = 1.0;
   app.targetPanX = 0;
   app.targetPanY = 0;
-  narrator.enter(key);
+  const prevSuppress = suppressHashSync;
+  suppressHashSync = true;
+  narrator.enter(key, startBeat);
+  suppressHashSync = prevSuppress;
   syncUI();
+  syncUrlHash(pushHistory);
 }
 
-function toggleOverlay(name) {
+function toggleOverlay(name, { pushHistory = true } = {}) {
   app.overlay = app.overlay === name ? null : name;
   syncUI();
+  syncUrlHash(pushHistory);
 }
 
-function isolateStratum(idx) {
-  if (app.mode === 'encounter') return;
+function isolateStratum(idx, { pushHistory = true } = {}) {
+  if (app.mode === 'encounter' || idx < 0 || idx >= STRATA_DEFS.length) return;
   if (app.targetStrataSep < 0.35) {
     app.targetStrataSep = 1.0;
     app.mode = 'strata';
   }
   app.isolatedIdx = app.isolatedIdx === idx ? null : idx;
   syncUI();
+  syncUrlHash(pushHistory);
 }
+
+function applyHash(rawHash) {
+  const clean = (rawHash || '').replace(/^#\/?/, '').trim().toLowerCase();
+  suppressHashSync = true;
+  try {
+    if (!clean || clean === 'sky') {
+      setSkyMode({ pushHistory: false });
+      return;
+    }
+    if (clean === 'thesis' || clean === 'about') {
+      app.overlay = clean;
+      syncUI();
+      return;
+    }
+    const parts = clean.split('/');
+    const head = parts[0];
+    const num = parts[1] ? Number.parseInt(parts[1], 10) : NaN;
+    if (head === 'strata') {
+      const iso = Number.isFinite(num) && num >= 1 && num <= STRATA_DEFS.length ? num - 1 : null;
+      setStrataMode(1.0, { pushHistory: false, isolate: iso });
+      return;
+    }
+    const encKey = slugToEncounterKey(head);
+    if (encKey) {
+      const beatIdx = Number.isFinite(num) && num >= 1 ? num - 1 : 0;
+      enterEncounter(encKey, { pushHistory: false, startBeat: beatIdx });
+      return;
+    }
+    setSkyMode({ pushHistory: false });
+  } finally {
+    suppressHashSync = false;
+  }
+}
+
+window.addEventListener('popstate', () => {
+  applyHash(window.location.hash);
+});
 
 // ---------------------------------------------------------------------------
 // ENCOUNTER-SPECIFIC UI BINDINGS
@@ -549,7 +685,7 @@ function updateCrabReadout({ keepCaption = false } = {}) {
     if (key === 'all') {
       if (elStorySlate) elStorySlate.textContent = stacked ? 'ALL FIVE WAVELENGTHS · 3D SPECTRAL STACK' : 'COMPOSITE · ALL FIVE INSTRUMENTS';
       elEncounterLine.textContent = stacked
-        ? 'Five real NASA/ESA/CXC wavelength plates separated along the electromagnetic spectrum — from 20 cm radio down to the 33.8 ms X-ray pulsar core.'
+        ? 'Five real NASA/ESA/CXC wavelength plates separated along the electromagnetic spectrum — from 10 cm radio down to the 33.8 ms X-ray pulsar core.'
         : 'The eye takes in wavelengths within a factor of two. These aligned observations span hundreds of millions.';
     } else {
       const b = CRAB_BANDS.find((x) => x.key === key);
@@ -564,6 +700,7 @@ function updateCrabReadout({ keepCaption = false } = {}) {
   });
   const stackBtn = document.getElementById('btn-crab-stack');
   if (stackBtn) stackBtn.classList.toggle('is-active', stacked);
+  wakeRenderer();
 }
 
 function syncPulsarButton() {
@@ -591,10 +728,12 @@ function renderGalileoNotebook() {
   elGalNotebook.style.opacity = '1';
   const curIdx = Math.round(st.targetDayFloat);
   elGalNbRows.textContent = '';
+  let currentRowEl = null;
   for (let i = 0; i <= Math.min(8, st.notebookUpTo); i++) {
     const row = jovianSys.paduaNotebookRows[i];
     const rowEl = document.createElement('div');
     rowEl.className = `gal-nb-row${i === curIdx ? ' is-current' : ''}`;
+    if (i === curIdx) currentRowEl = rowEl;
     const dateEl = document.createElement('span');
     dateEl.className = 'gal-nb-date';
     dateEl.textContent = row.label;
@@ -612,7 +751,6 @@ function renderGalileoNotebook() {
       row.sparks.forEach((sp) => {
         const dot = document.createElement('span');
         dot.className = 'gal-nb-spark';
-        // Map x in [-26..+26] R_J -> [8%..92%] across the ink line
         const pct = Math.max(6, Math.min(94, 50 + (sp.x / 27) * 44));
         dot.style.left = `${pct.toFixed(1)}%`;
         trackEl.appendChild(dot);
@@ -621,6 +759,9 @@ function renderGalileoNotebook() {
     rowEl.appendChild(dateEl);
     rowEl.appendChild(trackEl);
     elGalNbRows.appendChild(rowEl);
+  }
+  if (currentRowEl && app.width <= 720) {
+    currentRowEl.scrollIntoView({ block: 'nearest' });
   }
 }
 
@@ -654,6 +795,7 @@ function updateGalileoReadout({ keepCaption = false } = {}) {
     playBtn.classList.toggle('is-active', jovianSys.encounterState.playing);
     playBtn.textContent = jovianSys.encounterState.playing ? 'Pause' : 'Play nights';
   }
+  wakeRenderer();
 }
 
 function updateDiffractionReadout({ keepCaption = false } = {}) {
@@ -686,10 +828,11 @@ function updateDiffractionReadout({ keepCaption = false } = {}) {
     filmBtn.classList.toggle('is-active', isFilm);
     filmBtn.textContent = isFilm ? 'Silver-Halide Film' : 'Luminous Calculation';
   }
+  wakeRenderer();
 }
 
 // Wire DOM click & input listeners
-document.querySelectorAll('[data-action="mode-sky"]').forEach((b) => b.addEventListener('click', setSkyMode));
+document.querySelectorAll('[data-action="mode-sky"]').forEach((b) => b.addEventListener('click', () => setSkyMode()));
 document.querySelectorAll('[data-action="mode-strata"]').forEach((b) => {
   b.addEventListener('click', () => setStrataMode(app.mode === 'strata' && app.targetStrataSep > 0.5 ? 0 : 1));
 });
@@ -697,19 +840,39 @@ document.querySelectorAll('[data-overlay]').forEach((b) => {
   b.addEventListener('click', () => toggleOverlay(b.dataset.overlay));
 });
 document.querySelectorAll('[data-close-overlay]').forEach((b) => {
-  b.addEventListener('click', () => { app.overlay = null; syncUI(); });
+  b.addEventListener('click', () => {
+    app.overlay = null;
+    syncUI();
+    syncUrlHash(true);
+  });
 });
 document.querySelectorAll('[data-enter]').forEach((b) => {
   b.addEventListener('click', () => enterEncounter(b.dataset.enter));
-  b.addEventListener('pointerenter', () => { app.hoveredPhenom = b.dataset.enter; });
-  b.addEventListener('pointerleave', () => { if (app.hoveredPhenom === b.dataset.enter) app.hoveredPhenom = null; });
+  b.addEventListener('pointerenter', () => {
+    app.hoveredPhenom = b.dataset.enter;
+    wakeRenderer();
+  });
+  b.addEventListener('pointerleave', () => {
+    if (app.hoveredPhenom === b.dataset.enter) {
+      app.hoveredPhenom = null;
+      wakeRenderer();
+    }
+  });
 });
 
 stratumPills.forEach((pill, i) => {
   if (!pill) return;
   pill.addEventListener('click', () => isolateStratum(i));
-  pill.addEventListener('pointerenter', () => { app.hoveredStratum = i; });
-  pill.addEventListener('pointerleave', () => { if (app.hoveredStratum === i) app.hoveredStratum = null; });
+  pill.addEventListener('pointerenter', () => {
+    app.hoveredStratum = i;
+    wakeRenderer();
+  });
+  pill.addEventListener('pointerleave', () => {
+    if (app.hoveredStratum === i) {
+      app.hoveredStratum = null;
+      wakeRenderer();
+    }
+  });
 });
 
 if (elDepthSlider) {
@@ -719,6 +882,7 @@ if (elDepthSlider) {
     app.mode = v > 0.04 ? 'strata' : 'sky';
     if (v <= 0.04) app.isolatedIdx = null;
     syncUI();
+    syncUrlHash(false);
   });
 }
 
@@ -731,13 +895,15 @@ if (elBtnReset) {
     app.targetPanY = 0;
     app.isolatedIdx = null;
     syncUI();
+    syncUrlHash(false);
   });
 }
 
-document.getElementById('btn-return-sky')?.addEventListener('click', setSkyMode);
+document.getElementById('btn-return-sky')?.addEventListener('click', () => setSkyMode());
 document.getElementById('btn-stratum-clear')?.addEventListener('click', () => {
   app.isolatedIdx = null;
   syncUI();
+  syncUrlHash(true);
 });
 
 // Encounter I controls (interruptible — interacting pauses auto-narration gracefully)
@@ -829,6 +995,7 @@ document.getElementById('btn-diff-film')?.addEventListener('click', () => {
 // ---------------------------------------------------------------------------
 canvas.addEventListener('pointerdown', (e) => {
   if (app.overlay) return;
+  wakeRenderer();
   app.isDragging = true;
   app.isPanDrag = e.shiftKey || e.button === 2;
   app.dragDist = 0;
@@ -844,6 +1011,7 @@ canvas.addEventListener('pointermove', (e) => {
   const mx = e.clientX - rect.left;
   const my = e.clientY - rect.top;
   app.pointerNorm.set((mx / rect.width) * 2 - 1, -(my / rect.height) * 2 + 1);
+  wakeRenderer();
 
   if (app.isDragging) {
     const dx = e.clientX - app.lastPtrX;
@@ -858,10 +1026,10 @@ canvas.addEventListener('pointermove', (e) => {
     } else {
       app.targetUserYaw = Math.max(-1.15, Math.min(1.15, app.targetUserYaw + dx * 0.0045));
       app.targetUserPitch = Math.max(-0.85, Math.min(0.85, app.targetUserPitch + dy * 0.0045));
-      // Gently begin separating strata if dragging generously from Sky mode!
       if (app.mode === 'sky' && Math.hypot(app.targetUserPitch, app.targetUserYaw) > 0.36 && app.targetStrataSep < 0.05) {
         app.targetStrataSep = 0.65;
         app.mode = 'strata';
+        syncUrlHash(true);
       }
     }
     syncUI();
@@ -884,13 +1052,13 @@ canvas.addEventListener('pointerup', (e) => {
   if (!app.isDragging) return;
   app.isDragging = false;
   canvas.releasePointerCapture(e.pointerId);
+  wakeRenderer();
 
   // Clean click (no drag): select stratum in Strata mode, or enter nearest phenomenon in Sky mode
   if (app.dragDist < 6 && !app.overlay) {
     if (app.mode === 'strata' && app.hoveredStratum !== null) {
       isolateStratum(app.hoveredStratum);
     } else if (app.mode === 'sky') {
-      // Check click proximity to the 3 live phenomena anchors
       const entries = Object.entries(PHENOMENA_ANCHORS);
       for (const [key, pos] of entries) {
         projVec.set(pos.x, pos.y, 0.1).applyMatrix4(strataRig.matrixWorld).project(camera);
@@ -915,15 +1083,18 @@ canvas.addEventListener('wheel', (e) => {
 
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  wakeRenderer();
   if (e.key === 'Escape') {
     if (app.overlay) {
       app.overlay = null;
       syncUI();
+      syncUrlHash(true);
     } else if (app.activeEncounter) {
       setSkyMode();
     } else if (app.isolatedIdx !== null) {
       app.isolatedIdx = null;
       syncUI();
+      syncUrlHash(true);
     } else if (app.mode === 'strata') {
       setSkyMode();
     }
@@ -942,6 +1113,7 @@ window.addEventListener('keydown', (e) => {
     app.targetPanY = 0;
     app.isolatedIdx = null;
     syncUI();
+    syncUrlHash(false);
   } else if (['1', '2', '3', '4', '5'].includes(e.key)) {
     const num = Number(e.key) - 1;
     if (app.activeEncounter === 'photo51') {
@@ -952,12 +1124,18 @@ window.addEventListener('keydown', (e) => {
       narrator.pause();
       nebulaSys.setManualBand(CRAB_BANDS[num].key);
       updateCrabReadout();
-    } else if (!app.activeEncounter) {
+    } else if (!app.activeEncounter && num < STRATA_DEFS.length) {
       isolateStratum(num);
     }
   } else if (e.key === ' ' && app.activeEncounter && !app.overlay) {
-    e.preventDefault();
-    narrator.togglePlay();
+    // Do NOT hijack Space when an interactive button, link, or control currently holds keyboard focus!
+    const interactiveEl = e.target && e.target.closest
+      ? e.target.closest('button, a, input, select, textarea, [role="button"]')
+      : null;
+    if (!interactiveEl) {
+      e.preventDefault();
+      narrator.togglePlay();
+    }
   } else if (e.key === 'ArrowRight' && app.activeEncounter && !app.overlay) {
     e.preventDefault();
     narrator.next();
@@ -965,6 +1143,11 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault();
     narrator.prev();
   }
+});
+
+reducedMotionQuery.addEventListener('change', (ev) => {
+  reducedMotion = ev.matches;
+  wakeRenderer();
 });
 
 // ---------------------------------------------------------------------------
@@ -975,10 +1158,10 @@ const _projOut = { x: 0, y: 0, visible: false };
 const _worldFocus = new THREE.Vector3();
 const _camGoal = new THREE.Vector3();
 const _wPos = new THREE.Vector3();
-const _restZs = [0.18, 0.08, 0.0, -0.14, -0.32];
-const _fullZs = [5.1, 2.55, 0.0, -2.55, -5.1];
-const _layerZs = [0.18, 0.08, 0.0, -0.14, -0.32];
-const _sAlpha = [1, 1, 1, 1, 1];
+const _restZs = [0.16, 0.04, -0.08, -0.26];
+const _fullZs = [4.5, 1.5, -1.5, -4.5];
+const _layerZs = [0.16, 0.04, -0.08, -0.26];
+const _sAlpha = [1, 1, 1, 1];
 const _encKeys = ['crab', 'galileo', 'photo51'];
 const _labelOffsets = {
   crab: [0.55, -0.78],
@@ -1007,10 +1190,14 @@ function onResize() {
   camera.aspect = app.width / app.height;
   camera.updateProjectionMatrix();
   measureLabelWidths();
+  wakeRenderer();
 }
 window.addEventListener('resize', onResize);
 if (document.fonts && document.fonts.ready) {
-  document.fonts.ready.then(measureLabelWidths);
+  document.fonts.ready.then(() => {
+    measureLabelWidths();
+    wakeRenderer();
+  });
 }
 onResize();
 
@@ -1025,7 +1212,6 @@ function projectToScreen(worldVec, out = _projOut) {
 // ---------------------------------------------------------------------------
 // OPT-IN ?perf TELEMETRY HUD (invisible unless ?perf is in the URL)
 // ---------------------------------------------------------------------------
-const SHOW_PERF = new URLSearchParams(window.location.search).has('perf');
 const perfState = SHOW_PERF
   ? (() => {
       const gl = renderer.getContext();
@@ -1056,8 +1242,23 @@ const perfState = SHOW_PERF
     })()
   : null;
 
-function updatePerfHud(now) {
+function renderPerfText(fpsText, calls) {
   if (!perfState) return;
+  const bw = Math.round(app.width * app.dpr);
+  const bh = Math.round(app.height * app.dpr);
+  perfState.hud.textContent =
+    `${fpsText}\n`
+    + `${bw}×${bh} (${app.dpr}×) · ${calls} draws · bake ${perfState.bakeMs.toFixed(1)}ms\n`
+    + `SKY ${SKY_MODE.toUpperCase()} · ${perfState.volFormat} · ${perfState.gpuName}`;
+}
+
+function updatePerfHud(now, sleeping = false) {
+  if (!perfState) return;
+  const calls = renderer.info.render.calls;
+  if (sleeping) {
+    renderPerfText('IDLE SLEEP · 0 FPS (GPU resting)', calls);
+    return;
+  }
   const rawMs = now - perfState.lastRawNow;
   perfState.lastRawNow = now;
   if (perfState.warmup > 0) {
@@ -1078,20 +1279,17 @@ function updatePerfHud(now) {
   const p50 = arr[Math.floor(arr.length * 0.5)];
   const p95 = arr[Math.min(arr.length - 1, Math.floor(arr.length * 0.95))];
   const fps = 1000 / Math.max(0.1, avg);
-  const bw = Math.round(app.width * app.dpr);
-  const bh = Math.round(app.height * app.dpr);
-  const calls = renderer.info.render.calls;
 
-  perfState.hud.textContent =
-    `${fps.toFixed(0)} FPS · p50 ${p50.toFixed(1)}ms / p95 ${p95.toFixed(1)}ms\n`
-    + `${bw}×${bh} (${app.dpr}×) · ${calls} draws · bake ${perfState.bakeMs.toFixed(1)}ms\n`
-    + `VOL ${perfState.volFormat} · ${perfState.gpuName}`;
+  renderPerfText(`${fps.toFixed(0)} FPS · p50 ${p50.toFixed(1)}ms / p95 ${p95.toFixed(1)}ms`, calls);
 }
 
 // ---------------------------------------------------------------------------
-// MAIN RENDER LOOP (pauses cleanly when tab is backgrounded)
+// MAIN RENDER LOOP (pauses narration & rendering when hidden; idle-sleeps at 0 FPS on Resting Sky!)
 // ---------------------------------------------------------------------------
 let rafId = 0;
+let lastActivityMs = performance.now();
+let renderSleeping = false;
+let renderedFrameCount = 0;
 
 function scheduleFrame() {
   if (!rafId && !document.hidden) {
@@ -1099,8 +1297,30 @@ function scheduleFrame() {
   }
 }
 
+wakeRenderer = function wake() {
+  const now = performance.now();
+  lastActivityMs = now;
+  if (renderSleeping) {
+    renderSleeping = false;
+    app.lastNow = now;
+    if (perfState) perfState.lastRawNow = now;
+  }
+  scheduleFrame();
+};
+
+// Refresh live UTC Galilean moons once per minute even while Resting Sky is asleep at 0 FPS
+window.setInterval(() => {
+  if (!document.hidden && app.mode === 'sky') {
+    wakeRenderer();
+  }
+}, 60000);
+
+// Lock renderer, narration, and pulsar synthesis cleanly whenever tab is backgrounded
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
+    narrator.pause();
+    pulsarAudio.stop();
+    syncPulsarButton();
     if (rafId) {
       cancelAnimationFrame(rafId);
       rafId = 0;
@@ -1109,37 +1329,60 @@ document.addEventListener('visibilitychange', () => {
     const now = performance.now();
     app.lastNow = now;
     if (perfState) perfState.lastRawNow = now;
-    scheduleFrame();
+    wakeRenderer();
   }
 });
 
+// Lightweight read-only debug handle for verifying sky mode, idle sleep, and deep-link state
+window.__spatialDebug = {
+  getState: () => ({
+    mode: app.mode,
+    skyMode: SKY_MODE,
+    activeEncounter: app.activeEncounter,
+    isolatedIdx: app.isolatedIdx,
+    sleeping: renderSleeping,
+    renderedFrames: renderedFrameCount,
+    reducedMotion,
+    hash: window.location.hash,
+  }),
+};
+
 function animate(now) {
   rafId = 0;
-  const dt = Math.min(0.05, (now - app.lastNow) / 1000);
-  app.lastNow = now;
-  if (!REDUCED_MOTION) app.time += dt;
+  renderedFrameCount += 1;
 
-  const damp = REDUCED_MOTION ? 0.35 : 0.085;
+  const dt = Math.min(0.05, Math.max(0, (now - app.lastNow) / 1000));
+  app.lastNow = now;
+  if (!reducedMotion) app.time += dt;
+
+  const snap = reducedMotion;
+  const damp = snap ? 1.0 : 0.085;
+  const zoomDamp = snap ? 1.0 : 0.12;
+  const encDamp = snap ? 1.0 : 0.085;
+  const hovDamp = snap ? 1.0 : 0.14;
+  const camDamp = snap ? 1.0 : 0.11;
+  const rigDamp = snap ? 1.0 : 0.095;
+
   app.strataSep += (app.targetStrataSep - app.strataSep) * damp;
   app.userPitch += (app.targetUserPitch - app.userPitch) * damp;
   app.userYaw += (app.targetUserYaw - app.userYaw) * damp;
-  app.zoom += (app.targetZoom - app.zoom) * 0.12;
-  app.panX += (app.targetPanX - app.panX) * 0.12;
-  app.panY += (app.targetPanY - app.panY) * 0.12;
+  app.zoom += (app.targetZoom - app.zoom) * zoomDamp;
+  app.panX += (app.targetPanX - app.panX) * zoomDamp;
+  app.panY += (app.targetPanY - app.panY) * zoomDamp;
 
   // Encounter transition weights
   for (let i = 0; i < _encKeys.length; i++) {
     const k = _encKeys[i];
     const targetE = app.activeEncounter === k ? 1 : 0;
-    app.encW[k] += (targetE - app.encW[k]) * 0.085;
+    app.encW[k] += (targetE - app.encW[k]) * encDamp;
     const targetH = app.hoveredPhenom === k && !app.activeEncounter ? 1 : 0;
-    app.hoverW[k] += (targetH - app.hoverW[k]) * 0.14;
+    app.hoverW[k] += (targetH - app.hoverW[k]) * hovDamp;
   }
   const totalEnc = Math.min(1, app.encW.crab + app.encW.galileo + app.encW.photo51);
 
-  // 1. Update 5 strata Z positions along the spatial depth axis
+  // 1. Update 4 epistemic strata Z positions along the spatial depth axis
   const sep = app.strataSep * (1 - totalEnc);
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 4; i++) {
     _layerZs[i] = _restZs[i] + (_fullZs[i] - _restZs[i]) * sep;
     stratumGroups[i].position.z = _layerZs[i];
   }
@@ -1147,27 +1390,25 @@ function animate(now) {
   // 2. Compute smooth target rig orientation & camera distance across Sky, Strata, and all 3 Encounters!
   const aspect = app.width / Math.max(1, app.height);
   const halfFovTan = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
-  // Frame 16x12 nicely on desktop 4:3/16:10/16:9 and pull back cleanly on narrow portrait phones so all 3 phenomena fit
   const skyDistBase = aspect < 0.95
-    ? Math.min(34, (STAGE_W * 0.62) / (halfFovTan * Math.max(aspect, 0.42)))
+    ? Math.min(39.5, (STAGE_W * 0.65) / (halfFovTan * Math.max(aspect, 0.42)))
     : (STAGE_H * 0.5) / halfFovTan;
-  const strataDistBase = aspect < 0.95 ? 38.0 : 27.5;
+  const strataDistBase = aspect < 0.95 ? 36.0 : 26.2;
 
-  // Base target rig tilt & camera position
-  let goalPitch = -1.04 * sep + app.userPitch;
-  let goalYaw = -0.45 * sep + app.userYaw;
+  let goalPitch = -1.02 * sep + app.userPitch;
+  let goalYaw = -0.44 * sep + app.userYaw;
   let goalTargetX = app.panX;
   let goalTargetY = app.panY;
   const goalTargetZ = 0;
   let goalDist = (skyDistBase + (strataDistBase - skyDistBase) * sep) / app.zoom;
 
   // Whisper-subtle pointer parallax at rest in Sky mode
-  if (app.mode === 'sky' && !REDUCED_MOTION) {
+  if (app.mode === 'sky' && !reducedMotion) {
     goalPitch += app.pointerNorm.y * 0.032;
     goalYaw += -app.pointerNorm.x * 0.032;
   }
 
-  // Encounter I (Beyond sight) camera choreography (adapts for Taurus/1054 vs Chandra Core vs 3D Stack)
+  // Encounter I (Beyond sight) camera choreography
   if (app.encW.crab > 0.002) {
     const w = app.encW.crab;
     const st = nebulaSys.encounterState.currentStack;
@@ -1180,7 +1421,7 @@ function animate(now) {
     goalYaw = THREE.MathUtils.lerp(goalYaw, -0.44 * st + app.userYaw, w);
   }
 
-  // Encounter II (Four points of light) camera choreography: Wide Padua Sky -> Brass Eyepiece -> 3D Time-Helices -> Top-Down Orbits!
+  // Encounter II (Four points of light) camera choreography
   if (app.encW.galileo > 0.002) {
     const w = app.encW.galileo;
     const unfold = jovianSys.encounterState.unfold;
@@ -1188,7 +1429,6 @@ function animate(now) {
     goalTargetX = THREE.MathUtils.lerp(goalTargetX, PHENOMENA_ANCHORS.galileo.x + app.panX * 0.4, w);
     goalTargetY = THREE.MathUtils.lerp(goalTargetY, PHENOMENA_ANCHORS.galileo.y + app.panY * 0.4, w);
     goalDist = THREE.MathUtils.lerp(goalDist, (aspect < 0.95 ? 13.5 : 9.6 + unfold * 1.4 + paduaPull) / app.zoom, w);
-    // Smoothly tilt around X from 0 (dead-on eyepiece) -> +1.50 rad (~86° top-down Keplerian circles!)
     const galPitch = unfold < 0.55
       ? (unfold / 0.55) * 0.42
       : 0.42 + ((unfold - 0.55) / 0.45) * 1.12;
@@ -1197,73 +1437,85 @@ function animate(now) {
     goalYaw = THREE.MathUtils.lerp(goalYaw, galYaw + app.userYaw, w);
   }
 
-  // Encounter III (The shadow of a structure) camera choreography (centers slightly tighter when Beat 1 solo film is shown!)
+  // Encounter III (The shadow of a structure) camera choreography
   if (app.encW.photo51 > 0.002) {
     const w = app.encW.photo51;
     const mv = diffSys.params.molVis;
     goalTargetX = THREE.MathUtils.lerp(goalTargetX, PHENOMENA_ANCHORS.photo51.x - 0.15 * mv + app.panX * 0.4, w);
     goalTargetY = THREE.MathUtils.lerp(goalTargetY, PHENOMENA_ANCHORS.photo51.y + 0.05 + app.panY * 0.4, w);
-    goalDist = THREE.MathUtils.lerp(goalDist, (aspect < 0.95 ? 14.5 : 9.4 + 1.2 * mv) / app.zoom, w);
+    const diffMobileDist = Math.min(24.5, (4.8 + 5.2 * mv) / Math.max(aspect, 0.42));
+    goalDist = THREE.MathUtils.lerp(goalDist, (aspect < 0.95 ? diffMobileDist : 9.4 + 1.2 * mv) / app.zoom, w);
     goalPitch = THREE.MathUtils.lerp(goalPitch, 0.12 * mv + app.userPitch, w);
     goalYaw = THREE.MathUtils.lerp(goalYaw, -0.18 * mv + app.userYaw, w);
   }
 
-  app.rigPitch += (goalPitch - app.rigPitch) * 0.095;
-  app.rigYaw += (goalYaw - app.rigYaw) * 0.095;
+  app.rigPitch += (goalPitch - app.rigPitch) * rigDamp;
+  app.rigYaw += (goalYaw - app.rigYaw) * rigDamp;
 
-  // Apply rig tilt cleanly around active center so Encounters orbit around their own phenomenon!
-  strataRig.rotation.set(app.rigPitch, app.encW.galileo > 0.2 || app.encW.photo51 > 0.2 ? app.rigYaw : 0, app.encW.galileo > 0.2 || app.encW.photo51 > 0.2 ? 0 : app.rigYaw);
+  strataRig.rotation.set(
+    app.rigPitch,
+    app.encW.galileo > 0.2 || app.encW.photo51 > 0.2 ? app.rigYaw : 0,
+    app.encW.galileo > 0.2 || app.encW.photo51 > 0.2 ? 0 : app.rigYaw,
+  );
 
-  // Transform focus point into rotated rig world space (zero per-frame allocations)
   _worldFocus.set(goalTargetX, goalTargetY, goalTargetZ).applyEuler(strataRig.rotation);
-  app.camTarget.lerp(_worldFocus, 0.11);
+  app.camTarget.lerp(_worldFocus, camDamp);
   _camGoal.set(_worldFocus.x, _worldFocus.y, _worldFocus.z + goalDist);
-  app.camPos.lerp(_camGoal, 0.11);
+  app.camPos.lerp(_camGoal, camDamp);
 
   camera.position.copy(app.camPos);
   camera.lookAt(app.camTarget);
   strataRig.updateMatrixWorld(true);
 
-  // 3. Per-stratum isolation dimming weights
-  for (let i = 0; i < 5; i++) {
+  // 3. Per-stratum isolation dimming weights (4 epistemic strata: 0 Appearance, 1 Record, 2 Geometry, 3 Field)
+  for (let i = 0; i < 4; i++) {
     _sAlpha[i] = app.isolatedIdx === null ? 1.0 : (app.isolatedIdx === i ? 1.0 : 0.14);
   }
 
   // 4. Update all spatial subsystems
   const taurusBoost = app.encW.crab * (1 - nebulaSys.encounterState.platesVis * 0.85);
-  starfield.update(app.time, sep, _sAlpha[4] * (1 - totalEnc * 0.45), app.dpr, app.isolatedIdx, strataRig.rotation, taurusBoost);
+  starfield.update(app.time, sep, _sAlpha[3] * (1 - totalEnc * 0.45), app.dpr, app.isolatedIdx, strataRig.rotation, taurusBoost);
   strataArch.update(app.time, sep, _layerZs, app.isolatedIdx, app.hoveredStratum, totalEnc);
+
+  const crabQuiet = 1 - app.encW.galileo * 0.85 - app.encW.photo51 * 0.85;
   nebulaSys.update(
     app.time,
     sep,
-    _sAlpha[3] * (1 - app.encW.galileo * 0.85 - app.encW.photo51 * 0.85),
-    _sAlpha[2] * (1 - app.encW.galileo * 0.85 - app.encW.photo51 * 0.85),
-    _sAlpha[1] * (1 - app.encW.galileo * 0.85 - app.encW.photo51 * 0.85),
+    _sAlpha[2] * crabQuiet,
+    _sAlpha[1] * crabQuiet,
+    _sAlpha[0] * crabQuiet,
     app.dpr,
     app.hoverW.crab,
     app.encW.crab,
     camera,
+    snap,
   );
+
+  const galQuiet = 1 - app.encW.crab * 0.9 - app.encW.photo51 * 0.9;
   jovianSys.update(
     app.time,
     dt,
     sep,
-    _sAlpha[1] * (1 - app.encW.crab * 0.9 - app.encW.photo51 * 0.9),
-    _sAlpha[3] * (1 - app.encW.crab * 0.9 - app.encW.photo51 * 0.9),
+    _sAlpha[0] * galQuiet,
+    _sAlpha[1] * galQuiet,
+    _sAlpha[2] * galQuiet,
     app.hoverW.galileo,
     app.encW.galileo,
+    snap,
   );
+
+  const diffQuiet = 1 - app.encW.crab * 0.9 - app.encW.galileo * 0.9;
   diffSys.update(
     app.time,
     sep,
-    _sAlpha[1] * (1 - app.encW.crab * 0.9 - app.encW.galileo * 0.9),
-    _sAlpha[3] * (1 - app.encW.crab * 0.9 - app.encW.galileo * 0.9),
-    _sAlpha[2] * (1 - app.encW.crab * 0.9 - app.encW.galileo * 0.9),
+    _sAlpha[0] * diffQuiet,
+    _sAlpha[1] * diffQuiet,
+    _sAlpha[2] * diffQuiet,
     app.hoverW.photo51,
     app.encW.photo51,
+    snap,
   );
 
-  // Keep Galileo readout synced while auto-playing nights
   if (app.activeEncounter === 'galileo' && jovianSys.encounterState.playing) {
     updateGalileoReadout();
   }
@@ -1280,8 +1532,8 @@ function animate(now) {
     elStatement.style.transform = `translate3d(0, ${(sep * -18).toFixed(1)}px, 0)`;
   }
 
-  // 3 Phenomenon invitation labels anchored directly to Stratum II world coordinates
-  const labelVis = Math.max(0, 1 - sep * 2.6) * (1 - totalEnc * 2.2) * (app.isolatedIdx !== null && app.isolatedIdx !== 1 ? 0.15 : 1.0);
+  // 3 Phenomenon invitation labels anchored directly to Stratum I (Appearance) world coordinates
+  const labelVis = Math.max(0, 1 - sep * 2.6) * (1 - totalEnc * 2.2) * (app.isolatedIdx !== null && app.isolatedIdx !== 0 ? 0.15 : 1.0);
   for (let i = 0; i < _phenomEntries.length; i++) {
     const [key, el] = _phenomEntries[i];
     if (!el) continue;
@@ -1294,7 +1546,7 @@ function animate(now) {
     }
     const anchor = PHENOMENA_ANCHORS[key];
     const [ox, oy] = _labelOffsets[key];
-    _wPos.set(anchor.x + ox, anchor.y + oy, _layerZs[1] + 0.14).applyMatrix4(strataRig.matrixWorld);
+    _wPos.set(anchor.x + ox, anchor.y + oy, _layerZs[0] + 0.14).applyMatrix4(strataRig.matrixWorld);
     const pt = projectToScreen(_wPos);
     const show = pt.visible;
     el.style.opacity = show ? labelVis.toFixed(3) : '0';
@@ -1305,10 +1557,10 @@ function animate(now) {
     el.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
   }
 
-  // 5 Stratum left-edge leader badges aligned cleanly on the left spine with guaranteed vertical spacing
+  // 4 Epistemic Stratum left-edge leader badges aligned cleanly on the left spine
   const pillAlpha = Math.max(0, (sep - 0.22) / 0.55) * (1 - totalEnc * 2.5) * (app.overlay ? 0 : 1);
   const spineX = Math.max(22, Math.min(app.width * 0.08, 128));
-  let prevPillY = 66;
+  let prevPillY = 74;
   for (let i = 0; i < strataArch.slabs.length; i++) {
     const el = stratumPills[i];
     if (!el) continue;
@@ -1325,8 +1577,8 @@ function animate(now) {
     const show = pt.visible;
     el.style.opacity = show ? (app.isolatedIdx !== null && app.isolatedIdx !== i ? pillAlpha * 0.42 : pillAlpha).toFixed(3) : '0';
     el.style.pointerEvents = show && pillAlpha > 0.3 ? 'auto' : 'none';
-    const desiredY = Math.max(76, Math.min(app.height - 110, pt.y - 13));
-    const spacedY = i === 0 ? desiredY : Math.max(desiredY, prevPillY + 38);
+    const desiredY = Math.max(84, Math.min(app.height - 118, pt.y - 13));
+    const spacedY = i === 0 ? desiredY : Math.max(desiredY, prevPillY + 42);
     prevPillY = spacedY;
     el.style.transform = `translate3d(${spineX.toFixed(1)}px, ${spacedY.toFixed(1)}px, 0)`;
   }
@@ -1354,7 +1606,7 @@ function animate(now) {
     el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
   }
 
-  // Taurus star tags projected lockstep onto real J2000 coordinates during Encounter I Beats 1-3
+  // Taurus star tags projected lockstep onto real J2000 coordinates (Stratum IV · Field) during Encounter I Beats 1-3
   const taurusTagAlpha = app.encW.crab * (1 - nebulaSys.encounterState.platesVis) * (app.overlay ? 0 : 1);
   for (let i = 0; i < taurusLabels.length; i++) {
     const el = taurusLabels[i];
@@ -1365,7 +1617,7 @@ function animate(now) {
       continue;
     }
     _wPos.copy(anchor.localPos);
-    stratumGroups[4].localToWorld(_wPos);
+    stratumGroups[3].localToWorld(_wPos);
     const pt = projectToScreen(_wPos);
     const inFrame = pt.visible && pt.x > 40 && pt.x < app.width - 130 && pt.y > 70 && pt.y < app.height - 90;
     el.style.opacity = inFrame ? (taurusTagAlpha * 0.85).toFixed(3) : '0';
@@ -1387,21 +1639,26 @@ function animate(now) {
       jovianSys.getEyepieceRimWorldPos(-1, _wPos);
       const ptE = projectToScreen(_wPos);
       elGalRimEast.style.opacity = ptE.visible ? rimAlpha.toFixed(3) : '0';
-      elGalRimEast.style.transform = `translate3d(${Math.max(18, ptE.x - 10).toFixed(1)}px, ${(ptE.y - 10).toFixed(1)}px, 0)`;
+      elGalRimEast.style.transform = `translate3d(${Math.max(14, ptE.x - 10).toFixed(1)}px, ${(ptE.y - 10).toFixed(1)}px, 0)`;
 
       jovianSys.getEyepieceRimWorldPos(1, _wPos);
       const ptW = projectToScreen(_wPos);
+      const rightReserve = app.width <= 720 ? 94 : 290;
       elGalRimWest.style.opacity = ptW.visible ? rimAlpha.toFixed(3) : '0';
-      elGalRimWest.style.transform = `translate3d(${Math.min(app.width - 290, ptW.x - 54).toFixed(1)}px, ${(ptW.y - 10).toFixed(1)}px, 0)`;
+      elGalRimWest.style.transform = `translate3d(${Math.min(app.width - rightReserve, ptW.x - 54).toFixed(1)}px, ${(ptW.y - 10).toFixed(1)}px, 0)`;
     }
   }
 
-  // Encounter III: Bragg proof callouts anchored to exact l=4 and 3.4 A diffraction coordinates
+  // Encounter III: Bragg proof callouts anchored to exact l=4 and 3.4 A diffraction coordinates (compact inline badge on <= 720px!)
   const diffActive = app.encW.photo51 * diffSys.params.molVis * (app.overlay ? 0 : 1);
+  const isCompactViewport = app.width <= 720;
   if (elCalloutLayer4) {
     const showL4 = diffActive > 0.25 && diffSys.params.callout === 'layer4';
     if (!showL4) {
       if (elCalloutLayer4.style.opacity !== '0') elCalloutLayer4.style.opacity = '0';
+    } else if (isCompactViewport) {
+      elCalloutLayer4.style.transform = '';
+      elCalloutLayer4.style.opacity = diffActive.toFixed(3);
     } else {
       diffSys.getCalloutWorldPos('layer4', _wPos);
       const pt = projectToScreen(_wPos);
@@ -1413,6 +1670,9 @@ function animate(now) {
     const showA34 = diffActive > 0.25 && diffSys.params.callout === 'arc34';
     if (!showA34) {
       if (elCalloutArc34.style.opacity !== '0') elCalloutArc34.style.opacity = '0';
+    } else if (isCompactViewport) {
+      elCalloutArc34.style.transform = '';
+      elCalloutArc34.style.opacity = diffActive.toFixed(3);
     } else {
       diffSys.getCalloutWorldPos('arc34', _wPos);
       const pt = projectToScreen(_wPos);
@@ -1421,13 +1681,50 @@ function animate(now) {
     }
   }
 
-  updatePerfHud(now);
+  // Idle-frame sleep check: stop burning GPU/battery once Resting Sky (or reduced-motion state) is settled!
+  const isSettled = Math.abs(app.targetStrataSep - app.strataSep) < 0.0008
+    && Math.abs(app.targetZoom - app.zoom) < 0.0008
+    && Math.abs(app.targetUserPitch - app.userPitch) < 0.0008
+    && Math.abs(app.targetUserYaw - app.userYaw) < 0.0008
+    && Math.abs(app.targetPanX - app.panX) < 0.001
+    && Math.abs(app.targetPanY - app.panY) < 0.001
+    && Math.abs(goalPitch - app.rigPitch) < 0.0008
+    && Math.abs(goalYaw - app.rigYaw) < 0.0008
+    && app.camPos.distanceToSquared(_camGoal) < 0.0004
+    && app.hoverW.crab < 0.002
+    && app.hoverW.galileo < 0.002
+    && app.hoverW.photo51 < 0.002;
+
+  const restingSkySleep = app.mode === 'sky'
+    && !app.isDragging
+    && !app.overlay
+    && totalEnc < 0.001
+    && isSettled
+    && (now - lastActivityMs > 1400 || reducedMotion);
+
+  const reducedSleep = reducedMotion
+    && !app.isDragging
+    && !jovianSys.encounterState.playing
+    && isSettled
+    && (now - lastActivityMs > 260);
+
+  if (restingSkySleep || reducedSleep) {
+    renderSleeping = true;
+    updatePerfHud(now, true);
+    return;
+  }
+
+  updatePerfHud(now, false);
   scheduleFrame();
 }
 
-// Initial UI sync & loop start
-syncUI();
-updateCrabReadout();
-updateGalileoReadout();
-updateDiffractionReadout();
-scheduleFrame();
+// Initial UI sync, deep-link hydration, & render start
+if (window.location.hash && window.location.hash !== '#sky') {
+  applyHash(window.location.hash);
+} else {
+  syncUI();
+  updateCrabReadout();
+  updateGalileoReadout();
+  updateDiffractionReadout();
+}
+wakeRenderer();

@@ -44,7 +44,7 @@ export const DIFFRACTION_PRESETS = [
   },
 ];
 
-export function createDiffractionSystem(renderer, phenomenaGroup, matterGroup, opticsGroup) {
+export function createDiffractionSystem(renderer, appearanceGroup, recordGroup, geometryGroup) {
   // Check half-float support gracefully
   const gl = renderer.getContext();
   const hasHalfFloat = renderer.capabilities.isWebGL2 && Boolean(gl.getExtension('EXT_color_buffer_float'));
@@ -278,11 +278,11 @@ export function createDiffractionSystem(renderer, phenomenaGroup, matterGroup, o
     });
   }
 
-  // Resting Sky / Strata live GPU diffraction cross on Stratum II (Phenomena)
+  // Resting Sky / Strata live GPU diffraction cross on Stratum I (Appearance)
   const skyDiffMat = createDisplayMaterial();
   const skyDiffMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 5.6), skyDiffMat);
   skyDiffMesh.position.set(PHENOMENA_ANCHORS.photo51.x, PHENOMENA_ANCHORS.photo51.y, 0.12);
-  phenomenaGroup.add(skyDiffMesh);
+  appearanceGroup.add(skyDiffMesh);
 
   // -------------------------------------------------------------------------
   // 3. 3D HELICAL SCATTERER MOLECULE (sits on Stratum IV Matter AND enlarges in Encounter III!)
@@ -395,23 +395,75 @@ export function createDiffractionSystem(renderer, phenomenaGroup, matterGroup, o
     return { group: grp, updateHelix };
   }
 
-  // Compact 3D helix resting on Stratum IV (Matter) directly below the diffraction cross in Strata mode!
-  const strataHelix = buildHelixModel(0.022);
-  strataHelix.group.position.set(PHENOMENA_ANCHORS.photo51.x, PHENOMENA_ANCHORS.photo51.y, 0.45);
-  matterGroup.add(strataHelix.group);
+  // Compact 3D helix resting on Stratum III (Geometry) directly below the diffraction shadow in Strata mode!
+  const strataHelix = buildHelixModel(0.025);
+  strataHelix.group.position.set(PHENOMENA_ANCHORS.photo51.x, PHENOMENA_ANCHORS.photo51.y, 0.42);
+  geometryGroup.add(strataHelix.group);
 
-  // Subtle X-ray optical aperture ring on Stratum III (Optics)
-  const optRingMat = new THREE.MeshBasicMaterial({
-    color: 0x7db8e8,
+  // Stratum II (Record) — Reciprocal-space Bragg measurement reticle (layer lines 1-3, dashed gap at l=4, 3.4 A meridional arcs!)
+  const recordReticleGroup = new THREE.Group();
+  recordReticleGroup.name = 'stratum-record-bragg-reticle';
+  recordReticleGroup.position.set(PHENOMENA_ANCHORS.photo51.x, PHENOMENA_ANCHORS.photo51.y, 0.06);
+
+  const retCirclePts = [];
+  for (let i = 0; i <= 72; i++) {
+    const a = (i / 72) * Math.PI * 2;
+    retCirclePts.push(new THREE.Vector3(Math.cos(a) * 1.56, Math.sin(a) * 1.56, 0));
+  }
+  const retBlueMat = new THREE.LineBasicMaterial({
+    color: 0x8bc2ee,
     transparent: true,
     opacity: 0,
-    side: THREE.DoubleSide,
-    depthWrite: false,
     blending: THREE.AdditiveBlending,
+    depthWrite: false,
   });
-  const optRing = new THREE.Mesh(new THREE.RingGeometry(0.95, 0.98, 64), optRingMat);
-  optRing.position.set(PHENOMENA_ANCHORS.photo51.x, PHENOMENA_ANCHORS.photo51.y, 0.04);
-  opticsGroup.add(optRing);
+  recordReticleGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(retCirclePts), retBlueMat));
+
+  // Layer lines l = +/- 1, 2, 3 + equatorial meridian ticks
+  const layerPts = [
+    new THREE.Vector3(-1.56, 0, 0), new THREE.Vector3(1.56, 0, 0),
+    new THREE.Vector3(0, -1.56, 0), new THREE.Vector3(0, 1.56, 0),
+  ];
+  for (let l = 1; l <= 3; l++) {
+    const y = l * 0.145;
+    const xSpan = 0.25 + l * 0.22;
+    layerPts.push(
+      new THREE.Vector3(-xSpan, y, 0), new THREE.Vector3(xSpan, y, 0),
+      new THREE.Vector3(-xSpan, -y, 0), new THREE.Vector3(xSpan, -y, 0),
+    );
+  }
+  // Meridional 3.4 A arc ticks at top and bottom
+  for (const sgn of [-1, 1]) {
+    for (let s = 0; s < 16; s++) {
+      const a0 = (Math.PI * 0.5) * sgn - 0.22 + (s / 16) * 0.44;
+      const a1 = (Math.PI * 0.5) * sgn - 0.22 + ((s + 1) / 16) * 0.44;
+      layerPts.push(
+        new THREE.Vector3(Math.cos(a0) * 1.32, Math.sin(a0) * 1.32, 0.01),
+        new THREE.Vector3(Math.cos(a1) * 1.32, Math.sin(a1) * 1.32, 0.01),
+      );
+    }
+  }
+  recordReticleGroup.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(layerPts), retBlueMat));
+
+  // Missing 4th layer line dashed copper-amber indicator (l = +/- 4)
+  const l4Pts = [];
+  const y4 = 4 * 0.145;
+  for (const sgn of [-1, 1]) {
+    for (let seg = -5; seg <= 4; seg++) {
+      const x0 = seg * 0.22;
+      const x1 = x0 + 0.11;
+      l4Pts.push(new THREE.Vector3(x0, y4 * sgn, 0.02), new THREE.Vector3(x1, y4 * sgn, 0.02));
+    }
+  }
+  const retAmberMat = new THREE.LineBasicMaterial({
+    color: 0xe4aa68,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  recordReticleGroup.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(l4Pts), retAmberMat));
+  recordGroup.add(recordReticleGroup);
 
   // -------------------------------------------------------------------------
   // 4. ENCOUNTER III — FULL 3D MOLECULE + X-RAY BEAM + ENLARGED LIVE DIFFRACTION STAGE
@@ -531,29 +583,36 @@ export function createDiffractionSystem(renderer, phenomenaGroup, matterGroup, o
       }
       return encounterGroup.localToWorld(outVec);
     },
-    update(time, strataSep, phenomAlpha, matterAlpha, opticsAlpha, hoverDiff, diffEncounterWeight) {
+    update(time, strataSep, appearanceAlpha, recordAlpha, geometryAlpha, hoverDiff, diffEncounterWeight, snap = false) {
       // Smoothly interpolate structural physics parameters so live morphing feels fluid & physical
-      const k = 0.14;
+      const k = snap ? 1 : 0.14;
       params.n += (targets.n - params.n) * k;
       params.rP += (targets.rP - params.rP) * k;
       params.offset += (targets.offset - params.offset) * k;
       params.wA += (targets.wA - params.wA) * k;
       params.wB += (targets.wB - params.wB) * k;
       params.wBase += (targets.wBase - params.wBase) * k;
-      params.filmMode += (params.targetFilmMode - params.filmMode) * 0.12;
-      params.molVis += (params.targetMolVis - params.molVis) * 0.095;
+      params.filmMode += (params.targetFilmMode - params.filmMode) * (snap ? 1 : 0.12);
+      params.molVis += (params.targetMolVis - params.molVis) * (snap ? 1 : 0.095);
 
       computePhysicsIfDirty();
 
-      // 1. Resting sky / Strata display
-      skyDiffMat.uniforms.uOpacity.value = 0.94 * phenomAlpha * (1 - diffEncounterWeight);
+      // 1. Stratum I (Appearance) live diffraction shadow
+      skyDiffMat.uniforms.uOpacity.value = 0.94 * appearanceAlpha * (1 - diffEncounterWeight);
       skyDiffMat.uniforms.uHover.value = hoverDiff;
       skyDiffMat.uniforms.uSkySoft.value = 1.0 - strataSep * 0.28;
       skyDiffMat.uniforms.uFilmMode.value = 0.0;
 
-      // 3D scatterer helix emerges on Stratum IV (Matter) when strata separate!
-      strataHelix.updateHelix(time, strataSep * matterAlpha * (1 - diffEncounterWeight));
-      optRingMat.opacity = (strataSep * 0.25 + hoverDiff * 0.25) * opticsAlpha * (1 - diffEncounterWeight);
+      // Stratum II (Record) reciprocal-space Bragg reticle
+      const recVis = strataSep * recordAlpha * (1 - diffEncounterWeight);
+      recordReticleGroup.visible = recVis > 0.01;
+      if (recordReticleGroup.visible) {
+        retBlueMat.opacity = recVis * 0.42;
+        retAmberMat.opacity = recVis * 0.65;
+      }
+
+      // Stratum III (Geometry) rotating 3D double helix emerges when strata separate!
+      strataHelix.updateHelix(time, strataSep * geometryAlpha * (1 - diffEncounterWeight));
 
       // 2. Encounter III: centered solo unexplained film on Beat 1 (molVis=0), slides right beside 3D molecule on Beats 2-8!
       encounterGroup.visible = diffEncounterWeight > 0.005;

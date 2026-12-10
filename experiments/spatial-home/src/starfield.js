@@ -247,7 +247,7 @@ export function createStarfield(renderer) {
   domeGroup.add(new THREE.Points(domeStarGeo, domeStarMat));
 
   // -------------------------------------------------------------------------
-  // 2. STRATUM V (FIELD) — REAL 48 J2000 TAURUS BRIGHT STARS + CONSTELLATION SIGHTLINES
+  // 2. STRATUM IV (FIELD) — REAL 48 J2000 TAURUS BRIGHT STARS + CONSTELLATION SIGHTLINES
   // -------------------------------------------------------------------------
   const fieldGroup = new THREE.Group();
   fieldGroup.name = 'stratum-field';
@@ -319,7 +319,7 @@ export function createStarfield(renderer) {
   });
   fieldGroup.add(new THREE.LineSegments(hornGeo, hornMat));
 
-  // Named Taurus anchor positions (exact J2000 projections matching Stratum V stars) for Encounter I Beats 1-3
+  // Named Taurus anchor positions (exact J2000 projections matching Stratum IV stars) for Encounter I Beats 1-3
   const taurusAnchors = ['Aldebaran', 'Elnath', 'ζ Tau'].map((name) => {
     const s = byName[name];
     const [gx, gy] = s ? project(s[1], s[2]) : [0, 0];
@@ -347,7 +347,7 @@ export function createStarfield(renderer) {
       taurusMat.uniforms.uDpr.value = dpr;
       taurusMat.uniforms.uOpacity.value = Math.min(1.0, (0.76 + 0.22 * strataSep) * fieldAlpha + taurusBoost * 0.48);
 
-      const hornTarget = isolatedIdx === 4 ? 0.42 : Math.max(strataSep * 0.16, taurusBoost * 0.34);
+      const hornTarget = isolatedIdx === 3 ? 0.44 : Math.max(strataSep * 0.16, taurusBoost * 0.34);
       hornMat.opacity = Math.min(0.48, hornTarget * Math.max(fieldAlpha, taurusBoost));
     },
   };

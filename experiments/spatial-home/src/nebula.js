@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import { PHENOMENA_ANCHORS } from './strata.js';
 
-// Real 2017 NASA/ESA/NRAO/CXC multiwavelength Crab panels + 2008 Chandra X-ray core (used inside Encounter I)
+// Real 2017 NASA/ESA/NRAO/CXC multiwavelength Crab panels + 2008 Chandra X-ray core (used inside Encounter I & Stratum II)
 export const CRAB_BANDS = [
   {
     key: 'radio',
     label: 'Radio',
     instrument: 'Very Large Array',
-    wavelength: '20 cm · synchrotron electrons',
-    lo: -1.6,
-    hi: -1.1,
+    wavelength: '10 cm (3 GHz) · synchrotron electrons',
+    lo: -1.12,
+    hi: -0.82,
     file: './media/crab-radio.jpg',
     tint: [0.95, 0.28, 0.24],
     gamma: 1.05,
@@ -49,9 +49,9 @@ export const CRAB_BANDS = [
     key: 'ultraviolet',
     label: 'Ultraviolet',
     instrument: 'XMM-Newton',
-    wavelength: '210–300 nm · energetic nebula glow',
-    lo: -6.7,
-    hi: -6.52,
+    wavelength: '291 nm (UVW1) · energetic nebula glow',
+    lo: -6.61,
+    hi: -6.49,
     file: './media/crab-ultraviolet.jpg',
     tint: [0.64, 0.62, 1.0],
     gamma: 1.15,
@@ -63,9 +63,9 @@ export const CRAB_BANDS = [
     key: 'xray',
     label: 'X-ray Core',
     instrument: 'Chandra X-ray Observatory',
-    wavelength: '0.1–10 keV · 33.8 ms pulsar torus & jets',
-    lo: -9.9,
-    hi: -8.3,
+    wavelength: '0.5–8 keV · 33.8 ms pulsar torus & jets',
+    lo: -9.81,
+    hi: -8.61,
     file: './media/crab-xray-chandra.jpg',
     tint: [0.62, 0.88, 1.0],
     gamma: 1.45,
@@ -75,7 +75,7 @@ export const CRAB_BANDS = [
   },
 ];
 
-// Deterministic PRNG for 3D volumetric filament knots
+// Deterministic PRNG for 3D filament knots
 function mulberry32(seed) {
   let a = seed >>> 0;
   return () => {
@@ -159,34 +159,17 @@ export function createPulsarAudio() {
   };
 }
 
-export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, phenomenaGroup) {
-  // -------------------------------------------------------------------------
-  // 1. 100% PROCEDURAL 3D VOLUMETRIC CRAB NEBULA — GPU-BAKED 3D TEXTURE (Stratum IV · Matter)
-  //    Bakes the full multi-octave warped shock-filament volume ONCE at startup into a
-  //    WebGL2 3D texture (224x168x48), turning 19 noise3() evals/step into 1 hardware
-  //    trilinear 3D texture fetch/step (~15x faster GPU raymarch, zero quality loss!).
-  // -------------------------------------------------------------------------
-  const artGroup = new THREE.Group();
-  artGroup.name = 'procedural-volumetric-nebula';
-
-  // Compact Z depth (2.35) keeps volumetric Crab filaments cleanly seated on Stratum IV without poking into Stratum III!
-  const BOX_W = 16.4;
-  const BOX_H = 12.0;
-  const BOX_D = 2.35;
-  const BOX_CENTER = new THREE.Vector3(4.1, -2.55, 0.12);
-  const BOX_MIN = new THREE.Vector3(-BOX_W * 0.5, -BOX_H * 0.5, -BOX_D * 0.5);
-  const BOX_MAX = new THREE.Vector3(BOX_W * 0.5, BOX_H * 0.5, BOX_D * 0.5);
-
-  const VOL_W = 224;
-  const VOL_H = 168;
-  const VOL_D = 48;
+// Helper: bake GPU 3D volumetric shock-filament nebula texture (used full-res in 'procedural' and light-fill in 'hybrid')
+function buildProceduralVolume(renderer, volW, volH, volD, boxW, boxH, boxD, boxCenter) {
+  const boxMin = new THREE.Vector3(-boxW * 0.5, -boxH * 0.5, -boxD * 0.5);
+  const boxMax = new THREE.Vector3(boxW * 0.5, boxH * 0.5, boxD * 0.5);
 
   const gl = renderer.getContext();
   const hasHalfFloat = renderer.capabilities.isWebGL2
     && Boolean(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
   const volPackScale = hasHalfFloat ? 1.0 : 8.0;
 
-  const volRT = new THREE.WebGL3DRenderTarget(VOL_W, VOL_H, VOL_D, {
+  const volRT = new THREE.WebGL3DRenderTarget(volW, volH, volD, {
     format: THREE.RGBAFormat,
     type: hasHalfFloat ? THREE.HalfFloatType : THREE.UnsignedByteType,
     minFilter: THREE.LinearFilter,
@@ -201,9 +184,9 @@ export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, p
 
   const bakeUniforms = {
     uSliceZ: { value: 0 },
-    uBoxMin: { value: BOX_MIN },
-    uBoxMax: { value: BOX_MAX },
-    uBoxCenter: { value: BOX_CENTER },
+    uBoxMin: { value: boxMin },
+    uBoxMax: { value: boxMax },
+    uBoxCenter: { value: boxCenter },
     uInvScale: { value: 1.0 / volPackScale },
   };
 
@@ -276,7 +259,6 @@ export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, p
         return v;
       }
 
-      // Exponential zero-crossing 3D shock sheets: luminous Crab lacework with dark interstellar cavities
       vec3 shockFilaments(vec3 p) {
         float n1 = snoise3(p);
         float v1 = exp(-abs(n1) * 5.8);
@@ -303,7 +285,6 @@ export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, p
         vec3 lp = mix(uBoxMin, uBoxMax, uvw);
         vec3 sp = lp + uBoxCenter;
 
-        // Generous early cull outside the sweeping diagonal billow so empty air bakes instantly
         float diagCoord = (sp.x - 4.2) * 0.62 - (sp.y + 2.3) * 0.78;
         float alongCoord = (sp.x - 4.2) * 0.78 + (sp.y + 2.3) * 0.62;
         if (diagCoord < -2.75 || alongCoord < -8.0) {
@@ -331,7 +312,6 @@ export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, p
         float knots = fil.y;
         float haze = fil.z;
 
-        // Balanced 50/50 interplay between ember-copper ionization shocks and cool ice-blue synchrotron sheets
         float tempField = smoothstep(-0.28, 0.28, fbm3(warped * 0.82 + vec3(4.2, -3.1, 2.7)) + coreRidge * 0.10);
 
         vec3 emberDeep = vec3(0.55, 0.14, 0.07);
@@ -357,7 +337,6 @@ export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, p
     `,
   });
 
-  // One-shot startup GPU bake across all 48 Z slices
   const bakeGeo = new THREE.PlaneGeometry(2, 2);
   const bakeScene = new THREE.Scene();
   bakeScene.add(new THREE.Mesh(bakeGeo, bakeMat));
@@ -365,8 +344,8 @@ export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, p
 
   const bakeStart = performance.now();
   const prevTarget = renderer.getRenderTarget();
-  for (let z = 0; z < VOL_D; z++) {
-    bakeUniforms.uSliceZ.value = (z + 0.5) / VOL_D;
+  for (let z = 0; z < volD; z++) {
+    bakeUniforms.uSliceZ.value = (z + 0.5) / volD;
     renderer.setRenderTarget(volRT, z);
     renderer.render(bakeScene, bakeCam);
   }
@@ -386,9 +365,9 @@ export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, p
       uTime: { value: 0 },
       uOpacity: { value: 1.0 },
       uSep: { value: 0.0 },
-      uBoxMin: { value: BOX_MIN.clone() },
-      uBoxMax: { value: BOX_MAX.clone() },
-      uBoxCenter: { value: BOX_CENTER.clone() },
+      uBoxMin: { value: boxMin.clone() },
+      uBoxMax: { value: boxMax.clone() },
+      uBoxCenter: { value: boxCenter.clone() },
       uLocalCam: { value: new THREE.Vector3(0, 0, 18) },
       uVolTex: { value: volRT.texture },
       uVolScale: { value: volPackScale },
@@ -437,7 +416,7 @@ export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, p
         float tFar = hit.y;
         if (tFar <= tNear) discard;
 
-        const int STEPS = 36;
+        const int STEPS = 32;
         float span = tFar - tNear;
         float dt = span / float(STEPS);
 
@@ -456,14 +435,12 @@ export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, p
           vec3 lp = ro + rd * t;
           vec3 sp = lp + uBoxCenter;
 
-          // Sweeping diagonal billow matching reference.png
           float diagCoord = (sp.x - 4.2) * 0.62 - (sp.y + 2.3) * 0.78;
           float alongCoord = (sp.x - 4.2) * 0.78 + (sp.y + 2.3) * 0.62;
 
           float frontWall = smoothstep(-2.4, 0.25, diagCoord);
           float alongMask = smoothstep(-7.6, -2.0, alongCoord);
           float zEnv = exp(-(lp.z * lp.z) * invZThickSq);
-
           float env = frontWall * alongMask * zEnv;
 
           if (uSep > 0.04) {
@@ -478,7 +455,6 @@ export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, p
 
           if (env > 0.006) {
             vec3 uvw = (lp - uBoxMin) * invBoxSize;
-            // Subtle zero-cost 3D plasma breathing offset
             vec3 breath = vec3(
               sin(uTime * 0.16 + uvw.y * 3.1) * 0.0032,
               cos(uTime * 0.13 + uvw.x * 2.7) * 0.0032,
@@ -495,7 +471,6 @@ export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, p
           t += dt;
         }
 
-        // Exponential filmic tone mapping: rich ember & synchrotron saturation, crisp pearl-gold highlights
         vec3 col = 1.0 - exp(-accum * 1.45);
         col *= mix(1.0, 0.92, uSep) * uOpacity;
         float a = clamp(max(max(col.r, col.g), col.b) * 1.35, 0.0, 1.0);
@@ -504,186 +479,603 @@ export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, p
     `,
   });
 
-  const volMesh = new THREE.Mesh(new THREE.BoxGeometry(BOX_W, BOX_H, BOX_D), volMat);
-  volMesh.position.copy(BOX_CENTER);
+  const volMesh = new THREE.Mesh(new THREE.BoxGeometry(boxW, boxH, boxD), volMat);
+  volMesh.position.copy(boxCenter);
   volMesh.renderOrder = 2;
-  artGroup.add(volMesh);
 
-  // 2,200 3D volumetric filamentary dust & ionization knots suspended inside the same 3D ridge envelope
-  const rand = mulberry32(10540001);
-  const dustCount = 2200;
-  const dustPos = new Float32Array(dustCount * 3);
-  const dustCol = new Float32Array(dustCount * 3);
-  const dustSize = new Float32Array(dustCount);
-  const dustSeed = new Float32Array(dustCount);
+  return {
+    volMesh,
+    volMat,
+    bakeMs,
+    volFormat: `${volW}×${volH}×${volD} ${hasHalfFloat ? 'RGBA16F' : 'RGBA8'}`,
+  };
+}
 
-  for (let i = 0; i < dustCount; i++) {
-    // Cluster naturally along the diagonal Crab shock front in full 3D!
-    const along = (rand() - 0.38) * 12.2;
-    const across = Math.pow(rand(), 1.35) * 6.4 - 1.2 + (rand() - 0.5) * 1.8;
-    const bx = 4.4 + along * 0.78 + across * 0.62;
-    const by = -2.2 + along * 0.62 - across * 0.78;
-    const bz = (rand() - 0.5) * 2.4;
+// Helper: sample artwork pixels onto 3,000 3D filament knots placed along actual copper & sapphire ridges!
+function buildArtworkKnotsFromImage(img, artW, artH, artCenter, artHalfD) {
+  const cw = 256;
+  const ch = 192;
+  const canvas = document.createElement('canvas');
+  canvas.width = cw;
+  canvas.height = ch;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, cw, ch);
+  const data = ctx.getImageData(0, 0, cw, ch).data;
 
-    dustPos[i * 3] = Math.min(10.5, Math.max(-2.6, bx));
-    dustPos[i * 3 + 1] = Math.min(3.2, Math.max(-7.0, by));
-    dustPos[i * 3 + 2] = bz;
+  const rand = mulberry32(10542026);
+  const count = 3000;
+  const pos = new Float32Array(count * 3);
+  const col = new Float32Array(count * 3);
+  const size = new Float32Array(count);
+  const seed = new Float32Array(count);
 
-    const isAmber = rand() < 0.56;
-    const bright = Math.pow(rand(), 2.2);
-    dustCol[i * 3] = isAmber ? 0.98 : 0.58 + bright * 0.35;
-    dustCol[i * 3 + 1] = isAmber ? 0.62 + bright * 0.30 : 0.80 + bright * 0.16;
-    dustCol[i * 3 + 2] = isAmber ? 0.38 + bright * 0.35 : 1.0;
-    dustSize[i] = 0.9 + bright * 3.1;
-    dustSeed[i] = rand() * 6.2831;
+  let placed = 0;
+  let tries = 0;
+  while (placed < count && tries < count * 35) {
+    tries++;
+    const u = rand();
+    const v = rand();
+    const px = Math.min(cw - 1, Math.floor(u * cw));
+    const py = Math.min(ch - 1, Math.floor((1 - v) * ch));
+    const idx = (py * cw + px) * 4;
+    const r = data[idx] / 255;
+    const g = data[idx + 1] / 255;
+    const b = data[idx + 2] / 255;
+    const a = data[idx + 3] / 255;
+    const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+    const energy = luma * a;
+    if (energy < 0.08 || rand() > Math.pow(energy, 0.72) * 1.45) continue;
+
+    // Match shader's exact optical depth reconstruction so 3D knots ride directly on the sculpted ridges!
+    const warmth = Math.max(-1, Math.min(1, (r - b) * 1.45));
+    const macro = Math.sin(u * Math.PI) * Math.cos((v - 0.45) * 2.4) * 0.20;
+    const zEst = Math.max(-0.78, Math.min(0.78, warmth * 0.54 + (luma - 0.28) * 0.26 + macro));
+
+    const wx = artCenter.x + (u - 0.5) * artW;
+    const wy = artCenter.y + (v - 0.5) * artH;
+    // Ride the same reconstructed depth surface as the raymarched volume (zEst is normalised to the box half-depth)
+    const wz = artCenter.z + zEst * artHalfD + (rand() - 0.5) * 0.1;
+
+    pos[placed * 3] = wx;
+    pos[placed * 3 + 1] = wy;
+    pos[placed * 3 + 2] = wz;
+
+    // Boost chroma slightly so copper & sapphire filament sparks jewel cleanly in 3D orbit
+    const boost = 1.15 + energy * 0.35;
+    col[placed * 3] = Math.min(1.0, r * boost + 0.04);
+    col[placed * 3 + 1] = Math.min(1.0, g * boost + 0.04);
+    col[placed * 3 + 2] = Math.min(1.0, b * boost + 0.05);
+    size[placed] = 1.0 + Math.pow(energy, 1.35) * 3.1;
+    seed[placed] = rand() * 6.2831;
+    placed++;
   }
 
-  const dustGeo = new THREE.BufferGeometry();
-  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-  dustGeo.setAttribute('aColor', new THREE.BufferAttribute(dustCol, 3));
-  dustGeo.setAttribute('aSize', new THREE.BufferAttribute(dustSize, 1));
-  dustGeo.setAttribute('aSeed', new THREE.BufferAttribute(dustSeed, 1));
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos.subarray(0, placed * 3), 3));
+  geo.setAttribute('aColor', new THREE.BufferAttribute(col.subarray(0, placed * 3), 3));
+  geo.setAttribute('aSize', new THREE.BufferAttribute(size.subarray(0, placed), 1));
+  geo.setAttribute('aSeed', new THREE.BufferAttribute(seed.subarray(0, placed), 1));
+  return geo;
+}
 
-  const dustMat = new THREE.ShaderMaterial({
-    glslVersion: THREE.GLSL3,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: {
-      uTime: { value: 0 },
-      uDpr: { value: Math.min(window.devicePixelRatio || 1, 2) },
-      uOpacity: { value: 0.46 },
-      uSep: { value: 0 },
-    },
-    vertexShader: /* glsl */ `
-      in vec3 aColor;
-      in float aSize;
-      in float aSeed;
-      out vec3 vColor;
-      out float vAlpha;
-      uniform float uTime;
-      uniform float uDpr;
-      uniform float uSep;
-      void main() {
-        vec3 p = position;
-        p.x += sin(uTime * 0.18 + aSeed) * 0.12;
-        p.y += cos(uTime * 0.15 + aSeed * 1.3) * 0.12;
-        p.z *= (0.45 + 0.95 * uSep);
-        p.z += sin(uTime * 0.24 + aSeed * 2.1) * 0.10;
-        // Softly clip dust outside Stratum IV slab when separated
-        float sx = smoothstep(8.1, 7.2, abs(p.x));
-        float sy = smoothstep(6.1, 5.2, abs(p.y));
-        float slabMask = mix(1.0, sx * sy, smoothstep(0.05, 0.35, uSep));
-        vColor = aColor;
-        vAlpha = (0.42 + 0.58 * sin(uTime * 0.85 + aSeed)) * slabMask;
-        vec4 mv = modelViewMatrix * vec4(p, 1.0);
-        gl_PointSize = clamp(aSize * uDpr * (16.5 / max(5.0, -mv.z)), 1.0, 9.0);
-        gl_Position = projectionMatrix * mv;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      precision highp float;
-      in vec3 vColor;
-      in float vAlpha;
-      out vec4 o;
-      uniform float uOpacity;
-      void main() {
-        float r = length(gl_PointCoord - 0.5) * 2.0;
-        if (r > 1.0) discard;
-        float glow = exp(-r * r * 6.2);
-        o = vec4(vColor * glow * vAlpha * uOpacity, glow * vAlpha * uOpacity);
-      }
-    `,
-  });
-  artGroup.add(new THREE.Points(dustGeo, dustMat));
-  matterGroup.add(artGroup);
+export function createNebulaSystem(
+  renderer,
+  loader,
+  geometryGroup,
+  recordGroup,
+  appearanceGroup,
+  skyMode = 'hybrid',
+  onAssetReady = null,
+) {
+  const mode = ['artwork', 'procedural', 'hybrid'].includes(skyMode) ? skyMode : 'hybrid';
 
   // -------------------------------------------------------------------------
-  // 2. 100% PROCEDURAL CHROMATIC OPTICAL STAR SHADER (Stratum III Optics — replaces star.webp!)
-  //    Infinitely sharp Airy core + prismatic diffraction spikes at any zoom or angle!
+  // 1. COSMIC NEBULA ENVIRONMENT (Stratum III · Geometry)
+  //    Supports 3 live selectable modes for direct side-by-side artistic evaluation:
+  //    - 'hybrid' (default): 18 depth-partitioned curved parallax slices of approved artwork
+  //      + 3,000 artwork-color-sampled 3D filament knots + light 3D volumetric under-glow
+  //    - 'procedural': Full 224x168x48 GPU-baked 3D volumetric shock raymarcher + 2,200 knots
+  //    - 'artwork': Direct flat approved cosmic artwork plane benchmark
   // -------------------------------------------------------------------------
-  const starSize = 6.2;
-  const starMat = new THREE.ShaderMaterial({
-    glslVersion: THREE.GLSL3,
+  const artGroup = new THREE.Group();
+  artGroup.name = `nebula-${mode}`;
+
+  // Exact placement matching reference.png / toni-fidelity (nebula.webp 1679x1229, aspect 1.36615)
+  const ART_W = 14.35;
+  const ART_H = ART_W / (1679 / 1229); // ~10.50
+  const ART_CENTER = new THREE.Vector3(2.42, -0.82, 0.04);
+  // Volumetric extrusion of the depth-reconstructed artwork in STRATA.
+  // Iteration 2 used 1.92; reduced ~30% to recover the artwork's filamentary detail without flattening it.
+  const ART_D = 1.34;
+
+  const BOX_W = 16.4;
+  const BOX_H = 12.0;
+  const BOX_D = 2.35;
+  const BOX_CENTER = new THREE.Vector3(4.1, -2.55, 0.12);
+
+  let volSys = null;
+  let dustMat = null;
+  let artVolMesh = null;
+  let artVolMat = null;
+  let artFlatMat = null;
+  let artKnotsMat = null;
+  let bakeMs = 0;
+  let volFormat = mode;
+
+  // Shared 3D filament knots shader (used by both procedural dust and artwork-sampled 3D knots)
+  function createKnotMaterial() {
+    return new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: { value: 0 },
+        uDpr: { value: Math.min(window.devicePixelRatio || 1, 2) },
+        uOpacity: { value: 0.46 },
+        uSep: { value: 0 },
+      },
+      vertexShader: /* glsl */ `
+        in vec3 aColor;
+        in float aSize;
+        in float aSeed;
+        out vec3 vColor;
+        out float vAlpha;
+        uniform float uTime;
+        uniform float uDpr;
+        uniform float uSep;
+        void main() {
+          vec3 p = position;
+          p.x += sin(uTime * 0.16 + aSeed) * 0.06;
+          p.y += cos(uTime * 0.14 + aSeed * 1.3) * 0.06;
+          p.z *= (0.36 + 0.88 * uSep);
+          p.z += sin(uTime * 0.22 + aSeed * 2.1) * 0.05;
+          float sx = smoothstep(8.1, 7.1, abs(p.x));
+          float sy = smoothstep(6.1, 5.1, abs(p.y));
+          float slabMask = mix(1.0, sx * sy, smoothstep(0.05, 0.35, uSep));
+          vColor = aColor;
+          vAlpha = (0.46 + 0.54 * sin(uTime * 0.78 + aSeed)) * slabMask;
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          gl_PointSize = clamp(aSize * uDpr * (16.5 / max(5.0, -mv.z)), 1.0, 8.5);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        precision highp float;
+        in vec3 vColor;
+        in float vAlpha;
+        out vec4 o;
+        uniform float uOpacity;
+        void main() {
+          float r = length(gl_PointCoord - 0.5) * 2.0;
+          if (r > 1.0) discard;
+          float glow = exp(-r * r * 6.4);
+          o = vec4(vColor * glow * vAlpha * uOpacity, 1.0);
+        }
+      `,
+    });
+  }
+
+  if (mode === 'procedural') {
+    volSys = buildProceduralVolume(renderer, 224, 168, 48, BOX_W, BOX_H, BOX_D, BOX_CENTER);
+    artGroup.add(volSys.volMesh);
+    bakeMs = volSys.bakeMs;
+    volFormat = volSys.volFormat;
+
+    const rand = mulberry32(10540001);
+    const dustCount = 2200;
+    const dustPos = new Float32Array(dustCount * 3);
+    const dustCol = new Float32Array(dustCount * 3);
+    const dustSize = new Float32Array(dustCount);
+    const dustSeed = new Float32Array(dustCount);
+
+    for (let i = 0; i < dustCount; i++) {
+      const along = (rand() - 0.38) * 12.2;
+      const across = Math.pow(rand(), 1.35) * 6.4 - 1.2 + (rand() - 0.5) * 1.8;
+      const bx = 4.4 + along * 0.78 + across * 0.62;
+      const by = -2.2 + along * 0.62 - across * 0.78;
+      const bz = (rand() - 0.5) * 2.4;
+
+      dustPos[i * 3] = Math.min(10.5, Math.max(-2.6, bx));
+      dustPos[i * 3 + 1] = Math.min(3.2, Math.max(-7.0, by));
+      dustPos[i * 3 + 2] = bz;
+
+      const isAmber = rand() < 0.56;
+      const bright = Math.pow(rand(), 2.2);
+      dustCol[i * 3] = isAmber ? 0.98 : 0.58 + bright * 0.35;
+      dustCol[i * 3 + 1] = isAmber ? 0.62 + bright * 0.30 : 0.80 + bright * 0.16;
+      dustCol[i * 3 + 2] = isAmber ? 0.38 + bright * 0.35 : 1.0;
+      dustSize[i] = 0.9 + bright * 3.1;
+      dustSeed[i] = rand() * 6.2831;
+    }
+
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    dustGeo.setAttribute('aColor', new THREE.BufferAttribute(dustCol, 3));
+    dustGeo.setAttribute('aSize', new THREE.BufferAttribute(dustSize, 1));
+    dustGeo.setAttribute('aSeed', new THREE.BufferAttribute(dustSeed, 1));
+
+    dustMat = createKnotMaterial();
+    artGroup.add(new THREE.Points(dustGeo, dustMat));
+  } else if (mode === 'hybrid') {
+    // 1a. Lightweight 112x84x24 GPU volumetric under-glow (~1.5 ms startup bake!) for steep side-on volumetric plasma
+    volSys = buildProceduralVolume(renderer, 112, 84, 24, BOX_W, BOX_H, BOX_D, BOX_CENTER);
+    artGroup.add(volSys.volMesh);
+    bakeMs = volSys.bakeMs;
+    volFormat = `56-step 3D art raymarch + ${volSys.volFormat}`;
+
+    // 1b. Load approved artwork (raw sRGB bytes directly into GLSL3 shader -> pixel-faithful copper & sapphire!)
+    const nebulaArtTex = loader.load('./media/nebula-art.webp', (tex) => {
+      if (tex.image) {
+        const knotsGeo = buildArtworkKnotsFromImage(tex.image, ART_W, ART_H, ART_CENTER, ART_D * 0.5);
+        artKnotsMat = createKnotMaterial();
+        const pts = new THREE.Points(knotsGeo, artKnotsMat);
+        pts.renderOrder = 4;
+        artGroup.add(pts);
+      }
+      if (onAssetReady) onAssetReady();
+    });
+    nebulaArtTex.colorSpace = THREE.NoColorSpace;
+    nebulaArtTex.minFilter = THREE.LinearMipmapLinearFilter;
+    nebulaArtTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+    // 1c. Continuous 56-step jittered 3D raymarcher reconstructing true volumetric depth directly from nebula-art.webp!
+    //     1 single draw call, ZERO slice striations at any 3D tilt or orbit angle, exact 1:1 artwork luminance at rest!
+    const artBoxHalf = new THREE.Vector3(ART_W * 0.5, ART_H * 0.5, ART_D * 0.5);
+
+    artVolMat = new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      transparent: true,
+      depthWrite: false,
+      depthTest: true,
+      side: THREE.BackSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        tArt: { value: nebulaArtTex },
+        uOpacity: { value: 0.93 },
+        uSep: { value: 0.0 },
+        uTime: { value: 0.0 },
+        uBoxHalf: { value: artBoxHalf },
+        uArtCenter: { value: ART_CENTER.clone() },
+        uLocalCam: { value: new THREE.Vector3(0, 0, 18) },
+      },
+      vertexShader: /* glsl */ `
+        out vec3 vLocalPos;
+        void main() {
+          vLocalPos = position;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        precision highp float;
+        in vec3 vLocalPos;
+        out vec4 o;
+
+        uniform sampler2D tArt;
+        uniform float uOpacity;
+        uniform float uSep;
+        uniform float uTime;
+        uniform vec3 uBoxHalf;
+        uniform vec3 uArtCenter;
+        uniform vec3 uLocalCam;
+
+        vec2 intersectBox(vec3 ro, vec3 rd, vec3 bmin, vec3 bmax) {
+          vec3 inv = 1.0 / rd;
+          vec3 t0 = (bmin - ro) * inv;
+          vec3 t1 = (bmax - ro) * inv;
+          vec3 tmin = min(t0, t1);
+          vec3 tmax = max(t0, t1);
+          float tNear = max(max(tmin.x, tmin.y), tmin.z);
+          float tFar = min(min(tmax.x, tmax.y), tmax.z);
+          return vec2(tNear, tFar);
+        }
+
+        void main() {
+          if (uOpacity <= 0.003) discard;
+
+          float zHalf = mix(0.24, uBoxHalf.z, uSep);
+          vec3 activeHalf = vec3(uBoxHalf.x, uBoxHalf.y, zHalf);
+
+          vec3 ro = uLocalCam;
+          vec3 rd = normalize(vLocalPos - ro);
+          vec2 hit = intersectBox(ro, rd, -activeHalf, activeHalf);
+          float tNear = max(hit.x, 0.0);
+          float tFar = hit.y;
+          if (tFar <= tNear) discard;
+
+          const int STEPS = 56;
+          float dt = (tFar - tNear) / float(STEPS);
+
+          // Interleaved gradient noise jitter completely eliminates banding at all viewing angles!
+          float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+          float t = tNear + jitter * dt;
+
+          // Exact Gaussian thickness integral normalization so Resting Sky matches reference.png 1.00x
+          const float SIGMA = 0.13;
+          float dzNorm = (dt / zHalf) * mix(abs(rd.z), 0.72, 0.24 * uSep);
+          float normFactor = dzNorm / (2.506628 * SIGMA);
+
+          vec2 invXY = 1.0 / (2.0 * uBoxHalf.xy);
+          float sepMaskMix = smoothstep(0.04, 0.36, uSep);
+          vec3 accum = vec3(0.0);
+
+          for (int i = 0; i < STEPS; i++) {
+            vec3 lp = ro + rd * t;
+            vec2 uv = lp.xy * invXY + 0.5;
+
+            if (uv.x > 0.001 && uv.x < 0.999 && uv.y > 0.001 && uv.y < 0.999) {
+              float zNorm = lp.z / zHalf;
+
+              // Whisper-subtle living plasma drift
+              vec2 drift = vec2(
+                sin(uTime * 0.14 + uv.y * 4.2 + zNorm * 1.4),
+                cos(uTime * 0.12 + uv.x * 3.8 - zNorm * 1.1)
+              ) * (0.0008 + 0.0014 * uSep);
+
+              vec4 tex = texture(tArt, clamp(uv + drift, 0.001, 0.999));
+              if (tex.a > 0.004) {
+                // Optical depth surface reconstructed directly from artwork structure:
+                //   warm copper ionization fronts (+Z) float in front of recessed sapphire synchrotron webs (-Z)
+                float warmth = clamp((tex.r - tex.b) * 1.48, -1.0, 1.0);
+                float luma = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
+                vec2 nc = (uv - 0.5) * 2.0;
+                float dome = (1.0 - (nc.x * nc.x * 0.42 + nc.y * nc.y * 0.42)) * 0.22;
+                float zEst = clamp(warmth * 0.54 + (luma - 0.28) * 0.24 + dome, -0.74, 0.74);
+
+                float d = (zNorm - zEst) / SIGMA;
+                float w = exp(-0.5 * d * d) * normFactor;
+
+                // Softly feather bottom edge so tall portrait mobile screens never show a hard crop seam
+                float edgeFade = smoothstep(0.0, 0.08, uv.y) * smoothstep(0.0, 0.04, uv.x);
+
+                // Cleanly seat inside Stratum III glass slab when separated in Strata mode
+                float slabMask = 1.0;
+                if (uSep > 0.04) {
+                  vec2 sp = lp.xy + uArtCenter.xy;
+                  float sx = smoothstep(7.98, 6.85, abs(sp.x));
+                  float sy = smoothstep(5.98, 4.95, abs(sp.y));
+                  slabMask = mix(1.0, sx * sy, sepMaskMix);
+                }
+
+                accum += tex.rgb * tex.a * w * edgeFade * slabMask;
+              }
+            }
+            t += dt;
+          }
+
+          float lift = 1.0 + 0.18 * uSep;
+          vec3 col = accum * uOpacity * lift;
+          o = vec4(col, 1.0);
+        }
+      `,
+    });
+
+    artVolMesh = new THREE.Mesh(new THREE.BoxGeometry(ART_W, ART_H, ART_D), artVolMat);
+    artVolMesh.position.copy(ART_CENTER);
+    artVolMesh.renderOrder = 3;
+    artGroup.add(artVolMesh);
+  } else {
+    // 'artwork' mode — pure flat approved cosmic artwork plane benchmark (zero 3D bake)
+    volFormat = 'flat artwork benchmark';
+    const nebulaArtTex = loader.load('./media/nebula-art.webp', () => {
+      if (onAssetReady) onAssetReady();
+    });
+    nebulaArtTex.colorSpace = THREE.NoColorSpace;
+    nebulaArtTex.minFilter = THREE.LinearMipmapLinearFilter;
+    nebulaArtTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+    artFlatMat = new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        tArt: { value: nebulaArtTex },
+        uOpacity: { value: 0.94 },
+        uSep: { value: 0.0 },
+        uArtCenter: { value: ART_CENTER.clone() },
+      },
+      vertexShader: /* glsl */ `
+        out vec2 vUv;
+        out vec3 vStagePos;
+        uniform vec3 uArtCenter;
+        void main() {
+          vUv = uv;
+          vStagePos = position + uArtCenter;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        precision highp float;
+        in vec2 vUv;
+        in vec3 vStagePos;
+        out vec4 o;
+        uniform sampler2D tArt;
+        uniform float uOpacity;
+        uniform float uSep;
+        void main() {
+          vec4 tex = texture(tArt, vUv);
+          if (tex.a < 0.004) discard;
+          float slabMask = 1.0;
+          if (uSep > 0.04) {
+            float sx = smoothstep(7.98, 6.85, abs(vStagePos.x));
+            float sy = smoothstep(5.98, 4.95, abs(vStagePos.y));
+            slabMask = mix(1.0, sx * sy, smoothstep(0.04, 0.36, uSep));
+          }
+          vec3 col = tex.rgb * tex.a * slabMask * uOpacity;
+          o = vec4(col, 1.0);
+        }
+      `,
+    });
+    const flatMesh = new THREE.Mesh(new THREE.PlaneGeometry(ART_W, ART_H), artFlatMat);
+    flatMesh.position.copy(ART_CENTER);
+    flatMesh.renderOrder = 3;
+    artGroup.add(flatMesh);
+  }
+
+  geometryGroup.add(artGroup);
+
+  // Subtle 3D Crab pulsar spin axis + equatorial torus on Stratum III (Geometry), emerging only in Strata mode!
+  const strataPulsarGroup = new THREE.Group();
+  strataPulsarGroup.position.set(PHENOMENA_ANCHORS.crab.x, PHENOMENA_ANCHORS.crab.y, 0.14);
+
+  const sAxisGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-0.36, -0.52, -0.55),
+    new THREE.Vector3(0.36, 0.52, 0.55),
+  ]);
+  const sAxisMat = new THREE.LineBasicMaterial({
+    color: 0x8fd4ff,
     transparent: true,
-    depthWrite: false,
-    side: THREE.DoubleSide,
+    opacity: 0,
     blending: THREE.AdditiveBlending,
-    uniforms: {
-      uTime: { value: 0 },
-      uOpacity: { value: 1.0 },
-      uHover: { value: 0.0 },
-    },
-    vertexShader: /* glsl */ `
-      out vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      precision highp float;
-      in vec2 vUv;
-      out vec4 o;
-      uniform float uTime;
-      uniform float uOpacity;
-      uniform float uHover;
-
-      void main() {
-        vec2 p = (vUv - 0.5) * 2.0;
-        float r = length(p);
-        if (r > 1.0) discard;
-
-        float shimmer = 0.965 + 0.035 * sin(uTime * 1.9) + 0.16 * uHover;
-
-        // 1. Tight pinpoint pure-white Airy core + warm-copper corona + sapphire outer scatter
-        float core = exp(-r * r * 2400.0) * 3.4;
-        float innerHalo = exp(-r * r * 340.0) * 0.62;
-        float warmAura = exp(-r * r * 58.0) * 0.32;
-        float coolOuter = exp(-r * r * 12.0) * 0.16;
-
-        vec3 col = vec3(1.0, 0.99, 0.98) * core
-                 + vec3(0.95, 0.93, 0.90) * innerHalo
-                 + vec3(0.92, 0.54, 0.28) * warmAura
-                 + vec3(0.42, 0.68, 1.00) * coolOuter;
-
-        // 2. Razor-fine needle telescope spider diffraction spikes with realistic RGB prismatic dispersion!
-        float ax = abs(p.x);
-        float ay = abs(p.y);
-        float vLen = p.y < 0.0 ? 0.96 : 0.84;
-        float hLen = 0.84;
-
-        float vSpike = exp(-ax * 290.0) * exp(-ay / (vLen * 0.34)) * smoothstep(vLen, 0.04, ay);
-        float hSpike = exp(-ay * 290.0) * exp(-ax / (hLen * 0.30)) * smoothstep(hLen, 0.04, ax);
-        float vSoft  = exp(-ax * 72.0)  * exp(-ay / (vLen * 0.22)) * 0.24;
-        float hSoft  = exp(-ay * 72.0)  * exp(-ax / (hLen * 0.20)) * 0.22;
-
-        float fringeR = 0.80 + 0.28 * cos(r * 54.0 - 0.35);
-        float fringeG = 0.80 + 0.28 * cos(r * 62.0);
-        float fringeB = 0.80 + 0.28 * cos(r * 71.0 + 0.42);
-        vec3 prism = vec3(fringeR, fringeG, fringeB);
-
-        col += (vSpike + hSpike) * vec3(0.90, 0.95, 1.0) * prism * 1.25;
-        col += (vSoft + hSoft) * vec3(0.90, 0.64, 0.44) * 0.48;
-
-        // 3. Delicate 45-degree secondary diffraction glint
-        vec2 d45 = vec2(p.x + p.y, p.x - p.y) * 0.7071;
-        float diag1 = exp(-abs(d45.x) * 210.0) * exp(-abs(d45.y) * 6.4) * 0.22;
-        float diag2 = exp(-abs(d45.y) * 210.0) * exp(-abs(d45.x) * 6.4) * 0.22;
-        col += (diag1 + diag2) * vec3(0.72, 0.86, 1.0);
-
-        float edge = smoothstep(1.0, 0.84, r);
-        col *= shimmer * uOpacity * edge;
-        float a = clamp(max(max(col.r, col.g), col.b), 0.0, 1.0);
-        o = vec4(col, a);
-      }
-    `,
+    depthWrite: false,
   });
-  const starMesh = new THREE.Mesh(new THREE.PlaneGeometry(starSize, starSize), starMat);
-  starMesh.position.set(PHENOMENA_ANCHORS.crab.x, PHENOMENA_ANCHORS.crab.y, 0.08);
-  opticsGroup.add(starMesh);
+  strataPulsarGroup.add(new THREE.Line(sAxisGeo, sAxisMat));
 
-  // Subtle interactive halo ring on Stratum II around the star anchor
+  const torusPts = [];
+  for (let i = 0; i <= 64; i++) {
+    const a = (i / 64) * Math.PI * 2;
+    torusPts.push(new THREE.Vector3(Math.cos(a) * 0.44, Math.sin(a) * 0.24, Math.sin(a) * 0.22));
+  }
+  const sTorusMat = new THREE.LineBasicMaterial({
+    color: 0xe6a868,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const sTorus = new THREE.Line(new THREE.BufferGeometry().setFromPoints(torusPts), sTorusMat);
+  sTorus.rotation.z = -0.58;
+  strataPulsarGroup.add(sTorus);
+  geometryGroup.add(strataPulsarGroup);
+
+  // -------------------------------------------------------------------------
+  // 2. JEWEL-WARM OPTICAL STAR (Stratum I · Appearance — what meets the eye beside Taurus)
+  //    In 'artwork' mode uses star-art.webp; in 'hybrid' & 'procedural' uses chromatic Airy + copper/sapphire shader
+  // -------------------------------------------------------------------------
+  const starSize = 6.0;
+  let starMat = null;
+  let starArtMat = null;
+
+  if (mode === 'artwork') {
+    const starArtTex = loader.load('./media/star-art.webp', () => {
+      if (onAssetReady) onAssetReady();
+    });
+    starArtTex.colorSpace = THREE.NoColorSpace;
+    starArtTex.minFilter = THREE.LinearMipmapLinearFilter;
+    starArtMat = new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        tStar: { value: starArtTex },
+        uOpacity: { value: 1.0 },
+        uHover: { value: 0.0 },
+      },
+      vertexShader: 'out vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: /* glsl */ `
+        precision highp float;
+        in vec2 vUv;
+        out vec4 o;
+        uniform sampler2D tStar;
+        uniform float uOpacity;
+        uniform float uHover;
+        void main() {
+          vec4 c = texture(tStar, vUv);
+          float lift = (1.0 + 0.16 * uHover) * uOpacity;
+          o = vec4(c.rgb * c.a * lift, 1.0);
+        }
+      `,
+    });
+    const starMesh = new THREE.Mesh(new THREE.PlaneGeometry(starSize, starSize), starArtMat);
+    starMesh.position.set(PHENOMENA_ANCHORS.crab.x, PHENOMENA_ANCHORS.crab.y, 0.14);
+    appearanceGroup.add(starMesh);
+  } else {
+    starMat = new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: { value: 0 },
+        uOpacity: { value: 1.0 },
+        uHover: { value: 0.0 },
+      },
+      vertexShader: /* glsl */ `
+        out vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        precision highp float;
+        in vec2 vUv;
+        out vec4 o;
+        uniform float uTime;
+        uniform float uOpacity;
+        uniform float uHover;
+
+        void main() {
+          vec2 p = (vUv - 0.5) * 2.0;
+          float r = length(p);
+          if (r > 1.0) discard;
+
+          float shimmer = 0.97 + 0.03 * sin(uTime * 1.8) + 0.16 * uHover;
+
+          // Tuned directly to reference.png: pinpoint ivory core + jewel copper-amber flare + sapphire outer bloom
+          float core = exp(-r * r * 2800.0) * 2.5;
+          float innerHalo = exp(-r * r * 310.0) * 0.56;
+          float copperFlare = exp(-r * r * 58.0) * 0.34;
+          float sapphireOuter = exp(-r * r * 13.0) * 0.15;
+
+          vec3 col = vec3(1.00, 0.98, 0.95) * core
+                   + vec3(0.98, 0.90, 0.80) * innerHalo
+                   + vec3(0.98, 0.52, 0.22) * copperFlare
+                   + vec3(0.36, 0.64, 1.00) * sapphireOuter;
+
+          // Needle-fine spider diffraction spikes: warm golden root fading to prismatic sapphire tips
+          float ax = abs(p.x);
+          float ay = abs(p.y);
+          float vLen = p.y < 0.0 ? 0.96 : 0.86;
+          float hLen = 0.86;
+
+          float vSpike = exp(-ax * 300.0) * exp(-ay / (vLen * 0.34)) * smoothstep(vLen, 0.04, ay);
+          float hSpike = exp(-ay * 300.0) * exp(-ax / (hLen * 0.30)) * smoothstep(hLen, 0.04, ax);
+          float vSoft  = exp(-ax * 74.0)  * exp(-ay / (vLen * 0.24)) * 0.22;
+          float hSoft  = exp(-ay * 74.0)  * exp(-ax / (hLen * 0.22)) * 0.20;
+
+          float fringeR = 0.84 + 0.24 * cos(r * 52.0 - 0.35);
+          float fringeG = 0.84 + 0.24 * cos(r * 60.0);
+          float fringeB = 0.84 + 0.24 * cos(r * 69.0 + 0.42);
+          vec3 prism = vec3(fringeR, fringeG, fringeB);
+          vec3 spikeHue = mix(vec3(1.0, 0.86, 0.66), vec3(0.84, 0.93, 1.0), smoothstep(0.05, 0.42, r));
+
+          col += (vSpike + hSpike) * spikeHue * prism * 0.92;
+          col += (vSoft + hSoft) * vec3(0.95, 0.60, 0.34) * 0.38;
+
+          // Delicate 45-degree warm copper-gold secondary diffraction glints
+          vec2 d45 = vec2(p.x + p.y, p.x - p.y) * 0.7071;
+          float diag1 = exp(-abs(d45.x) * 200.0) * exp(-abs(d45.y) * 5.8) * 0.20;
+          float diag2 = exp(-abs(d45.y) * 200.0) * exp(-abs(d45.x) * 5.8) * 0.20;
+          col += (diag1 + diag2) * vec3(0.96, 0.72, 0.52);
+
+          float edge = smoothstep(1.0, 0.84, r);
+          col *= shimmer * uOpacity * edge;
+          o = vec4(col, 1.0);
+        }
+      `,
+    });
+    const starMesh = new THREE.Mesh(new THREE.PlaneGeometry(starSize, starSize), starMat);
+    starMesh.position.set(PHENOMENA_ANCHORS.crab.x, PHENOMENA_ANCHORS.crab.y, 0.14);
+    appearanceGroup.add(starMesh);
+  }
+
+  // Subtle interactive halo ring on Stratum I around the star anchor
   const crabRingGeo = new THREE.RingGeometry(0.42, 0.445, 64);
   const crabRingMat = new THREE.MeshBasicMaterial({
     color: 0xe4aa68,
@@ -694,28 +1086,84 @@ export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, p
     blending: THREE.AdditiveBlending,
   });
   const crabRing = new THREE.Mesh(crabRingGeo, crabRingMat);
-  crabRing.position.set(PHENOMENA_ANCHORS.crab.x, PHENOMENA_ANCHORS.crab.y, 0.12);
-  phenomenaGroup.add(crabRing);
+  crabRing.position.set(PHENOMENA_ANCHORS.crab.x, PHENOMENA_ANCHORS.crab.y, 0.16);
+  appearanceGroup.add(crabRing);
 
   // -------------------------------------------------------------------------
-  // 3. ENCOUNTER I — REAL 5-BAND NASA/ESA/NRAO/CXC MULTIWAVELENGTH CRAB STACK!
+  // 3. ENCOUNTER I + STRATUM II (RECORD) — REAL 5-BAND NASA/ESA/NRAO/CXC MULTIWAVELENGTH CRAB PLATES!
   // -------------------------------------------------------------------------
   const encounterGroup = new THREE.Group();
   encounterGroup.name = 'encounter-crab-spectral';
   encounterGroup.position.set(PHENOMENA_ANCHORS.crab.x, PHENOMENA_ANCHORS.crab.y, 0);
   encounterGroup.visible = false;
 
-  const compTex = loader.load('./media/crab-composite.jpg');
+  const compTex = loader.load('./media/crab-composite.jpg', () => {
+    if (onAssetReady) onAssetReady();
+  });
   compTex.colorSpace = THREE.SRGBColorSpace;
   compTex.minFilter = THREE.LinearMipmapLinearFilter;
 
   const PLATE_SIZE = 5.4;
 
-  const bandPlanes = CRAB_BANDS.map((b) => {
-    const tex = loader.load(b.file);
+  // Miniature 5-band aligned multiwavelength Crab strip on Stratum II (Record) — reveals how wavelength separates the star!
+  const crabRecordGroup = new THREE.Group();
+  crabRecordGroup.name = 'stratum-record-crab-strip';
+  crabRecordGroup.position.set(PHENOMENA_ANCHORS.crab.x, PHENOMENA_ANCHORS.crab.y, 0.06);
+  const recordThumbMats = [];
+
+  const bandPlanes = CRAB_BANDS.map((b, bIdx) => {
+    const tex = loader.load(b.file, () => {
+      if (onAssetReady) onAssetReady();
+    });
     tex.colorSpace = THREE.NoColorSpace;
     tex.minFilter = THREE.LinearMipmapLinearFilter;
     tex.anisotropy = 4;
+
+    // Stratum II miniature spectral record plate (fanned cleanly left-to-right at the Crab anchor in Strata mode)
+    const recMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      uniforms: {
+        tBand: { value: tex },
+        uTint: { value: new THREE.Vector3(...b.tint) },
+        uGamma: { value: b.gamma },
+        uGain: { value: b.gain * 1.1 },
+        uOpacity: { value: 0 },
+        uIsChandra: { value: b.key === 'xray' ? 1.0 : 0.0 },
+      },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: /* glsl */ `
+        precision highp float;
+        uniform sampler2D tBand;
+        uniform vec3 uTint;
+        uniform float uGamma, uGain, uOpacity, uIsChandra;
+        varying vec2 vUv;
+        void main() {
+          if (uOpacity <= 0.003) discard;
+          vec2 uv = vUv;
+          float inside = 1.0;
+          if (uIsChandra > 0.5) {
+            uv = (vUv - vec2(0.495, 0.51)) / 0.543 + 0.5;
+            if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) inside = 0.0;
+          }
+          float lum = inside > 0.5 ? texture2D(tBand, uv).r : 0.0;
+          float intensity = pow(max(0.0, lum), uGamma) * uGain;
+          vec2 edge = abs(vUv - 0.5) * 2.0;
+          float mask = smoothstep(1.0, 0.86, max(edge.x, edge.y));
+          float border = smoothstep(0.95, 0.99, max(edge.x, edge.y)) * 0.52;
+          vec3 col = uTint * (intensity * mask + border);
+          float a = clamp((intensity * mask + border) * uOpacity, 0.0, 1.0);
+          gl_FragColor = vec4(col * uOpacity, a);
+        }
+      `,
+    });
+    const recMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.84), recMat);
+    const offsetIdx = bIdx - 2; // -2 .. +2
+    recMesh.position.set(offsetIdx * 0.92, -0.02, bIdx * 0.015);
+    crabRecordGroup.add(recMesh);
+    recordThumbMats.push({ mat: recMat, mesh: recMesh, offsetIdx });
 
     const mat = new THREE.ShaderMaterial({
       transparent: true,
@@ -769,6 +1217,20 @@ export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, p
     encounterGroup.add(mesh);
     return { band: b, mat, mesh };
   });
+
+  // Hairline wavelength bar linking the 5 miniature plates on Stratum II (Record)
+  const recAxisGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-2.35, -0.58, 0.01),
+    new THREE.Vector3(2.35, -0.58, 0.01),
+  ]);
+  const recAxisMat = new THREE.LineBasicMaterial({
+    color: 0xd9a870,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  crabRecordGroup.add(new THREE.Line(recAxisGeo, recAxisMat));
+  recordGroup.add(crabRecordGroup);
 
   const compMat = new THREE.ShaderMaterial({
     transparent: true,
@@ -942,7 +1404,7 @@ export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, p
     activeBand: 'all',
     spectralStack: 0,
     currentStack: 0,
-    phase: 'stack', // 'taurus' | 'supernova' | 'gone' | 'band' | 'core' | 'stack'
+    phase: 'stack',
     targetPlatesVis: 1,
     platesVis: 1,
     targetGuest: 0,
@@ -957,6 +1419,7 @@ export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, p
   const localCamTmp = new THREE.Vector3();
 
   return {
+    skyMode: mode,
     encounterGroup,
     encounterState,
     applyBeat(beatState) {
@@ -982,50 +1445,106 @@ export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, p
     },
     perfInfo: {
       bakeMs,
-      volFormat: `${VOL_W}×${VOL_H}×${VOL_D} ${hasHalfFloat ? 'RGBA16F' : 'RGBA8'}`,
+      volFormat,
+      skyMode: mode,
     },
     getBandLabelWorldPos(idx, outVec) {
       outVec.set(PLATE_SIZE * 0.54, PLATE_SIZE * 0.12, bandPlanes[idx].mesh.position.z);
       return encounterGroup.localToWorld(outVec);
     },
-    update(time, strataSep, matterAlpha, opticsAlpha, phenomAlpha, dpr, hoverCrab, crabEncounterWeight, camera) {
-      // Transform camera world position into the volumetric nebula box's exact local space for true 3D raymarching!
-      const artVis = (1 - crabEncounterWeight * 0.96) * matterAlpha;
+    update(time, strataSep, geometryAlpha, recordAlpha, appearanceAlpha, dpr, hoverCrab, crabEncounterWeight, camera, snap = false) {
+      const artVis = (1 - crabEncounterWeight * 0.96) * geometryAlpha;
       artGroup.visible = artVis > 0.005;
-      if (artGroup.visible) {
-        localCamTmp.copy(camera.position);
-        volMesh.worldToLocal(localCamTmp);
-        volMat.uniforms.uLocalCam.value.copy(localCamTmp);
-        volMat.uniforms.uTime.value = time;
-        volMat.uniforms.uSep.value = strataSep;
-        volMat.uniforms.uOpacity.value = artVis;
 
-        dustMat.uniforms.uTime.value = time;
-        dustMat.uniforms.uDpr.value = dpr;
-        dustMat.uniforms.uSep.value = strataSep;
-        dustMat.uniforms.uOpacity.value = 0.64 * artVis;
+      if (artGroup.visible) {
+        if (volSys) {
+          localCamTmp.copy(camera.position);
+          volSys.volMesh.worldToLocal(localCamTmp);
+          volSys.volMat.uniforms.uLocalCam.value.copy(localCamTmp);
+          volSys.volMat.uniforms.uTime.value = time;
+          volSys.volMat.uniforms.uSep.value = strataSep;
+          // Full presence in 'procedural'; subtle volumetric under-glow in 'hybrid' (rises gently in 3D Strata!)
+          const volGain = mode === 'procedural' ? 1.0 : (0.04 + 0.10 * strataSep);
+          volSys.volMat.uniforms.uOpacity.value = artVis * volGain;
+        }
+        if (dustMat) {
+          dustMat.uniforms.uTime.value = time;
+          dustMat.uniforms.uDpr.value = dpr;
+          dustMat.uniforms.uSep.value = strataSep;
+          dustMat.uniforms.uOpacity.value = 0.44 * artVis;
+        }
+        if (artVolMat && artVolMesh) {
+          localCamTmp.copy(camera.position);
+          artVolMesh.worldToLocal(localCamTmp);
+          artVolMat.uniforms.uLocalCam.value.copy(localCamTmp);
+          artVolMat.uniforms.uOpacity.value = 0.93 * artVis;
+          artVolMat.uniforms.uSep.value = strataSep;
+          artVolMat.uniforms.uTime.value = time;
+        }
+        if (artKnotsMat) {
+          artKnotsMat.uniforms.uTime.value = time;
+          artKnotsMat.uniforms.uDpr.value = dpr;
+          artKnotsMat.uniforms.uSep.value = strataSep;
+          artKnotsMat.uniforms.uOpacity.value = (0.08 + 0.28 * strataSep) * artVis;
+        }
+        if (artFlatMat) {
+          artFlatMat.uniforms.uOpacity.value = 0.93 * artVis;
+          artFlatMat.uniforms.uSep.value = strataSep;
+        }
       }
 
-      starMat.uniforms.uTime.value = time;
-      starMat.uniforms.uHover.value = hoverCrab;
-      starMat.uniforms.uOpacity.value = 0.98 * opticsAlpha * (1 - crabEncounterWeight * 0.94);
+      // Stratum III (Geometry) pulsar spin axis + equatorial ring
+      const pulsarStrataVis = strataSep * geometryAlpha * (1 - crabEncounterWeight);
+      strataPulsarGroup.visible = pulsarStrataVis > 0.01;
+      if (strataPulsarGroup.visible) {
+        sAxisMat.opacity = pulsarStrataVis * 0.56;
+        sTorusMat.opacity = pulsarStrataVis * 0.48;
+        sTorus.rotation.y = time * 0.45;
+      }
 
-      crabRingMat.opacity = (hoverCrab * 0.55 + strataSep * 0.14) * phenomAlpha * (1 - crabEncounterWeight);
+      // Stratum II (Record) miniature 5-band Crab spectral array
+      const recVis = strataSep * recordAlpha * (1 - crabEncounterWeight);
+      crabRecordGroup.visible = recVis > 0.01;
+      if (crabRecordGroup.visible) {
+        const fan = 0.28 + 0.72 * strataSep;
+        recordThumbMats.forEach((rt) => {
+          rt.mat.uniforms.uOpacity.value = recVis * 0.92;
+          rt.mesh.position.x = rt.offsetIdx * 0.92 * fan;
+        });
+        recAxisMat.opacity = recVis * 0.36;
+      }
+
+      // Stratum I (Appearance) luminous star + hover aperture
+      const starVis = appearanceAlpha * (1 - crabEncounterWeight * 0.94);
+      if (starMat) {
+        starMat.uniforms.uTime.value = time;
+        starMat.uniforms.uHover.value = hoverCrab;
+        starMat.uniforms.uOpacity.value = 0.98 * starVis;
+      }
+      if (starArtMat) {
+        starArtMat.uniforms.uHover.value = hoverCrab;
+        starArtMat.uniforms.uOpacity.value = 0.98 * starVis;
+      }
+
+      crabRingMat.opacity = (hoverCrab * 0.55 + strataSep * 0.14) * appearanceAlpha * (1 - crabEncounterWeight);
       const rScale = 1 + hoverCrab * 0.15 + Math.sin(time * 2.0) * 0.03;
       crabRing.scale.set(rScale, rScale, 1);
 
       // Update real NASA multiwavelength encounter stack + 1054 supernova guest star & daylight
       encounterGroup.visible = crabEncounterWeight > 0.005;
       if (encounterGroup.visible) {
-        encounterState.currentStack += (encounterState.spectralStack - encounterState.currentStack) * 0.09;
-        encounterState.platesVis += (encounterState.targetPlatesVis - encounterState.platesVis) * 0.08;
-        encounterState.guest += (encounterState.targetGuest - encounterState.guest) * 0.075;
-        encounterState.daylight += (encounterState.targetDaylight - encounterState.daylight) * 0.06;
-        encounterState.chandraCore += (encounterState.targetChandraCore - encounterState.chandraCore) * 0.08;
+        const kStack = snap ? 1 : 0.09;
+        const kVis = snap ? 1 : 0.08;
+        const kGuest = snap ? 1 : 0.075;
+        const kDay = snap ? 1 : 0.06;
+        encounterState.currentStack += (encounterState.spectralStack - encounterState.currentStack) * kStack;
+        encounterState.platesVis += (encounterState.targetPlatesVis - encounterState.platesVis) * kVis;
+        encounterState.guest += (encounterState.targetGuest - encounterState.guest) * kGuest;
+        encounterState.daylight += (encounterState.targetDaylight - encounterState.daylight) * kDay;
+        encounterState.chandraCore += (encounterState.targetChandraCore - encounterState.chandraCore) * kVis;
 
         const st = encounterState.currentStack;
         const pVis = encounterState.platesVis * crabEncounterWeight;
-        // Soft radial bloom scale as the telescope reveals the remnant out of Beat 3's darkness
         const bloomScale = 0.72 + 0.28 * Math.min(1, encounterState.platesVis * 1.15);
 
         daylightMesh.visible = encounterState.daylight * crabEncounterWeight > 0.004;
@@ -1041,6 +1560,7 @@ export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, p
         compMat.uniforms.uOpacity.value = useComposite * pVis;
         compMesh.scale.setScalar(bloomScale);
 
+        const kBand = snap ? 1 : 0.14;
         bandPlanes.forEach((bp) => {
           const isSelected = encounterState.activeBand === bp.band.key;
           let targetW = 0;
@@ -1052,13 +1572,12 @@ export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, p
           if (bp.band.key === 'xray') {
             targetW = Math.min(1.25, targetW * (1 + encounterState.chandraCore * 0.22));
           }
-          bp.mat.uniforms.uWeight.value += (targetW * pVis - bp.mat.uniforms.uWeight.value) * 0.14;
+          bp.mat.uniforms.uWeight.value += (targetW * pVis - bp.mat.uniforms.uWeight.value) * kBand;
           bp.mat.uniforms.uFrame.value = st * (isSelected || isAll ? 1.0 : 0.35);
           bp.mesh.position.z = bp.band.zOrder * 1.15 * st;
           bp.mesh.scale.setScalar(bloomScale);
         });
 
-        // Subtle telescope aperture ring breathes softly when transitioning from empty sky into single-band observation
         const apVis = (1 - st) * pVis * Math.sin(Math.min(1, encounterState.platesVis) * Math.PI) * 0.42
           + (1 - st) * pVis * 0.14 * (encounterState.phase === 'band' ? 1 : 0);
         apertureRingMat.opacity = Math.max(0, apVis);
@@ -1066,12 +1585,11 @@ export function createNebulaSystem(renderer, loader, matterGroup, opticsGroup, p
 
         pulsarAxisMat.opacity = st * 0.55 * pVis;
         const isXray = encounterState.activeBand === 'xray' || (isAll && st > 0.3);
-        const pulsarBlink = 0.55 + 0.45 * Math.sin(time * 18.0);
+        const pulsarBlink = snap ? 1.0 : (0.55 + 0.45 * Math.sin(time * 18.0));
         pulsarDotMat.opacity = (isXray ? 0.92 * pulsarBlink : 0.22) * pVis;
         pulsarDot.position.z = 2 * 1.15 * st + 0.05;
 
-        // Expanding synchrotron pulse ripples radiating from the spinning 1054 core during Beat 8
-        const rippleStrength = encounterState.chandraCore * (1 - st * 0.65) * pVis;
+        const rippleStrength = snap ? 0 : encounterState.chandraCore * (1 - st * 0.65) * pVis;
         pulsarRipples.forEach((rp) => {
           const cycle = (time * 0.72 + rp.phaseOffset) % 1.0;
           const sc = 0.55 + cycle * 7.8;

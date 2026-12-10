@@ -13,7 +13,7 @@ const MOON_COLORS = [
 // Galileo's January 1610 Paduan nights (7 through 15 Jan at ~17:00 UT, first hour of night)
 export const GALILEO_NIGHTS = [
   { day: 7, label: '7 Jan 1610', cloudy: false, note: 'Three bright little stars near Jupiter — two east, one west.' },
-  { day: 8, label: '8 Jan 1610', cloudy: false, note: 'All three now west of Jupiter. The planet could not have moved so.' },
+  { day: 8, label: '8 Jan 1610', cloudy: false, note: 'All three now west of Jupiter — contrary to its computed motion, if they were fixed stars.' },
   { day: 9, label: '9 Jan 1610', cloudy: true, note: 'Clouds covered Padua. The sky closed.' },
   { day: 10, label: '10 Jan 1610', cloudy: false, note: 'Only two appear, both east — one hidden behind the disc.' },
   { day: 11, label: '11 Jan 1610', cloudy: false, note: 'Unequal distances east: they are moving with Jupiter, not behind it.' },
@@ -52,11 +52,11 @@ function createStarGlowTexture() {
   return tex;
 }
 
-export function createJovianSystem(phenomenaGroup, matterGroup) {
+export function createJovianSystem(appearanceGroup, recordGroup, geometryGroup) {
   const glowTex = createStarGlowTexture();
 
   // -------------------------------------------------------------------------
-  // 1. RESTING SKY / STRATA LIVE FOUR POINTS OF LIGHT (Stratum II · Phenomena)
+  // 1. RESTING SKY / STRATA LIVE FOUR POINTS OF LIGHT (Stratum I · Appearance)
   // -------------------------------------------------------------------------
   const skyGroup = new THREE.Group();
   skyGroup.name = 'sky-jovian-moons';
@@ -104,11 +104,79 @@ export function createJovianSystem(phenomenaGroup, matterGroup) {
     return { sprite: sp, mat };
   });
 
-  // Subtle concentric Keplerian orbit rings on Stratum IV (Matter) directly beneath the 4 moons!
-  const matterOrbitsGroup = new THREE.Group();
-  matterOrbitsGroup.position.set(PHENOMENA_ANCHORS.galileo.x, PHENOMENA_ANCHORS.galileo.y, 0.08);
+  // Stratum II (Record) — Galileo's 9-night Paduan ink timeline (7–15 Jan 1610) rendered directly in 3D space!
+  const recordTimelineGroup = new THREE.Group();
+  recordTimelineGroup.name = 'stratum-record-galileo-timeline';
+  recordTimelineGroup.position.set(PHENOMENA_ANCHORS.galileo.x, PHENOMENA_ANCHORS.galileo.y, 0.06);
+
+  const recSpanY = 2.0;
+  const recScaleX = 0.056;
+  const recBaseJd = julianDay(1610, 1, 7, 17);
+
+  const recSpineMat = new THREE.LineBasicMaterial({
+    color: 0xd9a870,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  recordTimelineGroup.add(
+    new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, recSpanY * 0.54, 0),
+        new THREE.Vector3(0, -recSpanY * 0.54, 0),
+      ]),
+      recSpineMat,
+    ),
+  );
+
+  const recRulePts = [];
+  const recDotPos = new Float32Array(9 * 4 * 3);
+  const recDotCol = new Float32Array(9 * 4 * 3);
+  const recTmpCol = new THREE.Color();
+  for (let n = 0; n < 9; n++) {
+    const y = (0.5 - n / 8) * recSpanY;
+    recRulePts.push(new THREE.Vector3(-1.55, y, 0), new THREE.Vector3(1.55, y, 0));
+    const ms = computeMoons(recBaseJd + n);
+    const cloudy = GALILEO_NIGHTS[n].cloudy;
+    for (let m = 0; m < 4; m++) {
+      const idx = (n * 4 + m) * 3;
+      recDotPos[idx] = ms[m].x * recScaleX;
+      recDotPos[idx + 1] = y;
+      recDotPos[idx + 2] = 0.02;
+      recTmpCol.setHex(MOON_COLORS[m]).multiplyScalar(cloudy ? 0.18 : 1.0);
+      recDotCol[idx] = recTmpCol.r;
+      recDotCol[idx + 1] = recTmpCol.g;
+      recDotCol[idx + 2] = recTmpCol.b;
+    }
+  }
+  const recRulesMat = new THREE.LineBasicMaterial({
+    color: 0xb8a995,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  recordTimelineGroup.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(recRulePts), recRulesMat));
+
+  const recDotsGeo = new THREE.BufferGeometry();
+  recDotsGeo.setAttribute('position', new THREE.BufferAttribute(recDotPos, 3));
+  recDotsGeo.setAttribute('color', new THREE.BufferAttribute(recDotCol, 3));
+  const recDotsMat = new THREE.PointsMaterial({
+    size: 0.14,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  recordTimelineGroup.add(new THREE.Points(recDotsGeo, recDotsMat));
+  recordGroup.add(recordTimelineGroup);
+
+  // Stratum III (Geometry) — Concentric circular Keplerian orbits + compact 3D sinusoidal helices!
+  const geometryOrbitsGroup = new THREE.Group();
+  geometryOrbitsGroup.name = 'stratum-geometry-galileo-orbits';
+  geometryOrbitsGroup.position.set(PHENOMENA_ANCHORS.galileo.x, PHENOMENA_ANCHORS.galileo.y, 0.08);
   const orbitRadiiRj = [5.91, 9.40, 14.99, 26.36];
-  const matterOrbitScale = 0.044;
+  const matterOrbitScale = 0.048;
   const matterOrbitMats = orbitRadiiRj.map((r, i) => {
     const pts = [];
     for (let s = 0; s <= 72; s++) {
@@ -121,11 +189,33 @@ export function createJovianSystem(phenomenaGroup, matterGroup) {
       opacity: 0,
       depthWrite: false,
     });
-    matterOrbitsGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat));
+    geometryOrbitsGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat));
     return mat;
   });
-  matterGroup.add(matterOrbitsGroup);
-  phenomenaGroup.add(skyGroup);
+
+  // Compact sinusoidal time-helices projecting softly on Stratum III so the 3D geometry reads at a glance
+  const strataHelixMats = MOON_COLORS.map((hex, mIdx) => {
+    const pts = [];
+    const samples = 84;
+    for (let s = 0; s < samples; s++) {
+      const frac = s / (samples - 1);
+      const ms = computeMoons(recBaseJd + frac * 8.0);
+      const y = (0.5 - frac) * 1.9;
+      pts.push(new THREE.Vector3(ms[mIdx].x * matterOrbitScale, y, ms[mIdx].z * matterOrbitScale * 0.55));
+    }
+    const mat = new THREE.LineBasicMaterial({
+      color: hex,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    geometryOrbitsGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat));
+    return mat;
+  });
+
+  geometryGroup.add(geometryOrbitsGroup);
+  appearanceGroup.add(skyGroup);
 
   // -------------------------------------------------------------------------
   // 2. ENCOUNTER II — IN-SPACE 3D GALILEO / KEPLERIAN TIME-HELIX SYSTEM!
@@ -474,22 +564,20 @@ export function createJovianSystem(phenomenaGroup, matterGroup) {
         moons: encounterState.lastEncMoons,
       };
     },
-    update(time, dt, strataSep, phenomAlpha, matterAlpha, hoverGalileo, galileoEncounterWeight) {
-      // 1. Resting sky live moons (real current UTC positions mapped cleanly onto the cosmic sky anchor!)
+    update(time, dt, strataSep, appearanceAlpha, recordAlpha, geometryAlpha, hoverGalileo, galileoEncounterWeight, snap = false) {
+      // 1. Resting sky live moons (real current UTC positions mapped cleanly onto Stratum I · Appearance!)
       const nowJd = dateToJulianDay(new Date());
       encounterState.liveJd = nowJd;
       const liveSky = computeMoons(nowJd);
       encounterState.lastSkyMoons = liveSky;
 
-      // Sort horizontally and gently ensure aesthetic separation at the tiny resting scale while staying faithful to true live ordering & side!
       const skyScale = 0.052;
-      const skyVis = phenomAlpha * (1 - galileoEncounterWeight);
+      const skyVis = appearanceAlpha * (1 - galileoEncounterWeight);
       liveSky.forEach((m, i) => {
-        // Real x offset in R_J, clamped gently within the cosmic aperture so they sit where the reference composition breathes
         const sx = m.x * skyScale;
         const sy = m.y * skyScale;
         skyMoons[i].sprite.position.set(sx, sy, m.z * 0.008 * (0.2 + strataSep));
-        const twinkle = 0.92 + 0.08 * Math.sin(time * 2.1 + i * 1.4);
+        const twinkle = snap ? 1.0 : (0.92 + 0.08 * Math.sin(time * 2.1 + i * 1.4));
         const s = (0.27 + hoverGalileo * 0.06) * twinkle;
         skyMoons[i].sprite.scale.set(s, s, 1);
         skyMoons[i].mat.opacity = 0.96 * skyVis;
@@ -497,10 +585,26 @@ export function createJovianSystem(phenomenaGroup, matterGroup) {
       jupSkyMat.opacity = (0.20 + hoverGalileo * 0.35 + strataSep * 0.32) * skyVis;
       eqMat.opacity = (hoverGalileo * 0.28 + strataSep * 0.24) * skyVis;
 
-      // Show concentric Keplerian orbit paths on Stratum IV (Matter) when Strata are separated!
-      matterOrbitMats.forEach((mat, i) => {
-        mat.opacity = strataSep * (0.22 + (i === 0 ? 0.1 : 0)) * matterAlpha * (1 - galileoEncounterWeight);
-      });
+      // Stratum II (Record): Galileo's 9-night Paduan ink timeline
+      const recVis = strataSep * recordAlpha * (1 - galileoEncounterWeight);
+      recordTimelineGroup.visible = recVis > 0.01;
+      if (recordTimelineGroup.visible) {
+        recSpineMat.opacity = recVis * 0.44;
+        recRulesMat.opacity = recVis * 0.24;
+        recDotsMat.opacity = recVis * 0.95;
+      }
+
+      // Stratum III (Geometry): concentric Keplerian orbits + 3D sinusoidal helices
+      const geoVis = strataSep * geometryAlpha * (1 - galileoEncounterWeight);
+      geometryOrbitsGroup.visible = geoVis > 0.01;
+      if (geometryOrbitsGroup.visible) {
+        matterOrbitMats.forEach((mat, i) => {
+          mat.opacity = geoVis * (0.34 + (i === 0 ? 0.12 : 0));
+        });
+        strataHelixMats.forEach((mat) => {
+          mat.opacity = geoVis * 0.48;
+        });
+      }
 
       // 2. Encounter II in-space 3D Galileo & Keplerian Orbits!
       encounterGroup.visible = galileoEncounterWeight > 0.005;
@@ -511,9 +615,12 @@ export function createJovianSystem(phenomenaGroup, matterGroup) {
         if (encounterState.targetDayFloat > 8.0) encounterState.targetDayFloat = 0;
       }
 
-      encounterState.dayFloat += (encounterState.targetDayFloat - encounterState.dayFloat) * 0.12;
-      encounterState.unfold += (encounterState.targetUnfold - encounterState.unfold) * 0.09;
-      encounterState.eyepiece += (encounterState.targetEyepiece - encounterState.eyepiece) * 0.085;
+      const kDay = snap ? 1 : 0.12;
+      const kUnf = snap ? 1 : 0.09;
+      const kEye = snap ? 1 : 0.085;
+      encounterState.dayFloat += (encounterState.targetDayFloat - encounterState.dayFloat) * kDay;
+      encounterState.unfold += (encounterState.targetUnfold - encounterState.unfold) * kUnf;
+      encounterState.eyepiece += (encounterState.targetEyepiece - encounterState.eyepiece) * kEye;
 
       const unfold = encounterState.unfold;
       const epVis = encounterState.eyepiece;

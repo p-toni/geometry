@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06070a">
+<link rel="icon" href="data:,">
 <title>toni.ltd — Spatial Intellectual Environment</title>
 <link rel="preload" href="fonts/JunicodeVF-Roman.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/JunicodeVF-Italic.woff2" as="font" type="font/woff2" crossorigin>
@@ -17,7 +18,7 @@
 </script>
 </head>
 <body>
-<canvas id="cosmos" aria-label="Interactive spatial cosmos for toni.ltd with three live scientific encounters and five separable strata"></canvas>
+<canvas id="cosmos" aria-label="Interactive spatial cosmos for toni.ltd with three live scientific encounters and four epistemic modes of observation"></canvas>
 
 <!-- Editorial Header -->
 <header class="topbar">
@@ -54,12 +55,11 @@
   <span class="hint">Enter</span>
 </button>
 
-<!-- 3D-Projected Stratum Leader Pills (visible when strata separate) -->
-<button type="button" id="stratum-pill-0" class="stratum-pill"><span class="num">I</span><span>Language</span></button>
-<button type="button" id="stratum-pill-1" class="stratum-pill"><span class="num">II</span><span>Phenomena</span></button>
-<button type="button" id="stratum-pill-2" class="stratum-pill"><span class="num">III</span><span>Optics</span></button>
-<button type="button" id="stratum-pill-3" class="stratum-pill"><span class="num">IV</span><span>Matter</span></button>
-<button type="button" id="stratum-pill-4" class="stratum-pill"><span class="num">V</span><span>Field</span></button>
+<!-- 3D-Projected Stratum Leader Pills (4 epistemic modes of observation, visible when strata separate) -->
+<button type="button" id="stratum-pill-0" class="stratum-pill"><span class="num">I</span><span>Appearance</span></button>
+<button type="button" id="stratum-pill-1" class="stratum-pill"><span class="num">II</span><span>Record</span></button>
+<button type="button" id="stratum-pill-2" class="stratum-pill"><span class="num">III</span><span>Geometry</span></button>
+<button type="button" id="stratum-pill-3" class="stratum-pill"><span class="num">IV</span><span>Field</span></button>
 
 <!-- 3D-Projected Spectral Plate Labels (Encounter I 3D Stack) -->
 <button type="button" id="spec-lbl-radio" class="spec-label" data-crab-band="radio">VLA · Radio</button>
@@ -98,9 +98,10 @@
 <aside id="stratum-note" class="stratum-note" hidden aria-live="polite">
   <div class="stratum-note-top">
     <span id="stratum-note-title" class="stratum-note-title">Stratum</span>
-    <button type="button" id="btn-stratum-clear" class="stratum-note-close">All strata</button>
+    <button type="button" id="btn-stratum-clear" class="stratum-note-close">All modes</button>
   </div>
-  <p id="stratum-note-thesis" class="stratum-note-thesis"></p>
+  <p id="stratum-note-sub" class="stratum-note-sub"></p>
+  <p id="stratum-note-desc" class="stratum-note-desc"></p>
   <p id="stratum-note-meta" class="stratum-note-meta"></p>
 </aside>
 
@@ -130,11 +131,16 @@
 <!-- Encounter I: Logarithmic Electromagnetic Spectrum Ruler (380-750 nm eye vs. 1 pm - 1 m instruments) -->
 <svg id="em-ruler" class="em-ruler" viewBox="0 0 520 58" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
 
-<!-- Quiet Bottom Navigation Dock (Sky / Strata modes) -->
-<div id="dock-nav" class="dock" role="toolbar" aria-label="Spatial environment controls">
+<!-- Quiet Resting Sky Bottom-Left Cue (echoes reference.png restraint; reveals Strata when clicked) -->
+<button type="button" id="sky-cue" class="sky-cue" data-action="mode-strata" aria-label="Separate into four modes of observation">
+  <span class="sky-cue-mark" aria-hidden="true"></span>
+  <span class="sky-cue-label">Modes of observation · S</span>
+</button>
+
+<!-- Bottom Navigation Dock (visible only in Strata mode, keeping Resting Sky unobstructed) -->
+<div id="dock-nav" class="dock" hidden role="toolbar" aria-label="Spatial environment controls">
   <div class="dock-group">
-    <button type="button" class="pill-btn is-active" data-action="mode-sky">Sky</button>
-    <button type="button" class="pill-btn" data-action="mode-strata">Strata</button>
+    <button type="button" class="pill-btn" data-action="mode-sky">← Sky</button>
   </div>
   <div class="slider-wrap">
     <label for="depth-slider" class="slider-label">Depth</label>
@@ -246,11 +252,11 @@
     <div class="sheet-rule" aria-hidden="true"></div>
     <h2 id="about-dialog-title">Reality determines the geometry. Art direction determines how we encounter it.</h2>
     <div class="sheet-copy">
-      <p>This environment holds toni.ltd as a single three-dimensional spatial instrument. At rest it preserves the quiet cosmic composition; unseated along depth, five strata separate into Language, Phenomena, Optics, Matter, and the deep Taurus starfield.</p>
+      <p>This environment holds toni.ltd as a single three-dimensional spatial instrument. At rest it preserves the quiet cosmic composition; unseated along depth, four epistemic modes of observation separate into <em>Appearance</em> (what meets the eye or film), <em>Record</em> (aligned wavelengths, nightly logs, and Bragg measurements), <em>Geometry</em> (three-dimensional shells, circular orbits, and a double helix), and <em>Field</em> (forty-eight J2000 stars of Taurus).</p>
       <p>Each encounter unfolds directly inside this space with chapter-by-chapter guided narration and live interactive instruments — tracing the 1054 supernova across five aligned astronomical wavelengths, unfolding Galileo’s January 1610 observations into three-dimensional Keplerian orbits, and computing X-ray fibre diffraction live on the GPU from a rotating helical scatterer model.</p>
     </div>
     <div class="sheet-footnote">
-      <strong>What is measured vs. procedural:</strong> The resting Sky is rendered 100% procedurally in WebGL2 with zero static images — an infinite 360° star dome, a chromatic optical star shader, and a GPU-baked 3D volumetric Crab Nebula (an artist’s impression). Inside <em>Beyond sight</em>, brightness is measured from the 2017 NASA, ESA, NRAO/AUI/NSF &amp; G. Dubner multiwavelength panels and the 2008 NASA/CXC/SAO Chandra core (colour assigned). Inside <em>Four points of light</em>, moon coordinates are computed live via Meeus (Ch. 44). Inside <em>The shadow of a structure</em>, diffraction is calculated live via cylindrically averaged Bessel J₀ scattering (Cu Kα, 1.5418 Å); no archival Photograph 51 scan is loaded.
+      <strong>What is measured vs. artistic / simulated:</strong> <span id="about-sky-provenance">The resting Sky reconstructs three-dimensional volumetric depth from our commissioned cosmic nebula artwork (artist’s impression) suspended inside a GPU-generated 360° star dome and live chromatic star optics.</span> Inside <em>Beyond sight</em>, brightness is measured from the 2017 NASA, ESA, NRAO/AUI/NSF &amp; G. Dubner multiwavelength panels and the 2008 NASA/CXC/SAO Chandra core (colour assigned). Inside <em>Four points of light</em>, moon coordinates are computed live via Meeus (Ch. 44). Inside <em>The shadow of a structure</em>, diffraction is calculated live via cylindrically averaged Bessel J₀ scattering (Cu Kα, 1.5418 Å); no archival Photograph 51 scan is loaded.
     </div>
   </div>
 </div>
