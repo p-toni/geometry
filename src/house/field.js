@@ -247,7 +247,6 @@ function go(n) {
   if (location.hash !== hash) history.pushState(null, '', hash);
   scrollTo({ top: n * innerHeight, behavior: paused ? 'instant' : 'smooth' });
 }
-$('#track input').oninput = (e) => scrollTo(0, (e.target.value * innerHeight) / 100);
 window.onpointermove = (e) => {
   mx = e.clientX / innerWidth - 0.5;
   my = e.clientY / innerHeight - 0.5;
@@ -510,8 +509,6 @@ function frame(now) {
     el.style.transform = `translateY(calc(-50% + ${(i - n) * 85}px))`;
     document.querySelectorAll('nav button')[i].setAttribute('aria-current', Math.round(n) === i);
   });
-  $('#track input').value = n * 100;
-  $('output').textContent = String(Math.round(45 * n)).padStart(2, '0') + '°';
   $('#next').textContent =
     n < 0.5 ? 'Scroll to explore ↓' : n < 1.5 ? 'Explore research ↓' : 'Back to purpose ↑';
 }

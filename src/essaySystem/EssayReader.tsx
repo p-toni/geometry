@@ -101,7 +101,7 @@ export function EssayReader() {
           activeClaim={apparatus.activeClaim}
           noteDetail={noteDetail}
           pinned={pinned}
-          lead={<a href="/index"><span className="tonimark" aria-hidden="true" ref={mountMark} />toni.ltd　 /　 Index</a>}
+          lead={<a href="/index"><span className="tonimark" aria-hidden="true" ref={mountMark} /><span className="toniwordmark">toni.ltd</span>　 /　 Index</a>}
         />
       )}
 

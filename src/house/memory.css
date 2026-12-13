@@ -75,6 +75,7 @@ header {
   top: 4vh;
 }
 footer {
+  justify-content: flex-end;
   bottom: 4vh;
 }
 .logo {
@@ -124,18 +125,6 @@ h2 {
   display: block;
   margin-bottom: 24px;
 }
-#track {
-  width: 24vw;
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-input {
-  width: 100%;
-  accent-color: var(--gold);
-  pointer-events: auto;
-  cursor: ew-resize;
-}
 p {
   font: 24px/1.28 J;
   letter-spacing: -0.015em;
@@ -183,9 +172,6 @@ details {
   footer {
     bottom: 2vh;
     font-size: 9px;
-  }
-  #track {
-    width: 41vw;
   }
 }
 body {
@@ -236,6 +222,8 @@ header {
 }
 .tools input {
   width: 60%;
+  accent-color: var(--gold);
+  pointer-events: auto;
   background: none;
   border: 0;
   color: inherit;

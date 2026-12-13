@@ -29,7 +29,7 @@ const index = [
 export function Bar() {
   return (
     <div className="mast">
-      <a href="/"><span className="tonimark" aria-hidden="true" ref={mountMark} />toni.ltd</a>
+      <a href="/"><span className="tonimark" aria-hidden="true" ref={mountMark} /><span className="toniwordmark">toni.ltd</span></a>
       <nav>
         <a href="/now">Map</a>
         <a href="/#research">Research</a>

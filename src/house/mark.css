@@ -15,3 +15,18 @@
 @media(prefers-reduced-motion:reduce) {
   .tonimark svg > g > g {transition:none}
 }
+
+@font-face {
+  font-family: 'Inhabit Wordmark';
+  src: url('/fonts/JetBrainsMono-400.woff2') format('woff2');
+  font-display: swap;
+}
+
+.toniwordmark {
+  font: 400 .72em/1 'Inhabit Wordmark', ui-monospace, monospace;
+  letter-spacing: -.035em;
+}
+
+.esys .toniwordmark {
+  font-size: 1em;
+}
