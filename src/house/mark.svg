@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 -26 52 52">
+  <defs>
+    <linearGradient id="amber" x2=".8" y2="1">
+      <stop stop-color="#fffbdc"/><stop offset=".45" stop-color="#ffc67f"/><stop offset="1" stop-color="#e16b32"/>
+    </linearGradient>
+    <linearGradient id="ice" x2=".7" y2="1">
+      <stop stop-color="#6393ce"/><stop offset=".6" stop-color="#b0e4ff"/><stop offset="1" stop-color="#fff5cf"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-34)">
+    <g fill="url(#amber)">
+      <path d="M-17 -12 Q0 -31 17 -12 Q-2 -21 -17 -12"/>
+      <path d="M-21 -3 Q-16 -15 1 -14 Q14 -14 21 -6 C7 -13 -6 0 -21 -3"/>
+    </g>
+    <path fill="#fff5dc" d="M-22 0 C-6 3 7 -13 22 -3 L22 0 C7 -3 -7 13 -22 3Z"/>
+    <g fill="url(#ice)">
+      <path d="M21 3 Q16 15 -1 14 Q-14 14 -21 6 C-7 13 6 0 21 3"/>
+      <path d="M17 12 Q0 31 -17 12 Q2 21 17 12"/>
+    </g>
+  </g>
+</svg>

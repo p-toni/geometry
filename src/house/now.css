@@ -1,0 +1,466 @@
+.pair details {
+  margin: 1em 0;
+}
+.pair summary {
+  color: #ffbf85;
+  cursor: pointer;
+  padding: 10px 0;
+}
+.house .thread,
+.esys .thread {
+  display: block;
+  margin: 24px 0;
+  font: italic 27px/1.1 'Junicode VF';
+}
+.pair .switches {
+  display: flex;
+  justify-content: space-around;
+}
+.pair .numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  font: 12px/1.65 'JetBrains Mono';
+  color: #ffb67b;
+}
+.numbers > div {
+  border-top: 1px solid;
+  padding: 12px 0;
+}
+.numbers > div + div {
+  color: #93caff;
+}
+.numbers output {
+  display: block;
+  font-size: 16px;
+  margin-top: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spread {
+    animation: arrival 0.32s ease-out;
+  }
+}
+@media (max-width: 760px) {
+  .pair .switches {
+    font-size: 14px;
+  }
+  .house .pair .numbers {
+    display: grid;
+    order: 0;
+  }
+  .pair .study > label {
+    order: 0;
+  }
+}
+.house .revision h1 {
+  margin: 0.2em 0 0.38em;
+}
+.revision {
+  margin-top: -3vh;
+}
+.editions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 22px;
+}
+.editions button:last-child {
+  margin-left: auto;
+}
+.proof {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 6vw;
+  align-items: start;
+}
+.house button.clause {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  gap: 20px;
+  padding: 18px 0;
+  text-align: left;
+  border-top: 1px solid #ffffff35;
+  font: clamp(24px, 2.35vw, 42px) / 1.14 'Junicode VF';
+  letter-spacing: -0.03em;
+  color: #b9b3ac;
+}
+.house .clause span {
+  flex: 1;
+}
+.house .clause em {
+  display: inline-block;
+  color: #ffba78;
+  font-style: normal;
+  padding: 0 7px;
+  transition: transform 0.45s ease;
+}
+.house .clause .broken {
+  transform: rotate(115deg);
+  text-decoration: line-through;
+}
+.house .clause:hover,
+.house .clause[aria-pressed='true'] {
+  text-decoration: none;
+  color: #fff7e7;
+}
+.house .clause[aria-pressed='true'] small:first-child:before {
+  content: '● ';
+  color: var(--warm);
+}
+.proof aside {
+  position: sticky;
+  top: 6vh;
+  padding: 3vw;
+  background: #f3ebda;
+  color: #30291f;
+  --warm: #7d3819;
+  box-shadow: 0 10px 0 -5px #aba493;
+}
+.proof aside a:hover {
+  color: #4b210a;
+}
+.house .proof h2 {
+  margin: 0.6em 0;
+}
+.proof p,
+.endnote p {
+  font: clamp(22px, 1.8vw, 30px) / 1.28 'Junicode VF';
+  margin: 1em 0;
+}
+.endnote {
+  max-width: 660px;
+  margin: 8vh 0 0;
+}
+.endnote a {
+  display: inline-block;
+  padding: 8px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .proof aside {
+    animation: arrival 0.3s ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .house .clause em {
+    transition: none;
+  }
+}
+@media (max-width: 760px) {
+  .editions {
+    gap: 4px;
+    flex-wrap: wrap;
+    font-size: 15px;
+  }
+  .editions button:last-child {
+    margin: 0;
+  }
+  .proof {
+    display: block;
+  }
+  .house button.clause {
+    font-size: 21px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .proof aside {
+    position: static;
+    padding: 24px;
+  }
+  .house .pair .switches {
+    margin-bottom: 20px;
+  }
+  .house .pair .study {
+    display: contents;
+  }
+  .house .pair .numbers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 12px;
+  }
+  .house .pair .numbers > div {
+    display: block;
+  }
+  .house .pair .study > label {
+    display: block;
+  }
+  .house .pair .study > p {
+    margin: 14px 0;
+  }
+}
+
+.nearFinding {
+  display: none;
+}
+.wideFinding {
+  position: sticky;
+  top: 6vh;
+}
+@media (max-width: 760px) {
+  .wideFinding {
+    display: none;
+  }
+  .nearFinding {
+    display: block;
+    margin: 0 0 22px;
+  }
+  .house .pair .pair-controls {
+    display: flex;
+    flex-direction: column;
+  }
+  .house .pair-controls > label:first-of-type {
+    order: -3;
+  }
+  .house .pair-controls .numbers {
+    order: -2;
+  }
+  .house .pair-controls .reference {
+    order: -1;
+    text-align: left;
+  }
+  .house .pair-controls .numbers output {
+    font-size: 14px;
+  }
+  .house .pair-controls .numbers > div {
+    overflow-wrap: anywhere;
+  }
+  .house .pair .perspective canvas {
+    height: 25svh;
+  }
+  .house .pair-controls > small {
+    margin-top: 20px;
+  }
+}
+.house:has(.atlas),
+.house:has(.spread) {
+  background: radial-gradient(ellipse at 40% -15%, #211a17, transparent 54%), #08090c;
+}
+.house:has(.atlas) main,
+.house:has(.spread) main {
+  padding-top: 3vh;
+}
+.folio,
+.mapnote {
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  align-items: center;
+}
+.folio {
+  border-top: 1px solid #efcfab55;
+  padding: 18px 0;
+  font-size: 15px;
+}
+.preamble {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 5vw;
+  align-items: center;
+  margin: 4vh 0 8vh;
+}
+.house .preamble h1 {
+  font-size: clamp(55px, 7vw, 138px);
+  margin: 0;
+}
+.preamble i {
+  color: var(--warm);
+}
+.preamble p,
+.mapnote p {
+  font: clamp(21px, 1.9vw, 33px) / 1.24 'Junicode VF';
+  letter-spacing: -0.018em;
+  max-width: 42ch;
+}
+.crossing,
+.headrow {
+  display: grid;
+  grid-template-columns: 1fr 19% 1fr 24px;
+  gap: 3vw;
+  align-items: center;
+}
+.headrow small:last-child {
+  grid-column: 3;
+}
+.headrow {
+  padding-bottom: 14px;
+}
+.house .crossing {
+  border-top: 1px solid #f3dbc138;
+  padding: clamp(16px, 2.3vh, 36px) 0;
+  color: #fff9ef;
+}
+.crossing span {
+  font: clamp(26px, 2.55vw, 48px) / 1.04 'Junicode VF';
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.crossing span:first-child {
+  font-size: clamp(21px, 2vw, 38px);
+  color: #ccc6bf;
+}
+.crossing small {
+  display: block;
+  margin-bottom: 8px;
+}
+.binding {
+  width: 100%;
+  color: #ffb376;
+  opacity: 0.68;
+  max-height: 115px;
+}
+.crossing b {
+  color: #ffc699;
+  font-weight: 400;
+}
+.house .crossing:is(:hover, :focus-visible) {
+  text-decoration: none;
+  color: #ffbf90;
+}
+.crossing:is(:hover, :focus-visible) .binding {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .binding path {
+    transform-origin: center;
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .crossing:is(:hover, :focus-visible) path:nth-child(odd) {
+    transform: scaleY(-1);
+  }
+}
+.mapnote {
+  border-top: 1px solid #f3dbc138;
+  padding-top: 40px;
+}
+.mapnote p {
+  color: #ccc6bf;
+  max-width: 56ch;
+}
+.pairing {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7vw;
+  margin-top: 4vh;
+  align-items: start;
+}
+.pairing > div {
+  position: sticky;
+  top: 9vh;
+}
+.pairing > div > p {
+  font: italic clamp(23px, 2.4vw, 45px) / 1.1 'Junicode VF';
+  margin: 14px 0;
+  color: #d6c6b5;
+}
+.pairing .binding {
+  width: 55%;
+  margin: 24px 0;
+}
+.house .pairing h1 {
+  font-size: clamp(46px, 5.4vw, 112px);
+  margin: 0.24em 0 0.4em;
+}
+.pairing > div .abstract {
+  font: clamp(17px, 1.28vw, 22px) / 1.5 Aileron;
+  max-width: 40ch;
+  color: #c0bdb8;
+}
+.house .pairing article {
+  background: #f4eddf;
+  --warm: #863d18;
+  color: #2c231b;
+  padding: clamp(24px, 3vw, 60px);
+  margin: 0;
+  max-width: none;
+  box-shadow:
+    0 12px 0 -6px #bdb19f,
+    0 24px 0 -13px #766952;
+}
+.pairing article section,
+.unsettled {
+  margin: 26px 0 0;
+  border-top: 1px solid #b7a996;
+  padding: 24px 0 0;
+}
+.house .pairing h2 {
+  margin: 10px 0;
+  font-size: clamp(29px, 2.6vw, 54px);
+}
+.house .pairing article p {
+  font-size: clamp(21px, 1.64vw, 30px);
+  margin: 10px 0;
+  line-height: 1.32;
+}
+.house .pairing article a:hover {
+  color: #5d240e;
+}
+.house .pairing article .unsettled p {
+  font-size: clamp(26px, 2vw, 42px);
+  font-style: italic;
+  margin: 10px 0 36px;
+}
+.legacy {
+  margin-top: 52px;
+}
+.legacy pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 1em 0;
+}
+.thread span {
+  display: block;
+  font: 11px 'JetBrains Mono';
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+@media (max-width: 760px) {
+  .preamble,
+  .pairing,
+  .mapnote {
+    display: block;
+  }
+  .preamble {
+    margin: 3vh 0 5vh;
+  }
+  .house .preamble h1 {
+    font-size: 13vw;
+    margin-bottom: 0.5em;
+  }
+  .headrow {
+    display: none;
+  }
+  .house .crossing {
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    padding: 24px 0;
+  }
+  .crossing .binding {
+    grid-column: 2;
+    grid-row: 1;
+    width: 21vw;
+  }
+  .crossing span:first-child {
+    font-size: 19px;
+  }
+  .crossing b {
+    justify-self: end;
+  }
+  .mapnote p {
+    margin-bottom: 20px;
+  }
+  .pairing > div {
+    position: static;
+    margin-bottom: 36px;
+  }
+  .pairing .binding {
+    margin: 4px 0;
+    width: 40%;
+  }
+  .folio {
+    font-size: 13px;
+  }
+  .house .folio small {
+    font-size: 10px;
+  }
+}

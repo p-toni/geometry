@@ -1,0 +1,59 @@
+<canvas aria-hidden="true"></canvas>
+<main>
+  <header>
+    <button class="logo" data-action="go" data-value="0"><span class="tonimark" aria-hidden="true"></span>toni.ltd</button>
+    <nav>
+      <button data-action="go" data-value="0">Purpose</button
+      ><button data-action="go" data-value="1">Thesis</button
+      ><button data-action="go" data-value="2">Research</button>
+    </nav>
+    <div class="more">
+      <a href="/now">Map</a><a href="/index">Index ↗</a
+      ><button id="motion" aria-label="Toggle motion">Ⅱ</button>
+    </div>
+  </header>
+  <section>
+    <small>01　 /　 Purpose</small>
+    <h1>
+      We understand not simply to know, but to become capable of discovering
+      <i>what we cannot yet imagine.</i>
+    </h1>
+  </section>
+  <section id="thesis"><small>02　 /　 Current thesis　 ·　 Provisional</small></section>
+  <footer>
+    <div id="track">
+      View<input type="range" min="0" max="200" value="0" aria-label="Rotate field of view" /><output
+        >00°</output
+      >
+    </div>
+    <button id="next">Scroll to explore ↓</button>
+  </footer>
+</main>
+
+<aside id="instrument">
+  <small>Four states　 /　 One process</small>
+  <div id="names"></div>
+  <div id="controls">
+    <div id="modes"></div>
+    <div id="result" aria-live="polite"></div>
+    <button class="link" data-read="states">Inside the experiment ↗</button>
+  </div>
+</aside>
+<div id="voice"></div>
+<div id="archive">
+  <div id="list">
+    <small>Inquiry dates　 /　 <a href="/now">Read by question ↗</a></small>
+    <h2>What changed<br />our <i>understanding?</i></h2>
+    <div id="resume"></div>
+    <div class="tools">
+      <input
+        id="find"
+        type="search"
+        placeholder="Search the inquiry"
+        aria-label="Search history"
+      /><button id="order">Newest first ↓</button>
+    </div>
+    <div id="entries"></div>
+  </div>
+  <div id="reader" hidden></div>
+</div>
