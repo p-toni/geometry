@@ -100,9 +100,14 @@ for (const node of nodes) {
   writeHtml(parts, withMeta(baseHtml, node));
 }
 
+const pages = [...Object.values(ROOM_PATHS),'/index','/encounters','/encounters/jupiter','/encounters/crab','/encounters/diffraction','/essay-system']
+for (const path of pages) {
+  const parts = path.slice(1).split('/')
+  writeHtml(parts,baseHtml.replace('<title>toni.ltd</title>', '<title>'+parts.at(-1)+' · toni.ltd</title>').replaceAll('https://toni.ltd/"',siteUrl+path+'/"'))
+}
 const urls = [
   `${siteUrl}/`,
-  ...Object.values(ROOM_PATHS).map((path) => `${siteUrl}${path}/`),
+  ...pages.map((path) => `${siteUrl}${path}/`),
   ...nodes.map((node) => canonicalFor(node)),
 ];
 

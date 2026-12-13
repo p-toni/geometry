@@ -1,17 +1,30 @@
+import { mountMark } from '../house/mark';
+import { Thread } from '../house/Now';
 import { useEffect, useLayoutEffect, useMemo } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import '../design/essay-system.css';
 import { RETIRED_READ_IDS, readPath, workPath } from '../lib/legacyRoutes';
 import { generatedPool } from '../pool/generated';
 import { EssayBlock } from './EssayBlocks';
-import { BackLink, EssayFootNav } from './EssayNav';
+import { Library } from '../house/Library';
+import { EssayFootNav } from './EssayNav';
 import { buildEssayDocument, buildNavigation, watchedFigure } from './essayModel';
 import { Rail } from './Rail';
 import { useReadingApparatus } from './useReadingApparatus';
 
 const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ];
 
 function longDate(iso: string): string {
@@ -28,17 +41,11 @@ function longDate(iso: string): string {
  */
 export function EssayReader() {
   const { id = '' } = useParams<{ id: string }>();
-  const retired = RETIRED_READ_IDS[id];
-  const node = generatedPool.nodes[id] ?? null;
+  const retired = Object.hasOwn(RETIRED_READ_IDS, id) ? RETIRED_READ_IDS[id] : undefined;
+  const node = Object.hasOwn(generatedPool.nodes, id) ? generatedPool.nodes[id] : null;
 
-  const doc = useMemo(
-    () => (node ? buildEssayDocument(node, generatedPool.nodes) : null),
-    [node],
-  );
-  const nav = useMemo(
-    () => (node ? buildNavigation(node, generatedPool.nodes) : null),
-    [node],
-  );
+  const doc = useMemo(() => (node ? buildEssayDocument(node, generatedPool.nodes) : null), [node]);
+  const nav = useMemo(() => (node ? buildNavigation(node, generatedPool.nodes) : null), [node]);
   const emptySpine = useMemo(() => ({ sections: [], claims: [] }), []);
   // An animated drawn figure resolves when it arrives, not when the page loads.
   const watch = useMemo(() => (doc ? watchedFigure(doc.items) : undefined), [doc]);
@@ -66,7 +73,13 @@ export function EssayReader() {
 
   if (retired) return <Navigate to={readPath(id)} replace />;
   if (node?.cluster === 'work') return <Navigate to={workPath(id)} replace />;
-  if (!node || !doc) return <Navigate to="/" replace />;
+  if (!node || !doc || node.cluster !== 'writing') return <Library />;
+  const memory: Record<string, string> = {
+    'the-contact': 'contact',
+    'the-container': 'apollo',
+    'the-curve': 'curve',
+    'the-cut': 'cut',
+  };
 
   const { noteControls, noteDetail, pinned, railOn, revealed } = apparatus;
   const hasNote = (targetId: string) => targetId in doc.notes;
@@ -88,14 +101,14 @@ export function EssayReader() {
           activeClaim={apparatus.activeClaim}
           noteDetail={noteDetail}
           pinned={pinned}
-          lead={<BackLink className="esys-back--rail" />}
+          lead={<a href="/index"><span className="tonimark" aria-hidden="true" ref={mountMark} /><span className="toniwordmark">toni.ltd</span>　 /　 Index</a>}
         />
       )}
 
       <main className="esys-main">
         <article className="esys-specimen esys-specimen--standalone">
           <div className="esys-slug">
-            <BackLink />
+            <a href="/essays">← Essays</a>　<a href="/">toni.ltd</a>
             <div className="esys-hr" />
             <span>{longDate(node.date)}</span>
           </div>
@@ -135,6 +148,10 @@ export function EssayReader() {
             </div>
           )}
 
+          <div className="afterword">
+            <Thread id={id} />
+            <a href={memory[id] ? '/#research/' + memory[id] : '/#research'}>Return to the inquiry ↗</a>
+          </div>
           {nav && <EssayFootNav nav={nav} />}
 
           <div className="esys-colophon esys-colophon--foot">

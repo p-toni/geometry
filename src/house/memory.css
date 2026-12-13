@@ -1,0 +1,543 @@
+@font-face {
+  font-family: J;
+  src: url(/fonts/JunicodeVF-Roman.woff2);
+}
+@font-face {
+  font-family: J;
+  font-style: italic;
+  src: url(/fonts/JunicodeVF-Italic.woff2);
+}
+@font-face {
+  font-family: A;
+  src: url(/fonts/Aileron-Regular.woff2);
+}
+@font-face {
+  font-family: M;
+  src: url(/fonts/JetBrainsMono-400.woff2);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #08090b;
+  color: #fff9ef;
+  margin: 0;
+  font:
+    16px A,
+    Arial;
+  --gold: #ffb780;
+}
+canvas,
+main {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+main {
+  pointer-events: none;
+}
+button,
+a,
+dialog {
+  pointer-events: auto;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-decoration: none;
+  text-align: left;
+}
+button:hover,
+a:hover,
+[aria-current='true'],
+i {
+  color: var(--gold);
+}
+header,
+footer,
+nav,
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 2.6vw;
+}
+header,
+footer {
+  position: absolute;
+  left: 4vw;
+  right: 4vw;
+  justify-content: space-between;
+}
+header {
+  top: 4vh;
+}
+footer {
+  justify-content: flex-end;
+  bottom: 4vh;
+}
+.logo {
+  font: bold 32px J;
+  letter-spacing: -2px;
+}
+small,
+footer,
+.tag,
+.bar {
+  font:
+    11px M,
+    monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+small {
+  color: var(--gold);
+}
+section {
+  position: absolute;
+  left: 6vw;
+  top: 49%;
+  width: 45vw;
+  transform: translateY(-50%);
+  opacity: 0;
+  visibility: hidden;
+}
+h1,
+h2 {
+  font:
+    normal clamp(38px, 5vw, 110px) / 0.99 J,
+    serif;
+  letter-spacing: -0.045em;
+  margin: 0.42em 0;
+}
+h2 {
+  font-size: clamp(35px, 4vw, 90px);
+}
+#thesis button {
+  display: block;
+  font: clamp(19px, 2.05vw, 45px) / 1.16 J;
+  letter-spacing: -0.022em;
+  margin: 0.35em 0;
+}
+#thesis small {
+  display: block;
+  margin-bottom: 24px;
+}
+p {
+  font: 24px/1.28 J;
+  letter-spacing: -0.015em;
+}
+summary {
+  cursor: pointer;
+  color: var(--gold);
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 14px/1.6 M;
+}
+details {
+  margin: 32px 0;
+}
+@media (max-width: 760px) {
+  header {
+    top: 2.5vh;
+    font-size: 13px;
+  }
+  nav {
+    gap: 14px;
+  }
+  .logo {
+    font-size: 24px;
+  }
+  section {
+    width: 90vw;
+    top: 66%;
+    left: 5vw;
+  }
+  h1 {
+    font-size: min(9.2vw, 5vh);
+  }
+  h2 {
+    font-size: 33px;
+  }
+  #thesis button {
+    font-size: min(4.55vw, 2.36vh);
+  }
+  #thesis small {
+    margin-bottom: 10px;
+  }
+  footer {
+    bottom: 2vh;
+    font-size: 9px;
+  }
+}
+body {
+  margin: 0;
+  overflow-x: hidden;
+}
+main {
+  z-index: 3;
+}
+header {
+  top: 0;
+  padding: 3vh 0;
+  background: linear-gradient(#06070b 55%, transparent);
+}
+#archive {
+  position: relative;
+  margin: 200vh 5vw 0 49vw;
+  min-height: 100vh;
+  padding: 14vh 0 20vh;
+  pointer-events: none;
+  opacity: 0;
+}
+#archive button,
+#archive a {
+  pointer-events: inherit;
+}
+#archive h2 {
+  font-size: clamp(44px, 4.65vw, 95px);
+  margin: 0.3em 0 0.5em;
+}
+.tools,
+.entry,
+.return,
+#modes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tools,
+.return {
+  position: sticky;
+  top: 10vh;
+  background: #06070bfa;
+  z-index: 2;
+  padding: 16px 0;
+  border-bottom: 1px solid #fff4;
+}
+.tools input {
+  width: 60%;
+  accent-color: var(--gold);
+  pointer-events: auto;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: 16px A;
+  padding: 4px 0;
+  cursor: text;
+}
+.tools button,
+.return button,
+.link,
+#resume button {
+  font: 14px A;
+  color: var(--gold);
+}
+.entry {
+  border-bottom: 1px solid #ffffff24;
+  width: 100%;
+  padding: 22px 0;
+  align-items: baseline;
+}
+.entry small {
+  width: 62px;
+  flex-shrink: 0;
+  font-size: 10px;
+}
+.entry strong {
+  font: clamp(24px, 2.1vw, 44px) / 1.05 J;
+  letter-spacing: -0.022em;
+  display: block;
+}
+.entry em {
+  font: 16px/1.4 A;
+  color: #b6b6bf;
+  display: block;
+  margin-top: 7px;
+}
+.entry span {
+  flex: 1;
+}
+.entry:hover strong,
+.link:hover,
+#resume button:hover,
+.return button:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+h3 {
+  margin: 40px 0 4px;
+  font: 12px M;
+  letter-spacing: 0.09em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+#reader p {
+  font-size: clamp(22px, 1.8vw, 32px);
+}
+#reader .lead {
+  color: #ffca9f;
+}
+#reader small {
+  display: block;
+  margin: 34px 0 18px;
+}
+#reader .entry {
+  display: block;
+}
+#reader .entry em {
+  color: var(--gold);
+}
+#reader a {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--gold);
+  font: 13px/1.6 M;
+  margin: 30px 0;
+}
+audio {
+  width: 100%;
+}
+#instrument {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 48vw;
+  text-align: center;
+  visibility: hidden;
+}
+#instrument > small,
+#controls {
+  position: absolute;
+  left: 10%;
+  width: 80%;
+  top: 20%;
+}
+#controls {
+  top: 59%;
+}
+#modes {
+  justify-content: center;
+  gap: 2vw;
+}
+#modes button {
+  color: #afafb9;
+  padding: 10px 0;
+  border-bottom: 1px solid transparent;
+}
+#modes [aria-pressed='true'] {
+  color: var(--gold);
+  border-color: currentColor;
+}
+#result {
+  font: clamp(21px, 1.75vw, 33px) / 1.15 J;
+  max-width: 420px;
+  margin: 20px auto;
+}
+#names span {
+  position: absolute;
+  transform: translateX(-50%);
+  font: 12px M;
+  white-space: nowrap;
+}
+#names b {
+  color: #ffbe89;
+  font-weight: 400;
+}
+#resume button {
+  margin: 0 0 15px;
+}
+.reading footer {
+  visibility: hidden;
+}
+.reading header {
+  background: #06070b;
+}
+#reader details {
+  border-block: 1px solid #fff3;
+  padding: 16px 0;
+}
+@media (max-width: 760px) {
+  #archive {
+    margin: 200vh 6vw 0;
+    padding-top: 12vh;
+  }
+  #instrument {
+    position: absolute;
+    top: 200vh;
+    width: 100%;
+    height: 100vh;
+  }
+  #instrument > small {
+    top: 12%;
+  }
+  #controls {
+    top: 45%;
+    width: 92%;
+    left: 4%;
+  }
+  #modes {
+    gap: 18px;
+    font-size: 14px;
+  }
+  #result {
+    font-size: 20px;
+    margin: 12px auto;
+  }
+  #list,
+  #reader {
+    position: relative;
+    background: #06070b;
+    box-shadow: 0 -25px 25px #06070b;
+  }
+  #list {
+    margin-top: 62vh;
+  }
+  #reader {
+    margin-top: 0;
+  }
+  #archive:has(#reader:not([hidden])) {
+    pointer-events: auto;
+  }
+  #archive:has(#list:not([hidden])) {
+    pointer-events: none !important;
+  }
+  #list {
+    pointer-events: auto;
+  }
+  #list button {
+    pointer-events: auto;
+  }
+  .entry small {
+    width: 45px;
+  }
+  .tools,
+  .return {
+    top: 9vh;
+  }
+  #archive h2 {
+    font-size: 40px;
+  }
+}
+#voice {
+  position: fixed;
+  left: 6vw;
+  width: 35vw;
+  top: 54%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+blockquote {
+  font: italic clamp(30px, 3vw, 62px) / 1.05 J;
+  letter-spacing: -0.035em;
+  margin: 24px 0;
+  text-wrap: balance;
+}
+#reader blockquote {
+  display: none;
+}
+#reader .trial {
+  padding: 18px 0;
+  border-block: 1px solid #fff3;
+}
+.trial button {
+  color: var(--gold);
+  margin: 0 20px 12px 0;
+}
+.trial output {
+  display: block;
+  font: 15px/1.8 M;
+}
+#reader h2 {
+  text-wrap: balance;
+}
+@media (max-width: 760px) {
+  #voice {
+    display: none;
+  }
+  #reader blockquote {
+    display: block;
+    color: var(--gold);
+    font-size: 26px;
+  }
+  #reader blockquote small {
+    margin-bottom: 10px;
+  }
+}
+
+.more {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+#motion {
+  min-width: 28px;
+  text-align: center;
+}
+:focus-visible {
+  outline: 2px solid #ffbe89;
+  outline-offset: 4px;
+}
+@media (max-width: 600px) {
+  header {
+    font-size: 12px;
+  }
+  .more,
+  nav {
+    gap: 10px;
+  }
+  header {
+    left: 3%;
+    right: 3%;
+  }
+  .logo {
+    font-size: 21px;
+  }
+}
+@media (max-height: 640px) {
+  #thesis button {
+    font-size: clamp(14px, 2.6vh, 20px);
+  }
+  #controls {
+    top: 56%;
+  }
+  #result {
+    font-size: 18px;
+    margin: 8px auto;
+  }
+}
+
+@media (max-width: 380px) {
+  header {
+    font-size: 11px;
+  }
+  .more,
+  nav {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 420px) {
+  header,
+  .more,
+  nav {
+    gap: 6px;
+  }
+  header {
+    font-size: 11px;
+  }
+  .logo {
+    font-size: 18px;
+  }
+}
+
+.logo {display:flex;align-items:center;gap:.28em}
+@media(max-width:380px){
+  .logo {font-size:0}
+  .logo .tonimark {width:25px;height:25px}
+}

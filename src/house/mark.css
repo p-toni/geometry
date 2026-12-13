@@ -1,0 +1,32 @@
+.tonimark {
+  display:inline-block;
+  width:1.24em;
+  height:1.24em;
+  vertical-align:middle;
+  flex:none;
+  pointer-events:none;
+}
+.tonimark svg {display:block;width:100%;height:100%;overflow:visible}
+.tonimark svg > g > g {transition:transform 430ms cubic-bezier(.2,.75,.25,1)}
+.tonimark svg > g > g:first-child {transform:translate(var(--dx,0px),var(--dy,0px)) rotate(var(--twist,0deg))}
+.tonimark svg > g > g:last-child {transform:translate(calc(-1 * var(--dx,0px)),calc(-1 * var(--dy,0px))) rotate(calc(-1 * var(--twist,0deg)))}
+.esys .tonimark {width:28px;height:28px;margin-right:8px;filter:brightness(.62) saturate(1.6)}
+.tonimark[data-paused] svg > g > g {transition:none}
+@media(prefers-reduced-motion:reduce) {
+  .tonimark svg > g > g {transition:none}
+}
+
+@font-face {
+  font-family: 'Inhabit Wordmark';
+  src: url('/fonts/JetBrainsMono-400.woff2') format('woff2');
+  font-display: swap;
+}
+
+.toniwordmark {
+  font: 400 .72em/1 'Inhabit Wordmark', ui-monospace, monospace;
+  letter-spacing: -.035em;
+}
+
+.esys .toniwordmark {
+  font-size: 1em;
+}
