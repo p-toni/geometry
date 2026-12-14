@@ -111,7 +111,7 @@ shot('01-home.png');
 /* —— 2. six doors, each opening its own room —— */
 
 const DOORS = [
-  ['WHO', /bounded learner|ape_toni/i, '/who'],
+  ['PURPOSE', /what we cannot yet imagine/i, '/purpose'],
   ['ESSAYS', /the container|the cut/i, '/essays'],
   ['WORK', /specter|authored|fiction|greenfield/i, '/work'],
   ['PLAY', /tsubuyaki|lanterns|fold/i, '/play'],
@@ -119,15 +119,14 @@ const DOORS = [
   ['HI', /hi@toni\.ltd/i, '/hi'],
 ];
 
-const doorRefs = Object.entries(snap().refs).filter(
-  ([, m]) =>
-    (m.role === 'button' || m.role === 'link') &&
-    /\b(WHO|ESSAYS|WORK|PLAY|NOW|HI)$/.test(m.name ?? ''),
-);
-assert('six doors present', doorRefs.length === 6, `${doorRefs.length} doors`);
+assert('six doors present', evaljs("String(document.querySelectorAll('.nx-thesis a').length)") === '6');
 
+goto('/purpose/room');
+assert('legacy Purpose redirects', new URL(ab('get url')).pathname === '/purpose');
 for (const [label, marker, path] of DOORS) {
-  clickNamed(new RegExp(`\\b${label}$`));
+  goto('/thesis');
+  evaljs(`document.querySelector('nav[aria-label="Thesis — six doors"] a[href="${path}"]').click()`);
+  ab('wait 500');
   assert(`door ${label.toLowerCase()} opens its room`, marker.test(pageText()));
   assert(
     `door ${label.toLowerCase()} has a route`,
@@ -150,22 +149,12 @@ assert(
 /* —— 3. the compression dial walks full → line → word —— */
 
 goto('/');
-const dialState = () => evaljs("document.querySelector('.nx-dial__state')?.textContent?.trim() || ''");
-assert('dial starts full', dialState() === 'full', dialState());
-assert(
-  'expand disabled at full',
-  /true/i.test(evaljs("String(document.querySelector('.nx-dial button:last-of-type')?.disabled)")),
-);
-clickNamed('Compress the argument');
-assert('compress → line', dialState() === 'line', dialState());
-clickNamed('Compress the argument');
-assert('compress → word', dialState() === 'word', dialState());
-assert(
-  'compress disabled at word',
-  /true/i.test(evaljs("String(document.querySelector('.nx-dial button:first-of-type')?.disabled)")),
-);
-clickNamed('Expand the argument');
-assert('expand → line', dialState() === 'line', dialState());
+const dialState = () => evaljs("document.querySelector('.nx-dial [aria-pressed=true]')?.textContent");
+assert('dial starts full', dialState() === 'Full');
+for (const mode of ['Words','Lines','Full']) {
+  clickNamed(new RegExp('^'+mode+'$'));
+  assert('select '+mode, dialState() === mode);
+}
 shot('03-dial.png');
 
 /* —— 4. the theme toggle flips the ground and remembers it —— */
@@ -191,7 +180,7 @@ clickNamed(/Switch to (light|dark)/);
    asserts the driver: the route swaps without a document load, and glimm's WebGL
    canvas appears while it does. Both were silently absent once. */
 
-goto('/');
+goto('/essays');
 evaljs(
   "window.__spa = 'alive'; window.__sawCanvas = 0;" +
     'new MutationObserver(() => { const n = document.querySelectorAll(\'canvas\').length;' +
@@ -260,59 +249,25 @@ assert('legacy /full redirects', !ab('get url').includes('/full'), ab('get url')
 goto('/no-such-page');
 assert('unknown route falls home', new URL(ab('get url')).pathname === '/', ab('get url'));
 
-/* work items are a home modal at /work/:id, not the reader */
-goto('/');
-clickNamed('\\bWORK$');
-clickNamed('Open specter');
-assert('work plate opens the item', ab('get url').includes('/work/specter'), ab('get url'));
-assert(
-  'work dialog is open',
-  /true/i.test(evaljs("String(Boolean(document.querySelector('dialog')?.open))")),
-);
-assert('work dialog carries the spec', /approval is valid|evidence needs somewhere/i.test(pageText()));
-clickNamed(/^close$/i);
-assert('closing work returns to /work', new URL(ab('get url')).pathname === '/work', ab('get url'));
-assert(
-  'work door stays open after close',
-  /specter/i.test(pageText()),
-);
+/* Projects and sketches have dedicated, shareable pages. */
+goto('/work');
+clickNamed(/specter.*explore/i);
+assert('work opens the project', ab('get url').includes('/work/specter'));
+assert('project carries the spec', /approval is valid/i.test(pageText()));
+clickNamed(/^← Work$/i);
+assert('return to Work', new URL(ab('get url')).pathname === '/work');
 goto('/read/geometry');
-assert(
-  'work /read/:id redirects to /work',
-  ab('get url').includes('/work/geometry'),
-  ab('get url'),
-);
+assert('work reader redirects', ab('get url').includes('/work/geometry'));
 goto('/work/wing');
-assert(
-  'work url opens the item cold',
-  /true/i.test(evaljs("String(Boolean(document.querySelector('dialog')?.open))")) &&
-    /wing/i.test(pageText()),
-);
-
-/* play sketches are a home modal at /play/:id, not the reader */
+assert('project opens cold', /wing/i.test(pageText()));
 goto('/play');
-clickNamed(/SKETCH lanterns/i);
-assert('play row opens the item', ab('get url').includes('/play/lanterns'), ab('get url'));
-assert(
-  'play dialog is open',
-  /true/i.test(evaljs("String(Boolean(document.querySelector('dialog')?.open))")),
-);
-assert(
-  'play dialog shows the sketch',
-  /true/i.test(evaljs("String(Boolean(document.querySelector('dialog lanterns-field, dialog canvas')))")),
-);
-clickNamed(/^close$/i);
-assert('closing play returns to /play', new URL(ab('get url')).pathname === '/play', ab('get url'));
-assert(
-  'play door stays open after close',
-  /lanterns|fold|tsubuyaki/i.test(pageText()),
-);
+clickNamed(/Enter lanterns/i);
+assert('gallery opens the sketch', ab('get url').includes('/play/lanterns'));
+assert('sketch runs', evaljs("String(Boolean(document.querySelector('lanterns-field canvas')))") === 'true');
+clickNamed(/^← Play$/i);
+assert('return to Play', new URL(ab('get url')).pathname === '/play');
 goto('/play/fold');
-assert(
-  'play url opens the item cold',
-  /true/i.test(evaljs("String(Boolean(document.querySelector('dialog')?.open))")) &&
-    /fold/i.test(pageText()),
-);
+assert('sketch opens cold', /fold/i.test(pageText()));
 
 /* —— 8. the phone —— */
 

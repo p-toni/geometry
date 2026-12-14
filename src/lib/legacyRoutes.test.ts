@@ -68,7 +68,7 @@ describe('legacyRoutes', () => {
     expect(roomFromPathname('/work')).toBe('work');
     expect(roomFromPathname('/work/geometry')).toBe('work');
     expect(Object.values(ROOM_PATHS)).toEqual([
-      '/who',
+      '/purpose',
       '/essays',
       '/work',
       '/play',

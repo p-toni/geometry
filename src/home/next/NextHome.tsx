@@ -1,81 +1,104 @@
+import { Binding } from './explore/Binding';
+import { readings } from './explore/readings';
+import { IndexField } from './IndexField';
 import {
   Fragment,
-  createElement,
-  useCallback,
+  lazy,
+  Suspense,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
   type ReactNode,
 } from 'react';
-import { Link, Navigate, useLocation, useMatch, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useMatch } from 'react-router-dom';
 import {
-  ACCENT,
-  ACCENT_DARK,
-  HOME_INTRO,
   HOME_NOW,
   HOME_NOW_UPDATED,
   SOCIAL,
   homePlay,
   homeWork,
-  homeWorkHighlight,
-  homeWorkSupport,
   homeWriting,
-  proofLabel,
-  type HomeListItem
 } from '../data';
-import { playPath, roomFromPathname, roomPath, workPath, type RoomDoor } from '../../lib/legacyRoutes';
-import { SignalMark } from '../SignalMark';
-import { NodePlate, WorkPlate } from '../plates';
-import { loadVendorScript } from '../loadVendors';
+import { roomFromPathname, roomPath, type RoomDoor } from '../../lib/legacyRoutes';
+import { ParticleField } from './ParticleField';
+import particleMark from './particle-mark.svg';
+import particleMarkLight from './particle-mark-light.svg';
+import { NodePlate } from '../plates';
 import { useSweepNav } from '../sweepNav';
 import './next.css';
 
-/**
- * NEXT v2 — proposal: "six doors"
- *
- * The thesis IS the home. Six lines, each a door into the site:
- * the line is the navigation, the panel below is the destination.
- * One surface, one spatial event (the panel swap). No scrolling
- * archive, no sidebar — the argument does the wayfinding.
- */
+const Studio = lazy(() => import('./Studio'));
+const Explore = lazy(() => import('./explore/Explore'));
 
 type Door = {
   key: RoomDoor;
   /** Full argument sentence. */
   full: string;
-  /** Navigational line (default register). */
+  /** Condensed line. */
   line: string;
   /** Maximum compression — one word. */
   word: string;
-  mark: string;
   label: string;
 };
 
 const DOORS: Door[] = [
-  { key: 'who',    full: 'A bounded learner cannot carry the whole world.',            line: 'Bounded.',              word: 'Bounded',      mark: 'enclosure', label: 'who' },
-  { key: 'essays', full: 'So it searches for invariants.',                             line: 'finds invariants.',     word: 'Invariants',   mark: 'search',    label: 'essays' },
-  { key: 'work',   full: 'Invariants induce symmetries.',                              line: 'gets symmetries.',      word: 'Symmetries',   mark: 'mirror',    label: 'work' },
-  { key: 'play',   full: 'Symmetries make compression possible.',                      line: 'gets compression.',     word: 'Compression',  mark: 'compress',  label: 'play' },
-  { key: 'now',    full: 'Compression makes prediction and control possible.',         line: 'gets prediction.',      word: 'Prediction',   mark: 'project',   label: 'now' },
-  { key: 'hello',  full: 'Prediction and control only matter if the world is allowed to answer.', line: 'if the world answers.', word: 'Answer?', mark: 'answer', label: 'Hi' },
+  { key: 'purpose', full: 'A bounded learner cannot carry the whole world. It discovers structure.', line: 'Discovers structure.', word: 'Structure', label: 'Purpose' },
+  { key: 'essays', full: 'Compression allows it to carry more.', line: 'Carries more.', word: 'Compression', label: 'Essays' },
+  { key: 'work', full: 'Representation allows it to see differently.', line: 'Sees differently.', word: 'Representation', label: 'Work' },
+  { key: 'play', full: 'Construction allows it to reach further.', line: 'Reaches further.', word: 'Construction', label: 'Play' },
+  { key: 'now', full: 'Contact with reality transforms both its understanding and its instruments.', line: 'Changes through contact.', word: 'Contact', label: 'Now' },
+  { key: 'hello', full: 'What it understands changes what it can discover next.', line: 'Discovers what comes next.', word: 'Discovery', label: 'Contact' },
 ];
 
 type Register = 'full' | 'line' | 'word';
 
-/** Mark size follows the register — icons hold proportion to the text. */
-/* One type size for every register; marks unified at 27px. */
-const MARK_SIZE = 27;
-const MARK_BY_REGISTER: Record<Register, number> = {
-  full: MARK_SIZE,
-  line: MARK_SIZE,
-  word: MARK_SIZE,
-};
-
 const REGISTER_ORDER: Register[] = ['full', 'line', 'word'];
 
-function doorText(door: Door, register: Register): string {
-  return door[register];
+function doorText(door: Door, register: Register) {
+  if (register !== 'full') return door[register];
+  if (door.key === 'hello') return <em>{door.full}</em>;
+  if (door.key === 'purpose') return <>A bounded learner cannot carry the whole world.<br />It discovers <em>structure.</em></>;
+  if (door.key === 'now') return door.full;
+  return <><em>{door.word}</em>{door.full.slice(door.word.length)}</>;
+}
+
+function Thesis() {
+  const [register, setRegister] = useState<Register>('full');
+  return (
+    <section id="thesis" className="nx-chapter nx-chapter--thesis" aria-labelledby="thesis-title"
+      data-level={REGISTER_ORDER.indexOf(register)}>
+      <div className="nx-thesis__head">
+        <h2 id="thesis-title" className="nx-kicker">Provisional thesis</h2>
+        <div className="nx-dial" role="group" aria-label="Argument compression">
+          {REGISTER_ORDER.map((mode,i) => (
+            <button type="button" key={mode} aria-pressed={register === mode}
+              onClick={() => setRegister(mode)}>{['Full','Lines','Words'][i]}</button>
+          ))}
+        </div>
+      </div>
+      <div className="nx-orbits" aria-hidden="true" />
+      <nav className="nx-thesis" aria-label="Thesis — six doors">
+        {DOORS.map((door,i) => (
+          <Link key={door.key} className="nx-line" data-claim={i} to={roomPath(door.key)}>
+            <span className="nx-line__text" key={register}>{doorText(door,register)}</span>
+            <span className="nx-line__label">{door.label} <span aria-hidden="true">↗</span></span>
+          </Link>
+        ))}
+      </nav>
+      <div className="nx-trails">
+        <details>
+          <summary>What supports this?</summary>
+          {[
+            ['Capacity','finite'], ['Structure','joint'], ['Compression','states'],
+            ['Representation','space'], ['Construction','tool'], ['Contact','cause'], ['Discovery','dream'],
+          ].map(([topic,id]) => <Link key={id} to={'/research/'+id}>{topic} →</Link>)}
+        </details>
+        <Link to="/thesis/revisions">What have we changed our minds about? ↗</Link>
+      </div>
+      <Link replace={false} className="nx-chapter-link" to="/research">Explore research ↓</Link>
+    </section>
+  );
 }
 
 /* —— panels —— */
@@ -121,399 +144,94 @@ function EssaysPanel() {
   );
 }
 
-function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function PurposeStatement() {
+  return <>We understand not simply to know, but to become capable of discovering <em>what we cannot yet imagine.</em></>;
 }
 
-const EASE_MORPH = 'cubic-bezier(0.77, 0, 0.175, 1)';
-const MORPH_OPEN_MS = 280;
-const MORPH_CLOSE_MS = 220;
+function ResearchChapter() {
+  const records = [
+    ['2026-09-13', 'We withdrew the unified theory', 'The first round left us with a set of tools for asking sharper questions.', 'close'],
+    ['2026-09-18', 'What improved while the model stayed still?', 'Dream-RSI showed how a controller could improve while its base model stayed fixed.', 'dream'],
+    ['2026-09-29', 'Which changes leave the object intact?', 'Yamazaki’s theory-space examples made us specify what a change of description must preserve.', 'space'],
+  ] as const;
 
-let morphOrigin: DOMRect | null = null;
-
-function setMorphOrigin(node: EventTarget | null) {
-  const host = node instanceof Element ? node : null;
-  if (!host) return;
-  const plate =
-    host.closest('[data-work-plate], [data-play-plate]') ??
-    host.querySelector('[data-work-plate], [data-play-plate]');
-  if (plate instanceof HTMLElement) morphOrigin = plate.getBoundingClientRect();
-}
-
-function takeMorphOrigin(): DOMRect | null {
-  const rect = morphOrigin;
-  morphOrigin = null;
-  return usableRect(rect);
-}
-
-function usableRect(rect: DOMRect | null | undefined): DOMRect | null {
-  if (!rect || rect.width < 8 || rect.height < 8) return null;
-  return rect;
-}
-
-function invertUniform(first: DOMRect, last: DOMRect): string {
-  const scale = last.width ? first.width / last.width : 1;
-  return `translate(${first.left - last.left}px, ${first.top - last.top}px) scale(${scale})`;
-}
-
-function sourcePlate(id: string): HTMLElement | null {
-  const node = document.querySelector(
-    `[data-work-plate="${id}"], [data-play-plate="${id}"]`,
-  );
-  return node instanceof HTMLElement ? node : null;
-}
-
-function useItemMorph(id: string, title: string, onClose: () => void) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const sheetRef = useRef<HTMLDivElement>(null);
-  const mastRef = useRef<HTMLDivElement>(null);
-  const originRef = useRef<DOMRect | null>(takeMorphOrigin());
-  const closingRef = useRef(false);
-  const openAnimRef = useRef<Animation | null>(null);
-
-  const requestClose = useCallback(() => {
-    if (closingRef.current) return;
-    const sheet = sheetRef.current;
-    const mast = mastRef.current;
-    const origin = usableRect(sourcePlate(id)?.getBoundingClientRect());
-    if (!sheet || !mast || !origin || prefersReducedMotion()) {
-      onClose();
-      return;
-    }
-    closingRef.current = true;
-    const last = mast.getBoundingClientRect();
-    const from = getComputedStyle(mast).transform;
-    sheet.dataset.morph = 'to';
-    openAnimRef.current?.cancel();
-    const anim = mast.animate(
-      [
-        { transform: from === 'none' ? 'none' : from },
-        { transform: invertUniform(origin, last) },
-      ],
-      { duration: MORPH_CLOSE_MS, delay: 60, easing: EASE_MORPH, fill: 'forwards' },
-    );
-    anim.finished.then(onClose, onClose);
-  }, [id, onClose]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    const sheet = sheetRef.current;
-    const mast = mastRef.current;
-    if (!dialog || !sheet || !mast) return;
-    if (!dialog.open) dialog.showModal();
-    void sheet.offsetWidth;
-    const origin = originRef.current;
-    const plate = sourcePlate(id);
-    mast.style.transformOrigin = 'top left';
-    let fade = 0;
-    if (origin && !prefersReducedMotion()) {
-      sheet.dataset.morph = 'from';
-      plate?.setAttribute('data-morphing', '');
-      const last = mast.getBoundingClientRect();
-      const anim = mast.animate(
-        [{ transform: invertUniform(origin, last) }, { transform: 'none' }],
-        { duration: MORPH_OPEN_MS, easing: EASE_MORPH, fill: 'none' },
-      );
-      openAnimRef.current = anim;
-      fade = window.setTimeout(() => {
-        if (!closingRef.current) sheet.dataset.morph = 'open';
-      }, 90);
-    } else {
-      sheet.dataset.morph = 'open';
-    }
-    const onCancel = (event: Event) => {
-      event.preventDefault();
-      requestClose();
-    };
-    dialog.addEventListener('cancel', onCancel);
-    return () => {
-      window.clearTimeout(fade);
-      dialog.removeEventListener('cancel', onCancel);
-      plate?.removeAttribute('data-morphing');
-      openAnimRef.current?.cancel();
-    };
-  }, [id, requestClose]);
-
-  useEffect(() => {
-    const previous = document.title;
-    document.title = `${title} · toni.ltd`;
-    return () => {
-      document.title = previous;
-    };
-  }, [title]);
-
-  return { dialogRef, sheetRef, mastRef, requestClose };
-}
-
-function ItemModal({
-  item,
-  onClose,
-  labelledBy,
-  mastClassName,
-  mast,
-  children,
-}: {
-  item: HomeListItem;
-  onClose: () => void;
-  labelledBy: string;
-  mastClassName?: string;
-  mast: ReactNode;
-  children: ReactNode;
-}) {
-  const { dialogRef, sheetRef, mastRef, requestClose } = useItemMorph(
-    item.id,
-    item.title,
-    onClose,
-  );
   return (
-    <dialog
-      ref={dialogRef}
-      className="nxp-work-dialog"
-      aria-labelledby={labelledBy}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) requestClose();
-      }}
-    >
-      <div className="nxp-work-sheet" ref={sheetRef}>
-        <div
-          className={
-            mastClassName ? `nxp-work-sheet__mast ${mastClassName}` : 'nxp-work-sheet__mast'
-          }
-          ref={mastRef}
-        >
-          {mast}
-          <button
-            type="button"
-            className="nxp-work-sheet__close"
-            onClick={requestClose}
-            aria-label="Close"
-          >
-            ×
-          </button>
-        </div>
-        <div className="nxp-work-sheet__body">{children}</div>
-      </div>
-    </dialog>
-  );
-}
-
-function WorkModal({ item, onClose }: { item: HomeListItem; onClose: () => void }) {
-  return (
-    <ItemModal
-      item={item}
-      onClose={onClose}
-      labelledBy="nxp-work-title"
-      mast={<WorkPlate id={item.id} />}
-    >
-      {item.space ? <span className="nxp-spec__space">{item.space}</span> : null}
-      <h2 id="nxp-work-title" className="nxp-work-sheet__title" tabIndex={-1}>
-        {item.title}
-      </h2>
-      <div className="nxp-work-sheet__claim">
-        {item.problem ? <p className="nxp-spec__problem">{item.problem}</p> : null}
-        {item.principle ? <p className="nxp-spec__principle">{item.principle}</p> : null}
-        {item.solution ? <p className="nxp-spec__solution">{item.solution}</p> : null}
-        {item.value ? <p className="nxp-spec__value">{item.value}</p> : null}
-      </div>
-      {item.proof ? (
-        <a
-          className="nxp-work-sheet__proof"
-          href={item.proof}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {proofLabel(item.proof)} ↗
-        </a>
-      ) : null}
-    </ItemModal>
-  );
-}
-
-function PlayModal({ item, onClose }: { item: HomeListItem; onClose: () => void }) {
-  return (
-    <ItemModal
-      item={item}
-      onClose={onClose}
-      labelledBy="nxp-play-title"
-      mastClassName="nxp-work-sheet__mast--play"
-      mast={
-        <>
-          <PlaySketch id={item.id} />
-          {PLAY_EQ[item.id] ? (
-            <pre className="nxp-play-eq">{PLAY_EQ[item.id]}</pre>
-          ) : null}
-        </>
-      }
-    >
-      {item.playKind ? <span className="nxp-spec__space">{item.playKind}</span> : null}
-      <h2 id="nxp-play-title" className="nxp-work-sheet__title" tabIndex={-1}>
-        {item.title}
-      </h2>
-      {item.dek ? <p className="nxp-work-sheet__dek">{item.dek}</p> : null}
-    </ItemModal>
-  );
-}
-
-function WorkPanel() {
-  const work = homeWorkHighlight();
-  const support = homeWorkSupport();
-  return (
-    <div className="nxp nxp--work">
-      <div className="nxp-specs">
-        {work.map((w) => (
-          <article key={w.id} className="nxp-spec">
-            <Link
-              className="nxp-spec__plate"
-              to={workPath(w.id)}
-              data-work-plate={w.id}
-              aria-label={`Open ${w.title}`}
-              onClick={(event) => setMorphOrigin(event.currentTarget)}
-            >
-              <WorkPlate id={w.id} />
-            </Link>
-            {w.space ? <span className="nxp-spec__space">{w.space}</span> : null}
-            {w.proof ? (
-              <a
-                className="nxp-spec__go"
-                href={w.proof}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <h3>{w.title}</h3>
-                <span className="nxp-spec__proof">proof ↗</span>
-              </a>
-            ) : (
-              <Link
-                className="nxp-spec__go"
-                to={workPath(w.id)}
-                onClick={(event) => setMorphOrigin(event.currentTarget)}
-              >
-                <h3>{w.title}</h3>
-              </Link>
-            )}
-            {w.problem ? <p className="nxp-spec__problem">{w.problem}</p> : null}
-            {w.solution ? <p className="nxp-spec__solution">{w.solution}</p> : null}
-          </article>
+    <section id="research" className="nx-chapter nx-chapter--research" aria-labelledby="research-title">
+      <h2 id="research-title">Research</h2>
+      <p>What changed our understanding?</p>
+      <ol className="nx-research-entries">
+        {records.map(([date, title, summary, path]) => (
+          <li key={date}>
+            <time dateTime={date}>{date}</time>
+            <Link to={`/research/${path}`}>{title}</Link>
+            <p>{summary}</p>
+          </li>
         ))}
+      </ol>
+      <div className="nx-trails">
+        <Link to="/research/archive">Browse all research →</Link>
+        <Link to="/research/states">Try the four states →</Link>
+        <Link to="/encounters">Encounters →</Link>
+        <Link to="/now">In progress →</Link>
       </div>
-      <div className="nxp-work-support">
-        <span className="nx-kicker">supporting</span>
+      <Link replace={false} className="nx-chapter-link" to="/map">Explore the map ↓</Link>
+    </section>
+  );
+}
+
+function MapChapter() {
+  return (
+    <section id="map" className="nx-chapter nx-chapter--archive" aria-labelledby="map-title">
+      <h2 id="map-title">Map</h2>
+      <p>Six questions and how they changed.</p>
+      <div className="nx-cross nx-kicker"><span>Starting question</span><span/><span>Question today</span></div>
+      {readings.map((r,i) => (
+        <Link className="nx-cross" key={r.id} to={'/map/'+r.id}>
+          <span><small className="nx-kicker">0{i+1}　{r.topic}</small>{r.before}</span>
+          <Binding id={r.id} />
+          <span>{r.title}&nbsp;↗</span>
+        </Link>
+      ))}
+      <Link className="nx-chapter-link" to="/index">Open the index ↓</Link>
+    </section>
+  );
+}
+
+const directory = [
+  ['/purpose','Purpose','Why we explore'],
+  ['/thesis','Thesis','What we think today'],
+  ['/research','Research','What changed our understanding'],
+  ['/map','Map','Six questions across the archive'],
+  ['/research/archive','Archive','Search the research chronology'],
+  ['/thesis/revisions','Revisions','What we gave up and why'],
+  ['/essays','Essays','Arguments told through cases'],
+  ['/encounters','Encounters','Three ways of seeing'],
+  ['/work','Work','Projects and their constraints'],
+  ['/play','Play','Pictures made of rules'],
+  ['/now','Now','What’s in progress'],
+  ['/hi','Contact','Email, GitHub and X'],
+] as const;
+
+function IndexChapter() {
+  const [row, setRow] = useState(0);
+  const highlight = (target: EventTarget) => {
+    if (!(target instanceof Element)) return;
+    const link = target.closest('a');
+    const nav = link?.closest('nav');
+    if (nav && link) setRow(Array.from(nav.querySelectorAll('a')).indexOf(link));
+  };
+  return (
+    <section id="index" className="nx-chapter nx-chapter--archive" aria-labelledby="index-title">
+      <h2 id="index-title">Index</h2>
+      <IndexField row={row} rows={directory.length} />
+      <nav onPointerOver={e => highlight(e.target)} onFocus={e => highlight(e.target)} className="nx-index" aria-label="Site index">
         <ul>
-          {support.map((w) => (
-            <li key={w.id}>
-              <Link to={workPath(w.id)}>
-                <span className="nxp-work-support__title">{w.title}</span>
-                {w.space ? <span className="nxp-spec__space">{w.space}</span> : null}
-              </Link>
-            </li>
+          {directory.map(([path,title,desc]) => (
+            <li key={path}><Link replace={false} to={path}>{title}<small>{desc}</small></Link></li>
           ))}
         </ul>
-      </div>
-      <p className="nxp-work-colophon">
-        <Link to={workPath('geometry')}>geometry</Link>
-        {' '}is this site
-      </p>
-    </div>
-  );
-}
-
-type PlayLiveTag = 'lanterns-field' | 'fold-field' | 'tsubuyaki-field';
-
-const PLAY_LIVE: Partial<Record<string, PlayLiveTag>> = {
-  lanterns: 'lanterns-field',
-  fold: 'fold-field',
-  tsubuyaki: 'tsubuyaki-field',
-};
-
-const PLAY_EQ: Partial<Record<string, string>> = {
-  lanterns:
-    'm = i%5\n' +
-    'k = (i/5)%96/7 - 7\n' +
-    'e = i/5/864 - 5\n' +
-    'd = mag(k, e)\n' +
-    'c = d/2 - t + m*1.1 + e/8\n' +
-    'q = 62 + 12m + 5d + k*sin(j/480 - t/2 + m) + 12*sin(d*d*.07 - t + m)',
-  fold:
-    "x' = sin(1.73 y - t/7) - cos(1.21 x)\n" +
-    "y' = sin(2.04 x) - cos(0.88 y)\n" +
-    'd = mag(x, y)\n' +
-    'c = d*d*0.45 - t/6\n' +
-    'q = 70 + 7/(d + 0.5)',
-  tsubuyaki:
-    'k = i%173/40 - 2.1\n' +
-    'e = i/9515 - 2.1\n' +
-    'd = mag(k, e)\n' +
-    'c = d*d*2.1 - t + i%2*3\n' +
-    'q = 34 + sin(3k + 2e - t)*d*19',
-};
-
-function PlaySketch({ id, samples }: { id: string; samples?: string }) {
-  const tag = PLAY_LIVE[id];
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    let live = true;
-    void loadVendorScript(`/vendor/${id}.js`)
-      .then(() => { if (live) setReady(true); })
-      .catch(() => undefined);
-    return () => { live = false; };
-  }, [id]);
-  return ready && tag ? createElement(tag, samples ? { samples } : {}) : null;
-}
-
-function PlaySketchPlate({ id }: { id: string }) {
-  return (
-    <span
-      className="nxp-play__plate nxp-play__plate--live"
-      data-play-plate={id}
-      aria-hidden="true"
-    >
-      <PlaySketch id={id} samples="6000" />
-    </span>
-  );
-}
-
-function PlayPanel() {
-  const play = homePlay();
-  return (
-    <div className="nxp nxp--play">
-      <ul className="nxp-play">
-        {play.map((p) => {
-          const live = Boolean(PLAY_LIVE[p.id]);
-          return (
-            <li key={p.id}>
-              <Link
-                to={playPath(p.id)}
-                onClick={(event) => setMorphOrigin(event.currentTarget)}
-              >
-                {live ? (
-                  <PlaySketchPlate id={p.id} />
-                ) : (
-                  <span className="nxp-play__plate" data-play-plate={p.id}>
-                    <NodePlate id={p.id} />
-                  </span>
-                )}
-                <span className="nxp-play__kind">{p.playKind}</span>
-                <span className="nxp-play__name">{p.title}</span>
-                <span className="nxp-play__dek">{p.dek}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
-function WhoPanel() {
-  return (
-    <div className="nxp nxp--who">
-      <p className="nxp-who__text">{HOME_INTRO}</p>
-      <div className="nxp-who__links">
-        <a href={SOCIAL.x} target="_blank" rel="noreferrer">x / ape_toni</a>
-        <a href={SOCIAL.github} target="_blank" rel="noreferrer">github / p-toni</a>
-        <a href={SOCIAL.rss}>rss</a>
-      </div>
-    </div>
+      </nav>
+    </section>
   );
 }
 
@@ -533,15 +251,17 @@ function HelloPanel() {
         hi@toni.ltd
         <span className="nxp-hello__sub">one small collaboration this quarter — say what you'd want built</span>
       </a>
+      <div className="nxp-hello__links">
+        <a href={SOCIAL.x} target="_blank" rel="noreferrer">x / ape_toni</a>
+        <a href={SOCIAL.github} target="_blank" rel="noreferrer">github / p-toni</a>
+        <a href={SOCIAL.rss}>RSS</a>
+      </div>
     </div>
   );
 }
 
-const PANELS: Record<string, () => ReactNode> = {
-  who: WhoPanel,
+const PANELS: Record<Exclude<RoomDoor, 'purpose' | 'work' | 'play'>, () => ReactNode> = {
   essays: EssaysPanel,
-  work: WorkPanel,
-  play: PlayPanel,
   now: NowPanel,
   hello: HelloPanel,
 };
@@ -550,22 +270,51 @@ const PANELS: Record<string, () => ReactNode> = {
 
 export function NextHome() {
   const sweepTo = useSweepNav();
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, hash, key, state } = useLocation();
+  const showJourney = /^\/(purpose|thesis|research|map|index)?\/?$/.test(pathname);
+  const detail = /^\/(?:map\/|research\/|thesis\/revisions|encounters)/.test(pathname);
+  const chapterKey = showJourney ? key : null;
+  const navRef = useRef<HTMLElement>(null);
+  const [paused, pause] = useState(() => {
+    try { return localStorage.getItem('nx-paused') === 'yes'; } catch { return false; }
+  });
+  useLayoutEffect(() => {
+    document.documentElement.toggleAttribute('data-paused', paused);
+    window.dispatchEvent(new Event('motionchange'));
+    return () => document.documentElement.removeAttribute('data-paused');
+  }, [paused]);
+  const skyRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sky = skyRef.current;
+    if (!sky) return;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const reset = () => {
+      sky.style.removeProperty('--sky-x');
+      sky.style.removeProperty('--sky-y');
+    };
+    const move = (event: PointerEvent) => {
+      if (paused || reducedMotion.matches || event.pointerType === 'touch') return;
+      sky.style.setProperty('--sky-x', `${(event.clientX / innerWidth - .5) * 14}px`);
+      sky.style.setProperty('--sky-y', `${(event.clientY / innerHeight - .5) * 10}px`);
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    document.documentElement.addEventListener('pointerleave', reset);
+    reset();
+    reducedMotion.addEventListener('change', reset);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      document.documentElement.removeEventListener('pointerleave', reset);
+      reducedMotion.removeEventListener('change', reset);
+    };
+  }, [paused]);
   const workMatch = useMatch('/work/:id');
   const workId = workMatch?.params.id;
   const workItem = workId ? homeWork().find((w) => w.id === workId) : undefined;
-  const closeWork = useCallback(() => {
-    navigate(roomPath('work'), { replace: true });
-  }, [navigate]);
   const playMatch = useMatch('/play/:id');
   const playId = playMatch?.params.id;
   const playItem = playId ? homePlay().find((p) => p.id === playId) : undefined;
-  const closePlay = useCallback(() => {
-    navigate(roomPath('play'), { replace: true });
-  }, [navigate]);
   const active = roomFromPathname(pathname);
-  const [register, setRegister] = useState<Register>('full');
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     if (typeof window === 'undefined') return 'light';
     // A browser set to block site data throws on access, not on read. Reaching for the
@@ -578,18 +327,59 @@ export function NextHome() {
     }
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   });
-  const Panel = PANELS[active] ?? EssaysPanel;
+  const door = DOORS.find(item => item.key === active);
+  const studio = active === 'work' || active === 'play';
+  const item = workItem ?? playItem;
+  const Panel = active === 'purpose' || active === 'work' || active === 'play' ? null : PANELS[active];
 
   useEffect(() => {
     document.documentElement.classList.toggle('nx-dark', theme === 'dark');
     return () => document.documentElement.classList.remove('nx-dark');
   }, [theme]);
 
-  // Arriving from a scrolled reader, the router keeps the old offset. The home has no
-  // scroll position worth restoring — it should always open at the argument.
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+  useLayoutEffect(() => {
+    const indicate = (id: string) => {
+      navRef.current?.querySelectorAll('a').forEach(link => {
+        if (link.pathname === '/' + id) link.setAttribute('aria-current','location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    if (!showJourney) {
+      indicate(pathname.split('/')[1]);
+      window.scrollTo(0, 0);
+      return;
+    }
+    const chapters = Array.from(document.querySelectorAll<HTMLElement>('.nx-journey .nx-chapter'));
+    const id = hash.slice(1) || pathname.split('/')[1];
+    indicate(id || 'purpose');
+    const chapter = chapters.find(el => el.id === id);
+    if (!chapter || id === 'purpose') window.scrollTo(0, 0);
+    else chapter.scrollIntoView({ block: 'start' });
+
+    if (id === 'thesis' && state?.claim) {
+      const index = DOORS.findIndex(item => item.key === state.claim);
+      chapter?.querySelector<HTMLElement>(`[data-claim="${index}"]`)?.focus({ preventScroll: true });
+    }
+
+    // Passive scrolling shares one history entry. Explicit chapter links push a new one.
+    const sync = () => {
+      if ((history.state?.key ?? 'default') !== chapterKey || !chapters[0]?.isConnected) return;
+      const current = chapters.filter(el => el.getBoundingClientRect().top <= innerHeight * .45).pop();
+      if (!current) return;
+      indicate(current.id);
+      const path = '/' + current.id;
+      if (path === '/purpose' && location.pathname === '/' && !location.hash) return;
+      if (location.pathname !== path || location.hash)
+        history.replaceState(history.state, '', path + location.search);
+    };
+    window.addEventListener('scroll', sync, { passive: true });
+    return () => window.removeEventListener('scroll', sync);
+  }, [showJourney, pathname, hash, chapterKey, state]);
+
+  const toggleMotion = () => {
+    try { localStorage.setItem('nx-paused', paused ? 'no' : 'yes'); } catch { /* session only */ }
+    pause(!paused);
+  };
 
   const toggleTheme = () => {
     setTheme((t) => {
@@ -603,19 +393,22 @@ export function NextHome() {
     });
   };
 
-  const compress = () =>
-    setRegister((r) => REGISTER_ORDER[Math.min(REGISTER_ORDER.indexOf(r) + 1, REGISTER_ORDER.length - 1)]);
-  const expand = () =>
-    setRegister((r) => REGISTER_ORDER[Math.max(REGISTER_ORDER.indexOf(r) - 1, 0)]);
-
   if (workId && !workItem) return <Navigate to={roomPath('work')} replace />;
   if (playId && !playItem) return <Navigate to={roomPath('play')} replace />;
 
   return (
     <>
-      <div className="nx-root" data-theme={theme}>
+      <div className="nx-root" data-theme={theme} data-detail={detail || undefined} data-studio={studio || undefined}>
+      <div className="nx-sky" ref={skyRef} aria-hidden="true" />
       <header className="nx-top">
-        <h1 className="nx-brand">toni<span className="nx-brand__dot">.</span>ltd</h1>
+        <Link className="nx-brand" to="/" replace={false}>
+          <img src={theme === 'dark' ? particleMark : particleMarkLight} alt="" width={26} height={26} />
+          <span>toni.ltd</span>
+        </Link>
+        <nav ref={navRef} className="nx-chapters" aria-label="Chapters">
+          {directory.slice(0,4).map(([path,label]) => <Link replace={false} to={path} key={path}>{label}</Link>)}
+          <Link replace={false} to="/index">Index <span aria-hidden="true">↗</span></Link>
+        </nav>
         <nav className="nx-top__social" aria-label="Elsewhere">
           <a href={SOCIAL.x} target="_blank" rel="noreferrer" aria-label="X">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -627,6 +420,7 @@ export function NextHome() {
               <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8" />
             </svg>
           </a>
+          <button className="nx-theme-toggle" aria-label={paused ? 'Resume motion' : 'Pause motion'} onClick={toggleMotion}>{paused ? '▷' : 'Ⅱ'}</button>
           <button
             type="button"
             className="nx-theme-toggle"
@@ -649,64 +443,44 @@ export function NextHome() {
 
       {/* —— the thesis as interface —— */}
       <main className="nx-main">
-      <div className="nx-thesis__head">
-        <span className="nx-kicker">the argument</span>
-        <div className="nx-dial" role="group" aria-label="Argument compression">
-          <button type="button" onClick={compress} disabled={register === 'word'} aria-label="Compress the argument">
-            compress
-          </button>
-          <span className="nx-dial__state" aria-hidden>
-            {register === 'full' ? 'full' : register === 'line' ? 'line' : 'word'}
-          </span>
-          <button type="button" onClick={expand} disabled={register === 'full'} aria-label="Expand the argument">
-            expand
-          </button>
-        </div>
-      </div>
-      <nav className="nx-thesis" aria-label="Thesis — six doors">
-        {DOORS.map((door, i) => {
-          const selected = door.key === active;
-          return (
-            <Link
-              key={door.key}
-              to={roomPath(door.key)}
-              className="nx-line"
-              data-active={selected || undefined}
-              data-register={register}
-              aria-current={selected ? 'page' : undefined}
-              style={{ '--i': i } as CSSProperties}
-            >
-              <span className="nx-line__mark">
-                <SignalMark
-                kind={door.mark}
-                size={MARK_BY_REGISTER[register]}
-                accent={theme === 'dark' ? ACCENT_DARK : ACCENT}
-                ink={theme === 'dark' ? '#b5ac9e' : undefined}
-                mid={theme === 'dark' ? '#8a8071' : undefined}
-                replayOn="parent"
-              />
-              </span>
-              <span className="nx-line__text" key={register}>
-                {doorText(door, register)}
-              </span>
-              <span className="nx-line__label">{door.label}</span>
-            </Link>
-          );
-        })}
-      </nav>
-
-      {/* —— the door's room —— */}
-      <section className="nx-room" aria-live="polite">
-        <Panel />
-      </section>
+      {detail ? <Suspense fallback={<p>Loading…</p>}><Explore key={pathname} /></Suspense> :
+      <div className={showJourney ? 'nx-journey' : 'nx-door-view'}>
+      {showJourney ? (
+        <>
+          <div className="nx-journey-globe" aria-hidden="true">
+            <ParticleField dark={theme === 'dark'} scrollDriven />
+          </div>
+          <section id="purpose" className="nx-chapter nx-chapter--purpose" aria-labelledby="purpose-title">
+            <h2 id="purpose-title" className="nx-kicker">Purpose</h2>
+            <p className="nx-purpose-statement"><PurposeStatement /></p>
+            <Link replace={false} className="nx-chapter-link" to="/thesis">Read the thesis ↓</Link>
+          </section>
+          <Thesis />
+          <ResearchChapter />
+          <MapChapter />
+          <IndexChapter />
+        </>
+      ) : (
+        <>
+          {door && (
+            <section className="nx-room" key={pathname} aria-labelledby={item ? undefined : "room-title"}>
+              {!item && <header className="nx-room__heading">
+                <h1 id="room-title">{door.label}</h1>
+                <Link to="/thesis" state={{ claim: door.key }}>
+                  {door.full} <span aria-hidden="true">↗</span>
+                </Link>
+              </header>}
+              {studio ? (
+                <Suspense fallback={<p>Loading…</p>}>
+                  <Studio work={active === 'work'} item={item} dark={theme === 'dark'} paused={paused} toggle={toggleMotion}/>
+                </Suspense>
+              ) : Panel && <Panel />}
+            </section>
+          )}
+        </>
+      )}
+      </div>}
       </main>
-
-      {workItem ? (
-        <WorkModal key={workItem.id} item={workItem} onClose={closeWork} />
-      ) : null}
-      {playItem ? (
-        <PlayModal key={playItem.id} item={playItem} onClose={closePlay} />
-      ) : null}
 
       <footer className="nx-footer">
         <span>toni limited co. — website built by many intelligences</span>

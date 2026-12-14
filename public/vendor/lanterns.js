@@ -58,6 +58,8 @@
       cancelAnimationFrame(this._raf);
       this._ro?.disconnect();
       this._io?.disconnect();
+      this._c.remove();
+      this._img = this._pixels = this._hits = this._lit = null;
       this._built = false;
     }
 
@@ -73,11 +75,14 @@
       const h = this.clientHeight;
       if (!w || !h) return;
       const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      if (this._img && this._w === Math.round(w * dpr) && this._h === Math.round(h * dpr)) return;
       this._w = Math.round(w * dpr);
       this._h = Math.round(h * dpr);
       this._c.width = this._w;
       this._c.height = this._h;
       this._img = this._ctx.createImageData(this._w, this._h);
+      this._pixels = new Uint32Array(this._img.data.buffer);
+      this._hits = new Uint16Array(this._w * this._h);
       this._draw();
     }
 
@@ -91,11 +96,11 @@
       const ink = hex(this.getAttribute('ink') || '#ffffff');
       const accent = hex(this.getAttribute('accent') || '#ab3f50');
 
-      for (let p = 0; p < px.length; p += 4) {
-        px[p] = ground[0]; px[p + 1] = ground[1]; px[p + 2] = ground[2]; px[p + 3] = 255;
-      }
+      // Read the packed color in the platform's native byte order.
+      px.set([...ground, 255]);
+      this._pixels.fill(this._pixels[0]);
 
-      const area = (W * H) / (SRC * SRC);
+      const area = this.hasAttribute('native-samples') ? 1 : (W * H) / (SRC * SRC);
       const n = Math.round(this._num('samples', 3e4) * Math.min(3, Math.max(0.5, area)));
       const S = Math.min(W, H) / SRC;
       const cx = W / 2, cy = H / 2;
@@ -104,7 +109,12 @@
       const dr = ink[0] * a, dg = ink[1] * a, db = ink[2] * a;
 
       let peak = 0;
-      const hits = new Uint16Array(W * H);
+      // Each sample can light at most one new pixel.
+      const hits = this._hits;
+      const capacity = Math.max(0, Math.min(n, hits.length));
+      if (!this._lit || this._lit.length < capacity) this._lit = new Uint32Array(capacity);
+      const lit = this._lit;
+      let litCount = 0;
 
       for (let i = n; i--;) {
         const m = i % 5;
@@ -124,6 +134,7 @@
         if (x < 0 || y < 0 || x >= W || y >= H) continue;
         const o = y * W + x;
         const h = ++hits[o];
+        if (h === 1) lit[litCount++] = o;
         if (h > peak) peak = h;
         const p = o * 4;
         px[p] += dr; px[p + 1] += dg; px[p + 2] += db;
@@ -131,21 +142,19 @@
 
       if (peak > 3) {
         const hist = new Uint32Array(peak + 1);
-        let litCount = 0;
-        for (let o = 0; o < hits.length; o++) {
-          const h = hits[o];
-          if (h) { hist[h]++; litCount++; }
-        }
+        for (let i = 0; i < litCount; i++) hist[hits[lit[i]]]++;
         const want = Math.round(litCount * 0.004);
         let acc = 0, thr = peak;
         while (thr > 2 && acc + hist[thr] <= want) acc += hist[thr--];
-        for (let o = 0; o < hits.length; o++) {
+        for (let i = 0; i < litCount; i++) {
+          const o = lit[i];
           if (hits[o] < thr) continue;
           const p = o * 4;
           px[p] = accent[0]; px[p + 1] = accent[1]; px[p + 2] = accent[2];
         }
       }
 
+      for (let i = 0; i < litCount; i++) hits[lit[i]] = 0;
       ctx.putImageData(this._img, 0, 0);
     }
   }

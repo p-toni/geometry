@@ -37,9 +37,9 @@ export function playPath(id: string): string {
   return `/play/${id}`;
 }
 
-/** Home rooms. `/` also opens essays. Closing a work spec returns to `/work`. */
+/** The first door returns to the opening chapter. Closing a work spec returns to `/work`. */
 export const ROOM_PATHS = {
-  who: '/who',
+  purpose: '/purpose',
   essays: '/essays',
   work: '/work',
   play: '/play',

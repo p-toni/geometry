@@ -1,6 +1,5 @@
 import { createRoot } from 'react-dom/client';
 import App from './App';
-import { loadHomeVendors } from './home/loadVendors';
 import './index.css';
 
 const rootNode = document.getElementById('root');
@@ -24,13 +23,4 @@ if (!SYSTEM_ROUTE.test(window.location.pathname)) {
   }
 }
 
-async function boot() {
-  try {
-    await loadHomeVendors();
-  } catch {
-    // thinking-orb / signal-mark optional if scripts fail
-  }
-  createRoot(container).render(<App />);
-}
-
-void boot();
+createRoot(container).render(<App />);
